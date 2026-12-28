@@ -51,11 +51,11 @@ jobs:
           git clone --depth 1 --branch rel-3.1.0 https://github.com/arminbiere/cadical.git /tmp/cadical
           (cd /tmp/cadical && ./configure && make -j"$(nproc)" && install -m 0755 build/cadical "$BIN/cadical")
           git clone https://github.com/marijnheule/drat-trim.git /tmp/drat-trim
-          (cd /tmp/drat-trim && git checkout 2e3b2dc0ecf938addbd779d42877b6ed69d9a985 && make -j"$(nproc)" drat-trim lrat-check && install -m 0755 drat-trim "$BIN/drat-trim" && install -m 0755 lrat-check "$BIN/lrat-check")
+          (cd /tmp/drat-trim && git checkout 2e3b2dc0ecf938addbd779d42877b6ed69d9a985 && gcc drat-trim.c -std=gnu99 -O2 -o drat-trim && gcc lrat-check.c -std=gnu99 -DLONGTYPE -O2 -o lrat-check && install -m 0755 drat-trim "$BIN/drat-trim" && install -m 0755 lrat-check "$BIN/lrat-check")
           git clone https://github.com/arminbiere/kissat.git /tmp/kissat
           (cd /tmp/kissat && git checkout 8af8e56f174b778aef3aa45af9f739b2a5f492c2 && ./configure && make -j"$(nproc)" && install -m 0755 build/kissat "$BIN/kissat")
           git clone https://github.com/marijnheule/CnC.git /tmp/cnc
-          (cd /tmp/cnc && git checkout 705b60c6491ef2b61988b3ce6ac674be1b90571d && cd march_cu && make -j"$(nproc)" CFLAGS="-O3 -fno-strict-aliasing -Wall -DNDEBUG -fcommon" && install -m 0755 march_cu "$BIN/march_cu")
+          (cd /tmp/cnc && git checkout 705b60c6491ef2b61988b3ce6ac674be1b90571d && cd march_cu && make -j"$(nproc)" CFLAGS="-std=gnu99 -O3 -fno-strict-aliasing -Wall -DNDEBUG -fcommon" && install -m 0755 march_cu "$BIN/march_cu")
           git clone https://github.com/markirch/sat-modulo-symmetries.git /tmp/sms
           (cd /tmp/sms && git checkout 0f53aae5aa053287bbf15adeee563fc29ce02bd9 && ./build-and-install.sh --build-only && install -m 0755 build/src/smsg "$BIN/smsg")
           curl -sSfL -o /tmp/vampire-Linux-X64.zip https://github.com/vprover/vampire/releases/download/v5.1.2/vampire-Linux-X64.zip
