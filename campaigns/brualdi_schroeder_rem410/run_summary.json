@@ -1,0 +1,15 @@
+{
+  "slug": "brualdi_schroeder_rem410",
+  "final_mode": "COMPLETE",
+  "final_activity": null,
+  "final_stop_code": "GOAL_VERIFIED",
+  "statement_sha256": "82e8ff47aa959ec3ec9aa4e0882e740047143cdaac2754747d08f331fcac0050",
+  "lock_closure_sha256": "4cb851c8f99e93c298532821fe02e2429c61a90f5ae578a3705e30881ba4c2f8",
+  "prior_art_hits": 0,
+  "prior_art_gaps": 12,
+  "mathlib_all_present": true,
+  "lean_report_passed": null,
+  "witness_verified": null,
+  "sealed_artifact_sha256": "67582da5cbc344276bcec1d73da19cb46c2f018a275c1ef5f29ebda06a403f4f",
+  "revision": 4
+}

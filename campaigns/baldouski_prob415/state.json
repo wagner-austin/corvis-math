@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "slug": "baldouski_prob415",
+  "canonical_writer_host": "local",
+  "calibration_mode": false,
+  "novelty_claim_allowed": true,
+  "lean_status": "full",
+  "statement_lock": {
+    "problem_id": "adam_2022_p1_04:baldouski_prob415",
+    "variant": "clique_cover_4_infinite_family_refutation",
+    "canonical_module": "Statement",
+    "canonical_prop": "BaldouskiProblem4_15.TargetProp",
+    "lean_toolchain": "leanprover/lean4:v4.33.1",
+    "lake_manifest_sha256": "e91beb57773a07de62915ad7680d7fa2cdbc37574b5c34044a5ff244f026f335",
+    "statement_files": [
+      {
+        "path": "Statement.lean",
+        "sha256": "86e85991ca47380d6fa3092521d4e809177623cd737d33f81a4aa0b0903eccaa"
+      }
+    ],
+    "primary_source_url": "https://arxiv.org/pdf/1806.10500v1.pdf",
+    "primary_source_locator": "Daniil Baldouski, 'Product irregularity strength of graphs with small clique cover number', arXiv:1806.10500v1 (2018-06-27), Problem 4.15 (p. 11, PDF SHA-256 3cc3bc596e111590ee646c066040ca9dd6fa57ca5c6f90b7a10420c6e4f1cc64); published in Art Discrete Appl. Math. 5 (2022) #P1.04, DOI:10.26493/2590-9770.1307.cb4, Problem 4.15 (p. 13, PDF SHA-256 edc6b747a364f7a59332b0a7a4c50012297bbe88f9a7434bac1a017eea9c21c4)"
+  },
+  "readback_receipt": {
+    "statement_sha256": "86e85991ca47380d6fa3092521d4e809177623cd737d33f81a4aa0b0903eccaa",
+    "readback_sha256": "86e85991ca47380d6fa3092521d4e809177623cd737d33f81a4aa0b0903eccaa",
+    "lock_closure_sha256": "1a0244e1515f2640b23e2b90e217eb70112a83eaf987a289e4a58f09515a66d1",
+    "reviewer_id": "independent-reviewer",
+    "verdict": "GO",
+    "summary": "Independent semantic readback of campaign commit 6590122f24803cd51fd15cff61cbcd2ae509710d against Baldouski arXiv:1806.10500v1, Section 1 and Problem 4.15. SimpleGraph is finite, symmetric and loopless. Connected is finite-walk connectivity; N>=9 excludes the empty graph, isolated vertices and isolated-edge components. HasCliqueCover partitions vertices into at most k clique fibers; attainment and minimality give the exact vertex clique cover number. Symmetric positive labels bounded by s on edges, zero on nonedges, and prodDeg folding each neighbor once represent exactly the source edge labelings. Global product-degree injectivity and attainment/minimality define exact product irregularity strength. TargetProp gives a graph at every N>=9 with both exact parameters equal to 4, a stronger sufficient negative answer to Problem 4.15, not an equivalent restatement of its negation. Distinct orders give pairwise nonisomorphic graphs; no finite-table extrapolation is used. Independent live lock/toolchain/manifest checks and Lean 4.33.1 statement elaboration pass offline (310.459ms). This approves only the locked statement for proof verification; final mathematical GO requires sealed proof, axiom audit and dual-kernel replay. Bounded prior-art scope remains as recorded in bfc37e4e9f106334766d1f684b3a1e2a20f0765a."
+  },
+  "prior_art_screened": true,
+  "prior_art_verified": null,
+  "prior_art_coverage_gaps": [
+    "openalex:RATE_LIMITED",
+    "semantic_scholar:RATE_LIMITED",
+    "hexagon:UNAVAILABLE",
+    "erdosproblems:UNAVAILABLE",
+    "github_formal_conjectures:UNAVAILABLE",
+    "github_trureturing:UNAVAILABLE",
+    "github_principiamath:UNAVAILABLE",
+    "github_open_math_agents:UNAVAILABLE",
+    "github_openai_math:UNAVAILABLE",
+    "github_justin_sun_prize:UNAVAILABLE",
+    "github_lean4_math:UNAVAILABLE",
+    "ai_math_results:UNAVAILABLE"
+  ],
+  "mathlib_recon_passed": true,
+  "finite_probe_completed": false,
+  "goal_dag": {
+    "root_id": "root",
+    "nodes": [
+      {
+        "node_id": "root",
+        "kind": "root",
+        "status": "open",
+        "statement": "Negatively resolve Problem 4.15 of Daniil Baldouski, 'Product irregularity strength of graphs with small clique cover number', Art Discrete Appl. Math. 5 (2022) #P1.04 (DOI 10.26493/2590-9770.1307.cb4; arXiv:1806.10500v1): for every order N >= 9, construct a connected simple graph G of order N (K_{N-6} with three disjoint pendant K_2 cliques attached to vertex 0) having exact vertex clique cover number 4 and exact product irregularity strength 4 > 3.",
+        "infinite_domain": true,
+        "assumptions": [],
+        "lean_decl": null,
+        "evidence_paths": [],
+        "attempts": 0
+      },
+      {
+        "node_id": "formal_proof",
+        "kind": "formalization",
+        "status": "proved",
+        "statement": "Negatively resolve Problem 4.15 of Daniil Baldouski, 'Product irregularity strength of graphs with small clique cover number', Art Discrete Appl. Math. 5 (2022) #P1.04 (DOI 10.26493/2590-9770.1307.cb4; arXiv:1806.10500v1): for every order N >= 9, construct a connected simple graph G of order N (K_{N-6} with three disjoint pendant K_2 cliques attached to vertex 0) having exact vertex clique cover number 4 and exact product irregularity strength 4 > 3.",
+        "infinite_domain": true,
+        "assumptions": [],
+        "lean_decl": "BaldouskiProblem4_15.target_proof",
+        "evidence_paths": [
+          "Proof.lean"
+        ],
+        "attempts": 0
+      }
+    ],
+    "edges": [
+      {
+        "source_id": "formal_proof",
+        "dependent_user_id": "root",
+        "obligation_kind": "entails",
+        "verified_reduction_receipt_sha256": null
+      }
+    ]
+  },
+  "budget_ledger": {
+    "max_actions": 100,
+    "used_actions": 4,
+    "max_wall_seconds": 3600.0,
+    "used_wall_seconds": 26.472800136893056,
+    "max_storage_bytes": 100000000,
+    "used_storage_bytes": 17266594,
+    "max_tokens": 1000000,
+    "used_tokens": 0
+  },
+  "sealed_artifact_sha256": "9e21ab01d69e2b6871f60280dbd4eb25ccc361c090b2fec6355de289ba23eead",
+  "sealed_artifact_rel_path": "Proof.lean",
+  "sealed_blob_rel_path": "sealed_artifacts/9e21ab01d69e2b6871f60280dbd4eb25ccc361c090b2fec6355de289ba23eead.blob",
+  "dual_kernel_receipt": {
+    "statement_sha256": "86e85991ca47380d6fa3092521d4e809177623cd737d33f81a4aa0b0903eccaa",
+    "lock_closure_sha256": "1a0244e1515f2640b23e2b90e217eb70112a83eaf987a289e4a58f09515a66d1",
+    "proof_artifact_sha256": "9e21ab01d69e2b6871f60280dbd4eb25ccc361c090b2fec6355de289ba23eead",
+    "primary_lean_passed": true,
+    "stock_replay_passed": true,
+    "all_owned_expr_passed": true,
+    "second_kernel_status": "PASS",
+    "second_kernel_detail": "nanoda_bin independently verified _erdos_verifier_target (17219233 bytes NDJSON)",
+    "dual_kernel_certified": true,
+    "exporter_binary_sha256": "805ab4cc6a88dcef109644d201c3142261f524aecaf58b04913a9f029e21e9b5",
+    "kernel_binary_sha256": "e4be41c6c79e1e33f9abd4217a45fae1fd59419d161518c6dde47c29807f94a0",
+    "export_ndjson_sha256": "0451cafe3a8e76b730447b75a459df7053fccc6bc2e8339241da210543270866",
+    "config_json_sha256": "71851f71b8b720d8d490ef3419f17e3bcd9763ae45ea1d3018d5d40ced0dfddc",
+    "kernel_stdout_sha256": "b4ae4a7f7dc8f5ff91d92395c338e8513f7c96ec6ffdecc2254bdf46c855a026",
+    "retained_artifact_dir": "second_kernel_artifacts"
+  },
+  "final_audit_passed": true,
+  "final_audit_artifact_sha256": "9e21ab01d69e2b6871f60280dbd4eb25ccc361c090b2fec6355de289ba23eead",
+  "quarantine_reason": null,
+  "active_activity": "ADVERSARIAL_AUDIT",
+  "revision": 5,
+  "last_committed_sequence_id": 7,
+  "epoch": 0,
+  "history": []
+}

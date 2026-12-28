@@ -1,0 +1,8 @@
+{
+  "statement_sha256": "82e8ff47aa959ec3ec9aa4e0882e740047143cdaac2754747d08f331fcac0050",
+  "readback_sha256": "82e8ff47aa959ec3ec9aa4e0882e740047143cdaac2754747d08f331fcac0050",
+  "lock_closure_sha256": "4cb851c8f99e93c298532821fe02e2429c61a90f5ae578a3705e30881ba4c2f8",
+  "reviewer_id": "independent-reviewer",
+  "verdict": "GO",
+  "summary": "Independent semantic readback against Brualdi-Schroeder 2018, Remark 4.10 and circulant convention (3.4): IsPerm is bijectivity on Fin n; countFin visits each index once; MatchesMonomial counts rows with (i+r) mod n = pi(i), exactly the displacement multiplicities for the permanent. HasCoeff uses a duplicate-free list containing exactly all matching permutations, hence counts each permanent contribution once. Positive coefficient guarantees occurrence and total degree n, so no separate degree hypothesis is missing. IsTrinomial requires exactly three positive exponents; universally quantified ordered pairs in IsBalancedExponents enforce absolute difference at most one. The conjecture asserts a balanced occurring maximizer over all occurring trinomials for every n >= 3, without restricting support. TargetProp negates this weak existential reading. Refutation at n=8 addresses the general balance assertion, not the narrower n=3k subclaim. Exact zero-import Statement.lean elaborates under Lean 4.33.1; statement, manifest and live lock closure independently match. GO covers semantic equivalence only; proof soundness/completeness and independent dual-kernel replay remain pending. Prior-art screen 01b4fea is bounded, not exhaustive novelty certification."
+}

@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "slug": "brualdi_schroeder_rem410",
+  "canonical_writer_host": "local",
+  "calibration_mode": false,
+  "novelty_claim_allowed": true,
+  "lean_status": "full",
+  "statement_lock": {
+    "problem_id": "adam_2018_p2_01:brualdi_schroeder_rem410",
+    "variant": "trinomial_max_coeff_refutation",
+    "canonical_module": "Statement",
+    "canonical_prop": "BrualdiSchroederRemark4_10.TargetProp",
+    "lean_toolchain": "leanprover/lean4:v4.33.1",
+    "lake_manifest_sha256": "e91beb57773a07de62915ad7680d7fa2cdbc37574b5c34044a5ff244f026f335",
+    "statement_files": [
+      {
+        "path": "Statement.lean",
+        "sha256": "82e8ff47aa959ec3ec9aa4e0882e740047143cdaac2754747d08f331fcac0050"
+      }
+    ],
+    "primary_source_url": "https://adam-journal.eu/index.php/ADAM/article/download/1235/1021",
+    "primary_source_locator": "Richard A. Brualdi & Michael W. Schroeder, 'Circulant matrices and mathematical juggling', Art Discrete Appl. Math. 1 (2018) #P2.01, DOI:10.26493/2590-9770.1235.c68, eq. (3.4) & Theorem 3.2 (p. 7) and Remark 4.10 (p. 15), PDF SHA-256 db8fba62dce36533dc9ba99d0e9edc084eb80f8c1889bbc467fb84a070ca3a89"
+  },
+  "readback_receipt": {
+    "statement_sha256": "82e8ff47aa959ec3ec9aa4e0882e740047143cdaac2754747d08f331fcac0050",
+    "readback_sha256": "82e8ff47aa959ec3ec9aa4e0882e740047143cdaac2754747d08f331fcac0050",
+    "lock_closure_sha256": "4cb851c8f99e93c298532821fe02e2429c61a90f5ae578a3705e30881ba4c2f8",
+    "reviewer_id": "independent-reviewer",
+    "verdict": "GO",
+    "summary": "Independent semantic readback against Brualdi-Schroeder 2018, Remark 4.10 and circulant convention (3.4): IsPerm is bijectivity on Fin n; countFin visits each index once; MatchesMonomial counts rows with (i+r) mod n = pi(i), exactly the displacement multiplicities for the permanent. HasCoeff uses a duplicate-free list containing exactly all matching permutations, hence counts each permanent contribution once. Positive coefficient guarantees occurrence and total degree n, so no separate degree hypothesis is missing. IsTrinomial requires exactly three positive exponents; universally quantified ordered pairs in IsBalancedExponents enforce absolute difference at most one. The conjecture asserts a balanced occurring maximizer over all occurring trinomials for every n >= 3, without restricting support. TargetProp negates this weak existential reading. Refutation at n=8 addresses the general balance assertion, not the narrower n=3k subclaim. Exact zero-import Statement.lean elaborates under Lean 4.33.1; statement, manifest and live lock closure independently match. GO covers semantic equivalence only; proof soundness/completeness and independent dual-kernel replay remain pending. Prior-art screen 01b4fea is bounded, not exhaustive novelty certification."
+  },
+  "prior_art_screened": true,
+  "prior_art_verified": null,
+  "prior_art_coverage_gaps": [
+    "openalex:RATE_LIMITED",
+    "semantic_scholar:RATE_LIMITED",
+    "hexagon:UNAVAILABLE",
+    "erdosproblems:UNAVAILABLE",
+    "github_formal_conjectures:UNAVAILABLE",
+    "github_trureturing:UNAVAILABLE",
+    "github_principiamath:UNAVAILABLE",
+    "github_open_math_agents:UNAVAILABLE",
+    "github_openai_math:UNAVAILABLE",
+    "github_justin_sun_prize:UNAVAILABLE",
+    "github_lean4_math:UNAVAILABLE",
+    "ai_math_results:UNAVAILABLE"
+  ],
+  "mathlib_recon_passed": true,
+  "finite_probe_completed": false,
+  "goal_dag": {
+    "root_id": "root",
+    "nodes": [
+      {
+        "node_id": "root",
+        "kind": "root",
+        "status": "open",
+        "statement": "Disprove the trinomial maximum-coefficient conjecture in Richard A. Brualdi & Michael W. Schroeder, 'Circulant matrices and mathematical juggling', The Art of Discrete and Applied Mathematics 1 (2018) #P2.01, Remark 4.10 (p. 15): at n = 8, every occurring trinomial in per(C(x_0,...,x_7)) with balanced positive exponents (differing by at most 1, i.e., permutations of (3,3,2)) has coefficient at most 16, whereas the unbalanced trinomial x_0^2 x_1^4 x_2^2 has coefficient 20.",
+        "infinite_domain": true,
+        "assumptions": [],
+        "lean_decl": null,
+        "evidence_paths": [],
+        "attempts": 0
+      },
+      {
+        "node_id": "formal_proof",
+        "kind": "formalization",
+        "status": "proved",
+        "statement": "Disprove the trinomial maximum-coefficient conjecture in Richard A. Brualdi & Michael W. Schroeder, 'Circulant matrices and mathematical juggling', The Art of Discrete and Applied Mathematics 1 (2018) #P2.01, Remark 4.10 (p. 15): at n = 8, every occurring trinomial in per(C(x_0,...,x_7)) with balanced positive exponents (differing by at most 1, i.e., permutations of (3,3,2)) has coefficient at most 16, whereas the unbalanced trinomial x_0^2 x_1^4 x_2^2 has coefficient 20.",
+        "infinite_domain": true,
+        "assumptions": [],
+        "lean_decl": "BrualdiSchroederRemark4_10.target_proof",
+        "evidence_paths": [
+          "Proof.lean"
+        ],
+        "attempts": 0
+      }
+    ],
+    "edges": [
+      {
+        "source_id": "formal_proof",
+        "dependent_user_id": "root",
+        "obligation_kind": "entails",
+        "verified_reduction_receipt_sha256": null
+      }
+    ]
+  },
+  "budget_ledger": {
+    "max_actions": 100,
+    "used_actions": 4,
+    "max_wall_seconds": 3600.0,
+    "used_wall_seconds": 33.80925209907582,
+    "max_storage_bytes": 100000000,
+    "used_storage_bytes": 9228494,
+    "max_tokens": 1000000,
+    "used_tokens": 0
+  },
+  "sealed_artifact_sha256": "67582da5cbc344276bcec1d73da19cb46c2f018a275c1ef5f29ebda06a403f4f",
+  "sealed_artifact_rel_path": "Proof.lean",
+  "sealed_blob_rel_path": "sealed_artifacts/67582da5cbc344276bcec1d73da19cb46c2f018a275c1ef5f29ebda06a403f4f.blob",
+  "dual_kernel_receipt": {
+    "statement_sha256": "82e8ff47aa959ec3ec9aa4e0882e740047143cdaac2754747d08f331fcac0050",
+    "lock_closure_sha256": "4cb851c8f99e93c298532821fe02e2429c61a90f5ae578a3705e30881ba4c2f8",
+    "proof_artifact_sha256": "67582da5cbc344276bcec1d73da19cb46c2f018a275c1ef5f29ebda06a403f4f",
+    "primary_lean_passed": true,
+    "stock_replay_passed": true,
+    "all_owned_expr_passed": true,
+    "second_kernel_status": "PASS",
+    "second_kernel_detail": "nanoda_bin independently verified _erdos_verifier_target (9186349 bytes NDJSON)",
+    "dual_kernel_certified": true,
+    "exporter_binary_sha256": "805ab4cc6a88dcef109644d201c3142261f524aecaf58b04913a9f029e21e9b5",
+    "kernel_binary_sha256": "e4be41c6c79e1e33f9abd4217a45fae1fd59419d161518c6dde47c29807f94a0",
+    "export_ndjson_sha256": "39a2cc260134a765a310243d0a99d802a4f2aa003b50167e43d1acfb1067975e",
+    "config_json_sha256": "514a1a606aa9e2a404f86574e5d972b88a3942b3395c7912a87e35d60a3638ee",
+    "kernel_stdout_sha256": "113a8c00a189ef9fe7b7e256ca5dd6e14a987d668265b4e876150e15ded64ebd",
+    "retained_artifact_dir": "second_kernel_artifacts"
+  },
+  "final_audit_passed": true,
+  "final_audit_artifact_sha256": "67582da5cbc344276bcec1d73da19cb46c2f018a275c1ef5f29ebda06a403f4f",
+  "quarantine_reason": null,
+  "active_activity": "ADVERSARIAL_AUDIT",
+  "revision": 4,
+  "last_committed_sequence_id": 7,
+  "epoch": 0,
+  "history": []
+}

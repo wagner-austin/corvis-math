@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "input_queue_sha256": "04a1ea7f002591a94029af626bc178face8da188d145b3aca3c3abb4b240ca95",
+  "input_queue_file_sha256": "fdbdc5f6140907d46f5e65a0a5b49cc0605589eb12213607a244b25cb8c810e9",
+  "input_queue_defaulted_fields": [],
+  "capture_bundle_sha256": "ff83e74d0d1f1172a4c293f02835b21d6d1263b729a950dd9c05b1cf8e6ad2e3",
+  "upstream_revision": "c89247afe68cdf3755a9692eb633ebe893216408",
+  "image_digest": "sha256:b704dc91b00f6e3261dad65623b36e5aac2f2068de27644ce11faf63f7b2f2ea",
+  "head_sha": "04c7e3874b9b226baad62c4a246347a47b8444ad",
+  "source_dirty": false,
+  "source_diff_sha256": null,
+  "prepared_queue_sha256": "994bd9cd471499e2f43f8eda984fdabec2c9d8446163d82f5e78d75a653ef106",
+  "entries": [
+    {
+      "original": {
+        "problem_key": "erdos:583",
+        "catalog_id": "erdos_problems",
+        "source_id": "583",
+        "statement_part_id": "erdos:583#main",
+        "statement_aliases": [
+          "erdos:583",
+          "erdos_583"
+        ],
+        "title": "Erdos Problem #583",
+        "statement_summary": "Erdos Problem #583 (graph theory); status=falsifiable",
+        "source_url": "https://www.erdosproblems.com/583",
+        "catalog_status": "source_open",
+        "claimed_resolution": false,
+        "independently_checked_resolution": false,
+        "requires_semantic_readback": true,
+        "domain_tags": [
+          "graph theory"
+        ],
+        "formalization_available": true,
+        "lean_source_url": "https://raw.githubusercontent.com/google-deepmind/formal-conjectures/main/FormalConjectures/ErdosProblems/583.lean",
+        "lean_declaration": null,
+        "prize": null,
+        "oeis_ids": [
+          "N/A"
+        ],
+        "arxiv_version": null,
+        "statement_locator": null,
+        "env_label": null,
+        "formalization_fidelity_warning": null,
+        "raw_body_sha256": "5b8c0552fd409c8189217bdfddf20710b5657409cfb3f1a5334c6212a7a3401c"
+      },
+      "selection": {
+        "problem_key": "erdos:583",
+        "declaration": "erdos_583",
+        "lean": {
+          "url": "https://raw.githubusercontent.com/google-deepmind/formal-conjectures/c89247afe68cdf3755a9692eb633ebe893216408/FormalConjectures/ErdosProblems/583.lean",
+          "status_code": 200,
+          "body_file": "formal_conjectures_4d8b4abbbd7689f8.raw",
+          "body_sha256": "4d8b4abbbd7689f8bf79d3efa0f25a5839fe58a929eae123a14d25aea7ee3312",
+          "retrieved_utc": "2026-12-19T01:44:46.381097+00:00"
+        },
+        "informal": {
+          "url": "https://www.erdosproblems.com/583",
+          "status_code": 200,
+          "body_file": "erdos_problems_d145c51c89234466.raw",
+          "body_sha256": "d145c51c892344665c9120fd8fd866ba89513579fd3cf76282cbab25832045ba",
+          "retrieved_utc": "2026-12-19T01:44:46.445547+00:00"
+        }
+      },
+      "formal": {
+        "problem_key": "formal_conjectures:FormalConjectures/ErdosProblems/583.lean::erdos_583",
+        "catalog_id": "formal_conjectures",
+        "source_id": "FormalConjectures/ErdosProblems/583.lean::erdos_583",
+        "statement_part_id": "erdos_583",
+        "statement_aliases": [
+          "erdos_583",
+          "formalconjectures/erdosproblems/583.lean::erdos_583",
+          "erdos:583"
+        ],
+        "title": "FormalConjectures erdos_583 (ErdosProblems)",
+        "statement_summary": "A subgraph `H` of `G` is a path subgraph if it is the subgraph traced out by a path in `G`, i.e. a walk with no repeated vertices. -/ def IsPathSubgraph {V : Type*} {G : SimpleGraph V} (H : G.Subgraph) : Prop := ∃ (u v : V) (p : G.Walk u v), p.IsPath ∧ H = p.toSubgraph /-- Every connected graph on $n$ vertices can be partitioned into at most $\\lceil n/2\\rceil$ edge-disjoint paths. A problem of Erdős and Gallai.",
+        "source_url": "https://raw.githubusercontent.com/google-deepmind/formal-conjectures/c89247afe68cdf3755a9692eb633ebe893216408/FormalConjectures/ErdosProblems/583.lean",
+        "catalog_status": "source_open",
+        "claimed_resolution": false,
+        "independently_checked_resolution": false,
+        "requires_semantic_readback": true,
+        "domain_tags": [
+          "erdosproblems",
+          "ams:5"
+        ],
+        "formalization_available": true,
+        "lean_source_url": "https://raw.githubusercontent.com/google-deepmind/formal-conjectures/c89247afe68cdf3755a9692eb633ebe893216408/FormalConjectures/ErdosProblems/583.lean",
+        "lean_declaration": "erdos_583",
+        "prize": null,
+        "oeis_ids": [],
+        "arxiv_version": null,
+        "statement_locator": "FormalConjectures/ErdosProblems/583.lean#erdos_583",
+        "env_label": null,
+        "formalization_fidelity_warning": null,
+        "raw_body_sha256": "4d8b4abbbd7689f8bf79d3efa0f25a5839fe58a929eae123a14d25aea7ee3312"
+      },
+      "status": "prepared",
+      "reason": "Compiler and upstream equivalence passed; readback pending",
+      "refusal_kind": null,
+      "lock_directory": "statements/erdos-583",
+      "requires_semantic_readback": true
+    }
+  ],
+  "certifies_mathematics": false,
+  "certifies_novelty": false
+}

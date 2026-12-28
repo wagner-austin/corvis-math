@@ -1,0 +1,8 @@
+{
+  "statement_sha256": "8ff54e80355523ae29e1405a8658fe8de389423a19862a5cf5aa31dfeb6f9aaf",
+  "readback_sha256": "8ff54e80355523ae29e1405a8658fe8de389423a19862a5cf5aa31dfeb6f9aaf",
+  "lock_closure_sha256": "e3ecd69eae5a9a824a38aad30eda3204bfc36754be9aa97db61911babc04937f",
+  "reviewer_id": "independent-reviewer",
+  "verdict": "GO",
+  "summary": "Independent semantic readback: the two fully parenthesized laws match candidate 129420890 and E_HN (42323216) at upstream 6f6814bdea928079dafad061ee84ca65c7746791. TargetProp negates their universal implication for arbitrary Type-level magmas, with no finiteness or additional algebraic assumptions. A countermodel on Nat suffices. Candidate 129420890 is the finite-equivalent specialization, not its HN-equivalent parent 129428374. Exact locked zero-import Statement.lean compiles under Lean 4.33.1; statement, toolchain, manifest and closure hashes independently match. GO covers statement equivalence only; complete proof and dual-kernel audit remain pending. Prior-art screening fa586631 found no completed resolution in checked sources, including Brox March 2025 undecided entry; coverage is bounded."
+}

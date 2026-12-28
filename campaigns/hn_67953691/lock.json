@@ -1,0 +1,16 @@
+{
+  "problem_id": "equational_theories:hn_67953691",
+  "variant": "infinite_magma_refutation",
+  "canonical_module": "Statement",
+  "canonical_prop": "HN67953691.TargetProp",
+  "lean_toolchain": "leanprover/lean4:v4.33.1",
+  "lake_manifest_sha256": "e91beb57773a07de62915ad7680d7fa2cdbc37574b5c34044a5ff244f026f335",
+  "statement_files": [
+    {
+      "path": "Statement.lean",
+      "sha256": "536c6388d68a7f0939887d738c52e796893c04cb7cd6da8707ecb71502618474"
+    }
+  ],
+  "primary_source_url": "https://raw.githubusercontent.com/teorth/equational_theories/6f6814bdea928079dafad061ee84ca65c7746791/data/Higman-Neumann.json",
+  "primary_source_locator": "teorth/equational_theories HEAD 6f6814bd data/Higman-Neumann.json id=67953691 (class=finite-equivalent) and paper/higman.tex"
+}

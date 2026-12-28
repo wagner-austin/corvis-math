@@ -1,0 +1,20 @@
+{
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "checked_constants_count": 1842,
+  "core_ref_sha256": "3b55fc6bc7bcada1c470d17c0bdcddd836ed055d959646e60ca95ae176e6502a",
+  "detail": "host_nanoda_and_ndjson_verified(1842 consts)",
+  "export_ndjson_sha256": "732af4099568aafaddc68c781a03b100056eb0b6bbc16d30e8b122a6da1db673",
+  "forbidden_constants_checked": [],
+  "proof_blob_sha256": "ebeb59e316f5ac41b8990d3a73af349931a51615311ba982040db42cfbd3e69c",
+  "schema_version": 2,
+  "statement_closure_excluded_premises": [],
+  "statement_ref_sha256": "458e7abb485de0a2dd17d3a721815d3f5ba9683b076c0ec7423e7e2eafe543e3",
+  "statement_sha256": "8ff54e80355523ae29e1405a8658fe8de389423a19862a5cf5aa31dfeb6f9aaf",
+  "target_declaration": "_erdos_verifier_target",
+  "verified": true,
+  "verified_utc": "2026-12-25T06:19:47Z"
+}

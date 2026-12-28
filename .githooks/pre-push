@@ -1,0 +1,103 @@
+#!/bin/sh
+# Pre-push gate for corvis-math: enforces main-only branch policy and a completed
+# green GitHub Actions Check verdict for exact HEAD on pushes to main.
+# Installed per clone via `make hooks` (`git config core.hooksPath .githooks`).
+set -eu
+
+ZERO_SHA="0000000000000000000000000000000000000000"
+
+refuse() {
+    printf 'CORVIS_MATH_PRE_PUSH_REFUSED: %s\n' "$1" >&2
+    exit 1
+}
+
+is_hex40() {
+    case "$1" in
+        [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f])
+            return 0
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
+verify_green_check() {
+    sha="$1"
+    command -v gh >/dev/null 2>&1 || refuse "gh CLI is required to verify GitHub Actions check verdict for $sha; run 'make publish'"
+    err_tmp="$(mktemp)"
+    trap 'rm -f "$err_tmp"' EXIT INT TERM
+    runs_json="$(gh run list --commit "$sha" --limit 20 --json status,conclusion,headSha,workflowName < /dev/null 2>"$err_tmp")" || {
+        err_msg="$(cat "$err_tmp")"
+        rm -f "$err_tmp"
+        refuse "gh run list failed for $sha: $err_msg"
+    }
+    rm -f "$err_tmp"
+    python3 -c '
+import json, sys
+sha = sys.argv[1]
+try:
+    rows = json.loads(sys.argv[2])
+except json.JSONDecodeError as exc:
+    sys.stderr.write(f"CORVIS_MATH_PRE_PUSH_REFUSED: invalid JSON from gh run list for {sha}: {exc}\n")
+    raise SystemExit(1)
+if not isinstance(rows, list):
+    sys.stderr.write(f"CORVIS_MATH_PRE_PUSH_REFUSED: expected JSON list from gh run list for {sha}\n")
+    raise SystemExit(1)
+ok = any(
+    isinstance(row, dict)
+    and row.get("workflowName") == "Check"
+    and row.get("headSha") == sha
+    and row.get("status") == "completed"
+    and row.get("conclusion") == "success"
+    for row in rows
+)
+if not ok:
+    sys.stderr.write(
+        f"CORVIS_MATH_PRE_PUSH_REFUSED: no completed green Check run for exact commit {sha}; run '\''make publish'\''\n"
+    )
+    raise SystemExit(1)
+lean_rows = [
+    row
+    for row in rows
+    if isinstance(row, dict)
+    and row.get("workflowName") == "Lean Smoke"
+    and row.get("headSha") == sha
+]
+if lean_rows and not any(
+    row.get("status") == "completed" and row.get("conclusion") == "success"
+    for row in lean_rows
+):
+    sys.stderr.write(
+        f"CORVIS_MATH_PRE_PUSH_REFUSED: triggered Lean Smoke run for exact commit {sha} is not completed green; run '\''make publish'\''\n"
+    )
+    raise SystemExit(1)
+' "$sha" "$runs_json"
+}
+
+saw_update=0
+while read -r _local_ref local_sha remote_ref _remote_sha; do
+    [ -n "${local_sha:-}" ] || continue
+    saw_update=1
+    case "$remote_ref" in
+        refs/heads/ci-check/*)
+            suffix="${remote_ref#refs/heads/ci-check/}"
+            is_hex40 "$suffix" || refuse "ci-check ref must end in a 40-hex commit SHA, got '$remote_ref'"
+            if [ "$local_sha" = "$ZERO_SHA" ]; then
+                continue
+            fi
+            [ "$local_sha" = "$suffix" ] || refuse "ci-check ref '$remote_ref' does not match pushed commit '$local_sha'"
+            ;;
+        refs/heads/main)
+            [ "$local_sha" != "$ZERO_SHA" ] || refuse "deleting refs/heads/main is forbidden"
+            is_hex40 "$local_sha" || refuse "invalid commit SHA '$local_sha' for refs/heads/main"
+            verify_green_check "$local_sha"
+            ;;
+        *)
+            refuse "branch '$remote_ref' is forbidden; push only refs/heads/ci-check/<sha> or refs/heads/main via 'make publish'"
+            ;;
+    esac
+done
+
+[ "$saw_update" -ge 0 ]
+exit 0

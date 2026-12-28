@@ -1,0 +1,42 @@
+{
+  "problem_id": "equational_theories:hn_67953691",
+  "proof_module": "Proof",
+  "proof_declaration": "HN67953691.target_proof",
+  "canonical_prop": "HN67953691.TargetProp",
+  "lock_verified": true,
+  "lock_error": null,
+  "static_findings": [],
+  "all_owned_expr_passed": true,
+  "stock_replay_passed": true,
+  "axiom_check": {
+    "declaration": "_erdos_verifier_target",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "disallowed_axioms": [],
+    "passed": true
+  },
+  "dual_kernel_receipt": {
+    "statement_sha256": "536c6388d68a7f0939887d738c52e796893c04cb7cd6da8707ecb71502618474",
+    "lock_closure_sha256": "f2b646687b2efc1301e61df6c2ce245d3032c0ec9f5cff2860ed75b6176edae8",
+    "proof_artifact_sha256": "27d0ce773807f4fcaacf90732ba54c9d22502e58619696fd65a51b28ca1c4ba0",
+    "primary_lean_passed": true,
+    "stock_replay_passed": true,
+    "all_owned_expr_passed": true,
+    "second_kernel_status": "PASS",
+    "second_kernel_detail": "nanoda_bin independently verified _erdos_verifier_target (14314337 bytes NDJSON)",
+    "dual_kernel_certified": true,
+    "exporter_binary_sha256": "805ab4cc6a88dcef109644d201c3142261f524aecaf58b04913a9f029e21e9b5",
+    "kernel_binary_sha256": "e4be41c6c79e1e33f9abd4217a45fae1fd59419d161518c6dde47c29807f94a0",
+    "export_ndjson_sha256": "6bc15a89f4d2a80e92421f937aae26936782a79853a39b4c5906d9df763ace62",
+    "config_json_sha256": "e2ea99dc31830a05d3b3fe87cd1a53cef7a6c190a5af422bc231e4848857447f",
+    "kernel_stdout_sha256": "821ab6959780bbd4e7ab3baef881ca58a03a2c69e3823b20b458729ecfca93ad",
+    "retained_artifact_dir": "second_kernel_artifacts"
+  },
+  "failure_reason": null,
+  "passed": true,
+  "stdout": "MATH_ENGINE_ALL_OWNED_AUDIT_PASS\nMATH_SENTINEL_d91187e8b0188551df882107396c8ef7\n'_erdos_verifier_target' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+  "stderr": ""
+}

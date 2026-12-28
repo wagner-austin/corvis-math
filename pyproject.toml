@@ -1,0 +1,63 @@
+[build-system]
+requires = ["uv_build>=0.13.17,<0.14"]
+build-backend = "uv_build"
+
+# uv.lock is the one record of every Python package version: the verifier
+# image's /opt/venv is synced from it with --locked (docker/Dockerfile), and
+# make check proves the image it runs in still matches it.
+[project]
+name = "erdos-verifier"
+version = "0.1.0"
+description = "Zero-trust formal and exact-arithmetic/SAT verification harness for corvis-math"
+# The verifier image's interpreter: Ubuntu 24.04's python3.
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pydantic>=2.14.4,<3",
+    "pydantic-core>=2.50.5,<3",
+    "python-flint>=0.9.0,<0.10",
+    "z3-solver>=5.5.0.0,<6",
+    "highspy>=1.16.1,<2",
+]
+
+[project.scripts]
+math-engine = "math_engine.cli:main"
+
+[dependency-groups]
+host = ["httpx>=0.29.0,<0.30"]
+dev = [
+    {include-group = "host"},
+    "pytest>=9.2.0,<10",
+    "pytest-cov>=7.1.0,<8",
+    "pytest-xdist>=3.8.0,<4",
+    "mypy>=2.4.1,<3",
+    "ruff>=0.17.7,<0.18",
+]
+
+[tool.uv.build-backend]
+module-name = ["erdos_verifier", "math_engine"]
+
+[tool.mypy]
+plugins = ["pydantic.mypy"]
+strict = true
+warn_unreachable = true
+warn_unused_ignores = true
+disallow_any_explicit = true
+disallow_any_generics = true
+python_version = "3.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM", "ANN", "RET", "RUF", "TID251"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["erdos_verifier", "math_engine", "scripts"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "lean: tests that start Lean, lake, leanchecker, lean4export, nanoda_bin, or the native Lean driver",
+]
+addopts = "--strict-markers --cov=erdos_verifier --cov-branch --cov-report=term-missing --cov-fail-under=90"

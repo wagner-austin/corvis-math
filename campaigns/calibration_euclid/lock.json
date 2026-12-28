@@ -1,0 +1,16 @@
+{
+  "problem_id": "calibration_euclid",
+  "variant": "calibration",
+  "canonical_module": "Statement",
+  "canonical_prop": "CalibrationEuclid.TargetProp",
+  "lean_toolchain": "leanprover/lean4:v4.33.1",
+  "lake_manifest_sha256": "e91beb57773a07de62915ad7680d7fa2cdbc37574b5c34044a5ff244f026f335",
+  "statement_files": [
+    {
+      "path": "Statement.lean",
+      "sha256": "6d950ddd54470907c72c13e5634144d281ea199c524667ac3000153150d87943"
+    }
+  ],
+  "primary_source_url": "https://en.wikipedia.org/wiki/Euclid%27s_theorem",
+  "primary_source_locator": "Euclid Elements Book IX Prop 20 (known calibration theorem)"
+}

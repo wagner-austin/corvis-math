@@ -1,0 +1,10 @@
+{
+  "core_tree_sha256": "2f24afef9b98d77d6e67de09abcbb5c41dfd148cc048cf5b654ef178478c3140",
+  "head_sha": "968923ec1b41539aa81c1c2389be160d2b8c86a8",
+  "statement_sha256": "536c6388d68a7f0939887d738c52e796893c04cb7cd6da8707ecb71502618474",
+  "lock_closure_sha256": "f2b646687b2efc1301e61df6c2ce245d3032c0ec9f5cff2860ed75b6176edae8",
+  "state_sha256": "c52c84fa41727a58d22e0f80e58aff1d737ce20996e20ce564ff52b4585ec9eb",
+  "final_mode": "COMPLETE",
+  "final_stop_code": "GOAL_VERIFIED",
+  "revision": 5
+}

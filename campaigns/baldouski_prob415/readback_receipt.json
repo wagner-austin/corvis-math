@@ -1,0 +1,8 @@
+{
+  "statement_sha256": "86e85991ca47380d6fa3092521d4e809177623cd737d33f81a4aa0b0903eccaa",
+  "readback_sha256": "86e85991ca47380d6fa3092521d4e809177623cd737d33f81a4aa0b0903eccaa",
+  "lock_closure_sha256": "1a0244e1515f2640b23e2b90e217eb70112a83eaf987a289e4a58f09515a66d1",
+  "reviewer_id": "independent-reviewer",
+  "verdict": "GO",
+  "summary": "Independent semantic readback of campaign commit 6590122f24803cd51fd15cff61cbcd2ae509710d against Baldouski arXiv:1806.10500v1, Section 1 and Problem 4.15. SimpleGraph is finite, symmetric and loopless. Connected is finite-walk connectivity; N>=9 excludes the empty graph, isolated vertices and isolated-edge components. HasCliqueCover partitions vertices into at most k clique fibers; attainment and minimality give the exact vertex clique cover number. Symmetric positive labels bounded by s on edges, zero on nonedges, and prodDeg folding each neighbor once represent exactly the source edge labelings. Global product-degree injectivity and attainment/minimality define exact product irregularity strength. TargetProp gives a graph at every N>=9 with both exact parameters equal to 4, a stronger sufficient negative answer to Problem 4.15, not an equivalent restatement of its negation. Distinct orders give pairwise nonisomorphic graphs; no finite-table extrapolation is used. Independent live lock/toolchain/manifest checks and Lean 4.33.1 statement elaboration pass offline (310.459ms). This approves only the locked statement for proof verification; final mathematical GO requires sealed proof, axiom audit and dual-kernel replay. Bounded prior-art scope remains as recorded in bfc37e4e9f106334766d1f684b3a1e2a20f0765a."
+}

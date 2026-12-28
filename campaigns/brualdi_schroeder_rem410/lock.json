@@ -1,0 +1,16 @@
+{
+  "problem_id": "adam_2018_p2_01:brualdi_schroeder_rem410",
+  "variant": "trinomial_max_coeff_refutation",
+  "canonical_module": "Statement",
+  "canonical_prop": "BrualdiSchroederRemark4_10.TargetProp",
+  "lean_toolchain": "leanprover/lean4:v4.33.1",
+  "lake_manifest_sha256": "e91beb57773a07de62915ad7680d7fa2cdbc37574b5c34044a5ff244f026f335",
+  "statement_files": [
+    {
+      "path": "Statement.lean",
+      "sha256": "82e8ff47aa959ec3ec9aa4e0882e740047143cdaac2754747d08f331fcac0050"
+    }
+  ],
+  "primary_source_url": "https://adam-journal.eu/index.php/ADAM/article/download/1235/1021",
+  "primary_source_locator": "Richard A. Brualdi & Michael W. Schroeder, 'Circulant matrices and mathematical juggling', Art Discrete Appl. Math. 1 (2018) #P2.01, DOI:10.26493/2590-9770.1235.c68, eq. (3.4) & Theorem 3.2 (p. 7) and Remark 4.10 (p. 15), PDF SHA-256 db8fba62dce36533dc9ba99d0e9edc084eb80f8c1889bbc467fb84a070ca3a89"
+}

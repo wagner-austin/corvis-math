@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "evidence_kind": "kernel_upstream_env_rfl",
+  "problem_key": "formal_conjectures:FormalConjectures/ErdosProblems/583.lean::erdos_583",
+  "source_declaration": "erdos_583",
+  "source_url": "https://raw.githubusercontent.com/google-deepmind/formal-conjectures/c89247afe68cdf3755a9692eb633ebe893216408/FormalConjectures/ErdosProblems/583.lean",
+  "source_raw_body_sha256": "4d8b4abbbd7689f8bf79d3efa0f25a5839fe58a929eae123a14d25aea7ee3312",
+  "encoder_id": "formal_conjectures_encoder",
+  "encoder_version": "1.0.0",
+  "upstream_has_module_header": true,
+  "upstream_imports": [
+    "public import FormalConjecturesUtil"
+  ],
+  "upstream_env_dir": "/opt/formal-conjectures",
+  "upstream_env_revision": "c89247afe68cdf3755a9692eb633ebe893216408",
+  "upstream_env_closure_sha256": "6b756abef0876d6aab2bf4b30e4f0d5720a95b73635af2cf8412a20d0e7ae357",
+  "statement_lock_sha256": "3b48f7868569a07905500cd983d19d85a8a29b6b68c0748234b1c3f2d4f4b745",
+  "statement_file_sha256": "b8a96d2a65d5a316ea95e49c76ad6a05897cfd19c3454d9e7595940b11eb0efa",
+  "lock_closure_sha256": "5177d47606517032e81b7cbc76f24869e9a2418f05919a21ada505322061d428",
+  "upstream_source_path": "UpstreamSource.lean",
+  "equiv_check_lean_path": "OrigEquivCheck.lean",
+  "equiv_check_lean_sha256": "ae059b434493483c7dbc06cb6b65f18cbd2df6f98cc9c7e527f8089d72a6ff17",
+  "readback_reviewer": null,
+  "readback_audit_path": null,
+  "readback_audit_sha256": null,
+  "lean_toolchain": "leanprover/lean4:v4.33.1",
+  "prep_budget_seconds": 180.0,
+  "prep_wall_ms": 5557.366
+}

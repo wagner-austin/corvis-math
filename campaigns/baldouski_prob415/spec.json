@@ -1,0 +1,21 @@
+{
+  "slug": "baldouski_prob415",
+  "problem_id": "adam_2022_p1_04:baldouski_prob415",
+  "variant": "clique_cover_4_infinite_family_refutation",
+  "statement_summary": "Negatively resolve Problem 4.15 of Daniil Baldouski, 'Product irregularity strength of graphs with small clique cover number', Art Discrete Appl. Math. 5 (2022) #P1.04 (DOI 10.26493/2590-9770.1307.cb4; arXiv:1806.10500v1): for every order N >= 9, construct a connected simple graph G of order N (K_{N-6} with three disjoint pendant K_2 cliques attached to vertex 0) having exact vertex clique cover number 4 and exact product irregularity strength 4 > 3.",
+  "infinite_domain": true,
+  "calibration_mode": false,
+  "canonical_writer_host": "local",
+  "canonical_module": "Statement",
+  "canonical_prop": "BaldouskiProblem4_15.TargetProp",
+  "statement_relative_paths": [
+    "Statement.lean"
+  ],
+  "primary_source_url": "https://arxiv.org/pdf/1806.10500v1.pdf",
+  "primary_source_locator": "Daniil Baldouski, 'Product irregularity strength of graphs with small clique cover number', arXiv:1806.10500v1 (2018-06-27), Problem 4.15 (p. 11, PDF SHA-256 3cc3bc596e111590ee646c066040ca9dd6fa57ca5c6f90b7a10420c6e4f1cc64); published in Art Discrete Appl. Math. 5 (2022) #P1.04, DOI:10.26493/2590-9770.1307.cb4, Problem 4.15 (p. 13, PDF SHA-256 edc6b747a364f7a59332b0a7a4c50012297bbe88f9a7434bac1a017eea9c21c4)",
+  "prior_art_query": "Product irregularity strength of graphs with small clique cover number Baldouski",
+  "required_mathlib_modules": [],
+  "proof_file_rel": "Proof.lean",
+  "proof_module": "Proof",
+  "proof_declaration": "BaldouskiProblem4_15.target_proof"
+}

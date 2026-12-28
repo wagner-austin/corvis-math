@@ -1,0 +1,42 @@
+{
+  "problem_id": "calibration_euclid",
+  "proof_module": "Proof",
+  "proof_declaration": "CalibrationEuclid.target_proof",
+  "canonical_prop": "CalibrationEuclid.TargetProp",
+  "lock_verified": true,
+  "lock_error": null,
+  "static_findings": [],
+  "all_owned_expr_passed": true,
+  "stock_replay_passed": true,
+  "axiom_check": {
+    "declaration": "_erdos_verifier_target",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "disallowed_axioms": [],
+    "passed": true
+  },
+  "dual_kernel_receipt": {
+    "statement_sha256": "6d950ddd54470907c72c13e5634144d281ea199c524667ac3000153150d87943",
+    "lock_closure_sha256": "049245c8bed294aed6bb33eb1075d7a68d80b5b9e5c89fe75924a5cacfb38e33",
+    "proof_artifact_sha256": "d8a40a9745789f11e8b0e1ac8624bd147f470aaad0c30be11e4e8a6c5336800d",
+    "primary_lean_passed": true,
+    "stock_replay_passed": true,
+    "all_owned_expr_passed": true,
+    "second_kernel_status": "PASS",
+    "second_kernel_detail": "nanoda_bin independently verified _erdos_verifier_target (10834456 bytes NDJSON)",
+    "dual_kernel_certified": true,
+    "exporter_binary_sha256": "805ab4cc6a88dcef109644d201c3142261f524aecaf58b04913a9f029e21e9b5",
+    "kernel_binary_sha256": "e4be41c6c79e1e33f9abd4217a45fae1fd59419d161518c6dde47c29807f94a0",
+    "export_ndjson_sha256": "1a394eb6a321bb3124bb65e75b512d1dbdbfa135d7fd9a49ae61dac6d3232aac",
+    "config_json_sha256": "b91f1245587041092092d02965929e475ad721b5337af762950537a4102bc27d",
+    "kernel_stdout_sha256": "6969b7fc0a75b7ce58cc21612f2577b32da7a3c1fe062a7584be176eb1cfd18a",
+    "retained_artifact_dir": "second_kernel_artifacts"
+  },
+  "failure_reason": null,
+  "passed": true,
+  "stdout": "MATH_ENGINE_ALL_OWNED_AUDIT_PASS\nMATH_SENTINEL_38f494d756d9384ef3e2541c2ad06098\n'_erdos_verifier_target' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+  "stderr": ""
+}

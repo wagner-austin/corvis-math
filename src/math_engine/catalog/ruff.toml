@@ -1,0 +1,5 @@
+extend = "../../../pyproject.toml"
+
+[lint.flake8-tidy-imports.banned-api]
+"math_engine.batch".msg = "Layer boundary: catalog may not import math_engine.batch."
+"math_engine.cli".msg = "Layer boundary: catalog may not import math_engine.cli."

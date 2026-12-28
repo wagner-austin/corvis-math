@@ -1,0 +1,69 @@
+name: corvis-math-search
+
+networks:
+  search:
+    name: corvis-math-search
+    driver: bridge
+    internal: true
+
+x-runtime: &runtime
+  networks: [search]
+  read_only: true
+  user: "1000:100"
+  init: true
+  restart: "no"
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  cpus: 4
+  pids_limit: 512
+  tmpfs:
+    - /tmp:rw,nosuid,nodev,size=2g
+  labels:
+    io.corvis.fleet.probe: session
+
+services:
+  explore:
+    <<: *runtime
+    image: ${EXPLORE_IMAGE:?Set the measured immutable image digest}
+    container_name: corvis-math-search-explore
+    mem_limit: 24g
+    memswap_limit: 24g
+    devices: [nvidia.com/gpu=all]
+    volumes:
+      - ${EXPLORE_DATA:?Set the read-only LeanExplore data path}:/data:ro
+      - ${EXPLORE_HF:?Set the read-only HuggingFace cache path}:/hf:ro
+    entrypoint: /opt/proxy/bin/mcp-proxy
+    command:
+      - --host=0.0.0.0
+      - --port=8000
+      - --allowed-host=corvis-math-search-explore:8000
+      - --allowed-host=explore:8000
+      - --initialization-timeout=180
+      - --pass-environment
+      - --
+      - /opt/search/bin/python
+      - -m
+      - lean_explore.mcp.server
+      - --backend=local
+      - --log-level=INFO
+
+  loogle:
+    <<: *runtime
+    image: ${LOOGLE_IMAGE:?Set the measured immutable image digest}
+    container_name: corvis-math-search-loogle
+    mem_limit: 10g
+    memswap_limit: 10g
+    volumes:
+      - ${LOOGLE_DATA:?Set the checked local Loogle copy}:/loogle:ro
+      - ${LOOGLE_PROJECT:?Set the read-only prepared library project}:/project:ro
+    environment:
+      LEAN_LOOGLE_LOCAL: "true"
+      LEAN_LOOGLE_LOCAL_ONLY: "true"
+      LEAN_LOOGLE_CACHE_DIR: /loogle
+      LEAN_LOOGLE_MODULE: Mathlib
+      LEAN_PROJECT_PATH: /project
+      LEAN_REPL: "false"
+      LEAN_LOG_LEVEL: INFO
+      LEAN_MCP_DISABLED_TOOLS: lean_build,lean_run_code,lean_leansearch,lean_leanfinder,lean_hammer_premise,lean_code_actions,lean_completions,lean_declaration_file,lean_diagnostic_messages,lean_file_outline,lean_get_widget_source,lean_get_widgets,lean_goal,lean_hover_info,lean_local_search,lean_minimal_hypotheses,lean_multi_attempt,lean_profile_proof,lean_references,lean_term_goal,lean_verify
+    entrypoint: /opt/lean-lsp-venv/bin/lean-lsp-mcp
+    command: [--transport=streamable-http, --host=0.0.0.0, --port=8000]

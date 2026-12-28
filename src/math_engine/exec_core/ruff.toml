@@ -1,0 +1,10 @@
+extend = "../../../pyproject.toml"
+
+[lint.flake8-tidy-imports.banned-api]
+"math_engine.brain".msg = "Layer boundary: exec_core may not import math_engine.brain."
+"math_engine.adapters".msg = "Layer boundary: exec_core may not import math_engine.adapters."
+"math_engine.solvers".msg = "Layer boundary: exec_core may not import math_engine.solvers."
+"math_engine.catalog".msg = "Layer boundary: exec_core may not import math_engine.catalog."
+"math_engine.encoders".msg = "Layer boundary: exec_core may not import math_engine.encoders."
+"math_engine.batch".msg = "Layer boundary: exec_core may not import math_engine.batch."
+"math_engine.cli".msg = "Layer boundary: exec_core may not import math_engine.cli."

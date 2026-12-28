@@ -1,0 +1,7 @@
+{
+  "mode": "magma_ast",
+  "arg1": 3,
+  "arg2": "x = ((y * y) * ((x * y) * x)) * ((y * z) * (x * z))",
+  "arg3": "x * y = y * x",
+  "max_nodes": 250000
+}

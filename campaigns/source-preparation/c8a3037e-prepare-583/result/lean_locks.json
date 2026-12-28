@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "bindings": [
+    {
+      "problem_key": "formal_conjectures:FormalConjectures/ErdosProblems/583.lean::erdos_583",
+      "lock_path": "/workspace/campaigns/source-preparation/c8a3037e-prepare-583/result/statements/erdos-583/lock.json",
+      "statement_root": "/workspace/campaigns/source-preparation/c8a3037e-prepare-583/result/statements/erdos-583",
+      "proof_module": "RepairProof",
+      "proof_declaration": "target_proof",
+      "initial_proof_source": "import Statement\n\ntheorem target_proof : canonicalProp := by\n  rfl\n",
+      "source_raw_body_sha256": "4d8b4abbbd7689f8bf79d3efa0f25a5839fe58a929eae123a14d25aea7ee3312",
+      "lock_sha256": "3b48f7868569a07905500cd983d19d85a8a29b6b68c0748234b1c3f2d4f4b745",
+      "source_declaration": "erdos_583",
+      "source_equivalence_receipt_path": "/workspace/campaigns/source-preparation/c8a3037e-prepare-583/result/statements/erdos-583/source_equivalence_receipt.json",
+      "source_equivalence_receipt_sha256": "e403a1651de9337757a071e628236a6ac8bbaebfc400a843bff775c864ff7bd9",
+      "prep_budget_seconds": 180.0,
+      "prep_wall_ms": 5557.366,
+      "lean_base_dir": "/opt/formal-conjectures",
+      "max_iterations": 3,
+      "tactic_ladder": [
+        "rfl",
+        "trivial",
+        "decide",
+        "omega",
+        "simp",
+        "grind"
+      ]
+    }
+  ]
+}

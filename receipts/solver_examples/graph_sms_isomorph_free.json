@@ -1,0 +1,10 @@
+{
+  "mode": "ramsey_avoid",
+  "vertices": 6,
+  "clique_size": 3,
+  "indep_size": 6,
+  "min_edges": 8,
+  "max_edges": 8,
+  "planar": true,
+  "class_symmetry_justification": "Planar triangle-free edge count is S_6-invariant."
+}

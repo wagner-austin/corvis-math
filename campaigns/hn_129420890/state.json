@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "slug": "hn_129420890",
+  "canonical_writer_host": "local",
+  "calibration_mode": false,
+  "novelty_claim_allowed": true,
+  "lean_status": "full",
+  "statement_lock": {
+    "problem_id": "equational_theories:hn_129420890",
+    "variant": "infinite_magma_refutation",
+    "canonical_module": "Statement",
+    "canonical_prop": "EquationalTheoriesHN129420890.TargetProp",
+    "lean_toolchain": "leanprover/lean4:v4.33.1",
+    "lake_manifest_sha256": "e91beb57773a07de62915ad7680d7fa2cdbc37574b5c34044a5ff244f026f335",
+    "statement_files": [
+      {
+        "path": "Statement.lean",
+        "sha256": "8ff54e80355523ae29e1405a8658fe8de389423a19862a5cf5aa31dfeb6f9aaf"
+      }
+    ],
+    "primary_source_url": "https://raw.githubusercontent.com/teorth/equational_theories/6f6814bdea928079dafad061ee84ca65c7746791/data/Higman-Neumann.json",
+    "primary_source_locator": "teorth/equational_theories commit 6f6814bdea928079dafad061ee84ca65c7746791 data/Higman-Neumann.json id=129420890 (parent=129428374, class=finite-equivalent), data/Higman-Neumann.md, and paper/higman.tex"
+  },
+  "readback_receipt": {
+    "statement_sha256": "8ff54e80355523ae29e1405a8658fe8de389423a19862a5cf5aa31dfeb6f9aaf",
+    "readback_sha256": "8ff54e80355523ae29e1405a8658fe8de389423a19862a5cf5aa31dfeb6f9aaf",
+    "lock_closure_sha256": "e3ecd69eae5a9a824a38aad30eda3204bfc36754be9aa97db61911babc04937f",
+    "reviewer_id": "independent-reviewer",
+    "verdict": "GO",
+    "summary": "Independent semantic readback: the two fully parenthesized laws match candidate 129420890 and E_HN (42323216) at upstream 6f6814bdea928079dafad061ee84ca65c7746791. TargetProp negates their universal implication for arbitrary Type-level magmas, with no finiteness or additional algebraic assumptions. A countermodel on Nat suffices. Candidate 129420890 is the finite-equivalent specialization, not its HN-equivalent parent 129428374. Exact locked zero-import Statement.lean compiles under Lean 4.33.1; statement, toolchain, manifest and closure hashes independently match. GO covers statement equivalence only; complete proof and dual-kernel audit remain pending. Prior-art screening fa586631 found no completed resolution in checked sources, including Brox March 2025 undecided entry; coverage is bounded."
+  },
+  "prior_art_screened": true,
+  "prior_art_verified": null,
+  "prior_art_coverage_gaps": [
+    "semantic_scholar:RATE_LIMITED",
+    "github_formal_conjectures:UNAVAILABLE",
+    "github_trureturing:UNAVAILABLE",
+    "github_principiamath:UNAVAILABLE",
+    "github_open_math_agents:UNAVAILABLE",
+    "github_openai_math:UNAVAILABLE",
+    "github_justin_sun_prize:UNAVAILABLE",
+    "github_lean4_math:UNAVAILABLE",
+    "ai_math_results:UNAVAILABLE"
+  ],
+  "mathlib_recon_passed": true,
+  "finite_probe_completed": false,
+  "goal_dag": {
+    "root_id": "root",
+    "nodes": [
+      {
+        "node_id": "root",
+        "kind": "root",
+        "status": "open",
+        "statement": "Resolve open Higman-Neumann candidate law #129420890 (finite-equivalent specialization of HN-equivalent parent #129428374 in teorth/equational_theories data/Higman-Neumann.json at commit 6f6814bdea928079dafad061ee84ca65c7746791): construct an infinite magma on Nat satisfying Equation 129420890 (x = (((y ◇ y) ◇ (((y ◇ y) ◇ y) ◇ x)) ◇ z) ◇ (y ◇ z)) that refutes E_HN (Equation 42323216).",
+        "infinite_domain": true,
+        "assumptions": [],
+        "lean_decl": null,
+        "evidence_paths": [],
+        "attempts": 0
+      },
+      {
+        "node_id": "formal_proof",
+        "kind": "formalization",
+        "status": "proved",
+        "statement": "Resolve open Higman-Neumann candidate law #129420890 (finite-equivalent specialization of HN-equivalent parent #129428374 in teorth/equational_theories data/Higman-Neumann.json at commit 6f6814bdea928079dafad061ee84ca65c7746791): construct an infinite magma on Nat satisfying Equation 129420890 (x = (((y ◇ y) ◇ (((y ◇ y) ◇ y) ◇ x)) ◇ z) ◇ (y ◇ z)) that refutes E_HN (Equation 42323216).",
+        "infinite_domain": true,
+        "assumptions": [],
+        "lean_decl": "EquationalTheoriesHN129420890.target_proof",
+        "evidence_paths": [
+          "Proof.lean"
+        ],
+        "attempts": 0
+      }
+    ],
+    "edges": [
+      {
+        "source_id": "formal_proof",
+        "dependent_user_id": "root",
+        "obligation_kind": "entails",
+        "verified_reduction_receipt_sha256": null
+      }
+    ]
+  },
+  "budget_ledger": {
+    "max_actions": 100,
+    "used_actions": 4,
+    "max_wall_seconds": 3600.0,
+    "used_wall_seconds": 5.945244480040856,
+    "max_storage_bytes": 100000000,
+    "used_storage_bytes": 3655,
+    "max_tokens": 1000000,
+    "used_tokens": 0
+  },
+  "sealed_artifact_sha256": "ebeb59e316f5ac41b8990d3a73af349931a51615311ba982040db42cfbd3e69c",
+  "sealed_artifact_rel_path": "Proof.lean",
+  "sealed_blob_rel_path": "sealed_artifacts/ebeb59e316f5ac41b8990d3a73af349931a51615311ba982040db42cfbd3e69c.blob",
+  "dual_kernel_receipt": {
+    "statement_sha256": "8ff54e80355523ae29e1405a8658fe8de389423a19862a5cf5aa31dfeb6f9aaf",
+    "lock_closure_sha256": "e3ecd69eae5a9a824a38aad30eda3204bfc36754be9aa97db61911babc04937f",
+    "proof_artifact_sha256": "ebeb59e316f5ac41b8990d3a73af349931a51615311ba982040db42cfbd3e69c",
+    "primary_lean_passed": true,
+    "stock_replay_passed": true,
+    "all_owned_expr_passed": true,
+    "second_kernel_status": "PASS",
+    "second_kernel_detail": "nanoda_bin independently verified _erdos_verifier_target (9947059 bytes NDJSON)",
+    "dual_kernel_certified": true,
+    "exporter_binary_sha256": "805ab4cc6a88dcef109644d201c3142261f524aecaf58b04913a9f029e21e9b5",
+    "kernel_binary_sha256": "e4be41c6c79e1e33f9abd4217a45fae1fd59419d161518c6dde47c29807f94a0",
+    "export_ndjson_sha256": "732af4099568aafaddc68c781a03b100056eb0b6bbc16d30e8b122a6da1db673",
+    "config_json_sha256": "f43bc11679e7d7f61ebfde8a6bab586d6139684c818d9550dfb94ae42101a772",
+    "kernel_stdout_sha256": "5d2e2ce31abf31ee99fb1c877d6d6df7eb4511c79f191fb691d5f910189a0952",
+    "retained_artifact_dir": "second_kernel_artifacts"
+  },
+  "final_audit_passed": true,
+  "final_audit_artifact_sha256": "ebeb59e316f5ac41b8990d3a73af349931a51615311ba982040db42cfbd3e69c",
+  "quarantine_reason": null,
+  "active_activity": "ADVERSARIAL_AUDIT",
+  "revision": 4,
+  "last_committed_sequence_id": 7,
+  "epoch": 0,
+  "history": []
+}

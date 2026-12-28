@@ -1,0 +1,22 @@
+{
+  "mathlib_root": "/opt/erdos-lean/.lake/packages/mathlib/Mathlib",
+  "checks": [
+    {
+      "module_rel_path": "Algebra/Group/Defs.lean",
+      "exists": true,
+      "has_todo_markers": true,
+      "todo_lines": [
+        "-- TODO: Should `alias` automatically transfer `to_additive` statements?",
+        "-- TODO: consider also making `ofNat_zsmul` a `simp` lemma; it is currently not, because it breaks"
+      ]
+    },
+    {
+      "module_rel_path": "Data/Nat/Pairing.lean",
+      "exists": true,
+      "has_todo_markers": false,
+      "todo_lines": []
+    }
+  ],
+  "all_present": true,
+  "any_todo_gaps": true
+}

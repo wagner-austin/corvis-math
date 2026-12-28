@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "slug": "wow3_gt11",
+  "canonical_writer_host": "local",
+  "calibration_mode": false,
+  "novelty_claim_allowed": true,
+  "lean_status": "full",
+  "statement_lock": {
+    "problem_id": "wow3:gt11",
+    "variant": "corona_refutation_minimality_and_unbounded_family",
+    "canonical_module": "Statement",
+    "canonical_prop": "WoW3GT11.TargetProp",
+    "lean_toolchain": "leanprover/lean4:v4.33.1",
+    "lake_manifest_sha256": "e91beb57773a07de62915ad7680d7fa2cdbc37574b5c34044a5ff244f026f335",
+    "statement_files": [
+      {
+        "path": "Statement.lean",
+        "sha256": "7ff283f68d41299e23d934c435a7ffda0167bef156cc57af81b44302113f714e"
+      }
+    ],
+    "primary_source_url": "https://raw.githubusercontent.com/RandyRDavila/WoW3/801a2f4b72152742574cfb86a4d0ced878fc2a99/docs/graph-theory/gt11.md",
+    "primary_source_locator": "RandyRDavila/WoW3 commit 801a2f4b72152742574cfb86a4d0ced878fc2a99 docs/graph-theory/gt11.md (SHA-256 76a88b45f9f5a8bb2dc6387891a7f7b9aa80164c8578631b42cfaf8a254d0fd6); GraphCalc commit ce66ac7390d945885e33f372e29c896fa32e9bc4 src/graphcalc/graphs/invariants/degree.py (SHA-256 1a797189fef487a4c4812a3b835b0f32855ab75a75a9024a3de5b93f3b001b27); Amos-Asplund-Brimkov-Davila arXiv:1611.02379v1 / DMGT 40 (2020) 209-225 Defns 1 & 2"
+  },
+  "readback_receipt": {
+    "statement_sha256": "7ff283f68d41299e23d934c435a7ffda0167bef156cc57af81b44302113f714e",
+    "readback_sha256": "7ff283f68d41299e23d934c435a7ffda0167bef156cc57af81b44302113f714e",
+    "lock_closure_sha256": "33bd1b6362a243596d647808b8661fbee42bd8138579ce5cce6a3e1c46ad7537",
+    "reviewer_id": "independent-reviewer",
+    "verdict": "GO",
+    "summary": "Independent semantic readback of WoW3 GT.11 at 801a2f4b72152742574cfb86a4d0ced878fc2a99, checked against GraphCalc ce66ac7390d945885e33f372e29c896fa32e9bc4 and Amos-Asplund-Brimkov-Davila definitions. FinGraph is finite simple undirected; IsConnected requires nonempty path connectivity. Boolean indicators express all vertex subsets and ordinary closed-neighborhood domination. Degree counts cover Fin n exactly once; insertion sort preserves the degree multiset in descending order; take t sums the largest t degrees. For positive k the exact Nat threshold n*k <= t*k + topDegreeSum is equivalent to the source rational threshold. Achievement plus minimality defines each Slater and domination number exactly, with witnesses available because t=n satisfies the degree threshold and the whole vertex set dominates. Nonempty graphs have positive ordinary Slater number. Universal g,k,s are tied to gamma(G), sl(G), and sl_k(G); TargetProp negates precisely the source upper bound. Independent Lean 4.33.1 elaboration and live statement/toolchain/manifest closure checks pass. GO covers statement semantics only; sealed proof and dual-kernel audit remain pending. Minimum-order and infinite-family companion theorems are outside this canonical TargetProp and need separate certification coverage. Prior-art screen 53b5d5f remains bounded, not an exhaustive novelty certificate."
+  },
+  "prior_art_screened": true,
+  "prior_art_verified": null,
+  "prior_art_coverage_gaps": [
+    "openalex:RATE_LIMITED",
+    "semantic_scholar:RATE_LIMITED",
+    "hexagon:UNAVAILABLE",
+    "erdosproblems:UNAVAILABLE",
+    "github_formal_conjectures:UNAVAILABLE",
+    "github_trureturing:UNAVAILABLE",
+    "github_principiamath:UNAVAILABLE",
+    "github_open_math_agents:UNAVAILABLE",
+    "github_openai_math:UNAVAILABLE",
+    "github_justin_sun_prize:UNAVAILABLE",
+    "github_lean4_math:UNAVAILABLE",
+    "ai_math_results:UNAVAILABLE"
+  ],
+  "mathlib_recon_passed": true,
+  "finite_probe_completed": false,
+  "goal_dag": {
+    "root_id": "root",
+    "nodes": [
+      {
+        "node_id": "root",
+        "kind": "root",
+        "status": "open",
+        "statement": "Disprove Written on the Wall III (WoW3) Conjecture GT.11 (Randy Davila, TxGraffiti): for every connected graph G with k = sl(G), gamma(G) <= sl_k(G). Witnessed by the 8-vertex connected corona K_4 o K_1 (gamma = 4 > 3 = sl_2 = sl_{sl}), with companion Lean theorems proving exact order minimality (n = 8) and the unbounded infinite corona family K_m o K_1 (m >= 4).",
+        "infinite_domain": true,
+        "assumptions": [],
+        "lean_decl": null,
+        "evidence_paths": [],
+        "attempts": 0
+      },
+      {
+        "node_id": "formal_proof",
+        "kind": "formalization",
+        "status": "proved",
+        "statement": "Disprove Written on the Wall III (WoW3) Conjecture GT.11 (Randy Davila, TxGraffiti): for every connected graph G with k = sl(G), gamma(G) <= sl_k(G). Witnessed by the 8-vertex connected corona K_4 o K_1 (gamma = 4 > 3 = sl_2 = sl_{sl}), with companion Lean theorems proving exact order minimality (n = 8) and the unbounded infinite corona family K_m o K_1 (m >= 4).",
+        "infinite_domain": true,
+        "assumptions": [],
+        "lean_decl": "WoW3GT11.target_proof",
+        "evidence_paths": [
+          "Proof.lean"
+        ],
+        "attempts": 0
+      }
+    ],
+    "edges": [
+      {
+        "source_id": "formal_proof",
+        "dependent_user_id": "root",
+        "obligation_kind": "entails",
+        "verified_reduction_receipt_sha256": null
+      }
+    ]
+  },
+  "budget_ledger": {
+    "max_actions": 100,
+    "used_actions": 4,
+    "max_wall_seconds": 3600.0,
+    "used_wall_seconds": 6.072072946000844,
+    "max_storage_bytes": 100000000,
+    "used_storage_bytes": 6975115,
+    "max_tokens": 1000000,
+    "used_tokens": 0
+  },
+  "sealed_artifact_sha256": "24979b1d500b7c7d8cb3d8e87aeae999b693289486381dea3637a075aa3b11fb",
+  "sealed_artifact_rel_path": "Proof.lean",
+  "sealed_blob_rel_path": "sealed_artifacts/24979b1d500b7c7d8cb3d8e87aeae999b693289486381dea3637a075aa3b11fb.blob",
+  "dual_kernel_receipt": {
+    "statement_sha256": "7ff283f68d41299e23d934c435a7ffda0167bef156cc57af81b44302113f714e",
+    "lock_closure_sha256": "33bd1b6362a243596d647808b8661fbee42bd8138579ce5cce6a3e1c46ad7537",
+    "proof_artifact_sha256": "24979b1d500b7c7d8cb3d8e87aeae999b693289486381dea3637a075aa3b11fb",
+    "primary_lean_passed": true,
+    "stock_replay_passed": true,
+    "all_owned_expr_passed": true,
+    "second_kernel_status": "PASS",
+    "second_kernel_detail": "nanoda_bin independently verified _erdos_verifier_target (6916408 bytes NDJSON)",
+    "dual_kernel_certified": true,
+    "exporter_binary_sha256": "805ab4cc6a88dcef109644d201c3142261f524aecaf58b04913a9f029e21e9b5",
+    "kernel_binary_sha256": "e4be41c6c79e1e33f9abd4217a45fae1fd59419d161518c6dde47c29807f94a0",
+    "export_ndjson_sha256": "dd13e5527e52345100c13c85f0d1fd8945bdcf0fe40d91191787da9dccc47209",
+    "config_json_sha256": "f2a2def21aa63f56b27cc84fdb1b55cf2d3fd6905cc6e17f202004ebecdabf3c",
+    "kernel_stdout_sha256": "4639cdbf291063d42dd564d48c26e4cbd8b9c12490eb2f4443ff748b0a3b233d",
+    "retained_artifact_dir": "second_kernel_artifacts"
+  },
+  "final_audit_passed": true,
+  "final_audit_artifact_sha256": "24979b1d500b7c7d8cb3d8e87aeae999b693289486381dea3637a075aa3b11fb",
+  "quarantine_reason": null,
+  "active_activity": "ADVERSARIAL_AUDIT",
+  "revision": 5,
+  "last_committed_sequence_id": 7,
+  "epoch": 0,
+  "history": []
+}

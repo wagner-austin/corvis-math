@@ -1,0 +1,8 @@
+{
+  "statement_sha256": "6d950ddd54470907c72c13e5634144d281ea199c524667ac3000153150d87943",
+  "readback_sha256": "6d950ddd54470907c72c13e5634144d281ea199c524667ac3000153150d87943",
+  "lock_closure_sha256": "049245c8bed294aed6bb33eb1075d7a68d80b5b9e5c89fe75924a5cacfb38e33",
+  "reviewer_id": "independent-reviewer",
+  "verdict": "GO",
+  "summary": "Independent readback: for every natural n there exists a natural prime p at least n. Thus primes are unbounded, equivalently infinitely many. Nat.Prime has its standard Mathlib meaning; there are no extra assumptions. The sole owned statement module imports Mathlib.Data.Nat.Prime.Basic. This is the known Euclid calibration, with no novelty claim. GO authorizes calibration execution only and is neither a final proof audit nor approval to close the platform build."
+}

@@ -1,0 +1,21 @@
+{
+  "mathlib_root": "/opt/erdos-lean/.lake/packages/mathlib/Mathlib",
+  "checks": [
+    {
+      "module_rel_path": "Data/Real/Basic.lean",
+      "exists": true,
+      "has_todo_markers": false,
+      "todo_lines": []
+    },
+    {
+      "module_rel_path": "Analysis/Real/Sqrt.lean",
+      "exists": true,
+      "has_todo_markers": true,
+      "todo_lines": [
+        "-- TODO: replace this with a typeclass"
+      ]
+    }
+  ],
+  "all_present": true,
+  "any_todo_gaps": true
+}

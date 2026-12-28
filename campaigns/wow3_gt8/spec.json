@@ -1,0 +1,24 @@
+{
+  "slug": "wow3_gt8",
+  "problem_id": "wow3:gt8",
+  "variant": "cycle_c12_energy_line_indep_dom_refutation",
+  "statement_summary": "Disprove Written on the Wall III (WoW3) Conjecture GT.8 (Randy R. Davila, TxGraffiti) via the 12-cycle C_12 (n = 12, 2-regular, i(L(C_12)) = 4, exact complete orthogonal eigenbasis energy E(C_12) = 8 + 4*sqrt(3) with nearest integer 15 and E(C_12) + 1/2 < 16 = 2*(12-4)): TargetProp simultaneously refutes the half-slack relaxation ConjectureGT8HalfSlack, the exact unrounded GraphCalc reading ConjectureGT8Unrounded, and the exact rounded-to-nearest-integer WoW3/TxGraffiti_APP reading ConjectureGT8Rounded.",
+  "infinite_domain": true,
+  "calibration_mode": false,
+  "canonical_writer_host": "local",
+  "canonical_module": "Statement",
+  "canonical_prop": "WoW3GT8.TargetProp",
+  "statement_relative_paths": [
+    "Statement.lean"
+  ],
+  "primary_source_url": "https://raw.githubusercontent.com/RandyRDavila/WoW3/801a2f4b72152742574cfb86a4d0ced878fc2a99/docs/graph-theory/gt8.md",
+  "primary_source_locator": "RandyRDavila/WoW3 commit 801a2f4b72152742574cfb86a4d0ced878fc2a99 docs/graph-theory/gt8.md (SHA-256 1737fd595ae2a1f1ca9fc686b300a6858d103d863885137ed3e91f8c9cf2256f); TxGraffiti_APP commit f2cc3d2615e53c23a7531f6556828d13c7a6cd26 functions/invariant_functions.py (SHA-256 f675420635fe635710739c518234a33a3ab3e08e031b0f763f01c708bc249112); GraphCalc commit ce66ac7390d945885e33f372e29c896fa32e9bc4 src/graphcalc/graphs/invariants/spectral.py (SHA-256 6ac191eda962d6b97d0d65fc11b2e789183cc809f026d219b2f2ffcb654feaa4) & domination.py (SHA-256 27a2f6a612d7c713c046d9029d818a1778507af20cb89cfafadef42caf7025d4)",
+  "prior_art_query": "WoW3 GT.8 graph energy independent domination line graph Randy Davila TxGraffiti",
+  "required_mathlib_modules": [
+    "Data/Real/Basic.lean",
+    "Analysis/Real/Sqrt.lean"
+  ],
+  "proof_file_rel": "Proof.lean",
+  "proof_module": "Proof",
+  "proof_declaration": "WoW3GT8.target_proof"
+}

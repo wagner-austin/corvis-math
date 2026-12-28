@@ -1,0 +1,15 @@
+{
+  "slug": "wow3_gt8",
+  "final_mode": "COMPLETE",
+  "final_activity": null,
+  "final_stop_code": "GOAL_VERIFIED",
+  "statement_sha256": "fbbdec0becedad076e8bae6e64b56b9b0a6fb43823c86d8e678bcab5b02c41e8",
+  "lock_closure_sha256": "9060b6c5da326d59b351dbd8edce2c0d99e71c9d58bc5a4e0258b69572b61c13",
+  "prior_art_hits": 0,
+  "prior_art_gaps": 12,
+  "mathlib_all_present": true,
+  "lean_report_passed": null,
+  "witness_verified": null,
+  "sealed_artifact_sha256": "5eabe6fcaa354972af4ffa28c20a769b5de765b108cdb0b4302114d6c02d31e6",
+  "revision": 5
+}

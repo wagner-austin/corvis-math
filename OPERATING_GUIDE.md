@@ -1,0 +1,74 @@
+# corvis-math operating guide
+
+Run Lean and solvers in bounded offline containers (`--network=none`) by
+immutable image digest. The launcher allows `HOST=local` by default and accepts
+additional SSH Docker hosts configured via `CORVIS_MATH_DOCKER_HOSTS`.
+
+## Prior art and statement readback
+
+Before any proof attempt, check literature status, open the primary defining
+source and recent citing papers, run an independent blind Lean-to-prose
+readback of `Statement.lean`, and verify ordinary Lean elaboration and
+non-triviality inside the offline verifier container. A missing page, failed
+lookup, or absent website status label is `unknown`, never evidence that a
+problem is open.
+
+## Proof production and checking
+
+See [docs/prover-container.md](docs/prover-container.md) for the single
+plain-container start recipe across Gemini (`agy`), Codex (`codex`), Opus
+(`claude`), and Fable (`claude`) using local read-only LeanExplore and Loogle
+over HTTP MCP (`docs/warm-search.md`) and reusable verified lemmas from
+[lemmas/CheckedLemmas.lean](lemmas/CheckedLemmas.lean).
+
+Statement locking is owned by `erdos_verifier.lock.create_statement_lock` and
+`StatementLock`; the existing source-preparation path produces catalog locks.
+Bind the lock hash before proof production and bind the candidate proof hash
+before verification. Do not replace trusted hashes with values supplied by the
+proof producer.
+
+Check a prepared project through the container launcher:
+
+```sh
+python3 scripts/run_in_container.py --host local \
+  --cpus 4 --memory 8g --timeout-seconds 600 \
+  --image-digest <sha256:pinned-image-id> \
+  --ro-input-dir <prepared-project> \
+  --writable-subdir campaigns/native-check/solve/<new-run> --pull-receipts \
+  'PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:src python3 -m scripts.check_proof \
+   --project /input --lock-sha256 <trusted-lock-sha256> \
+   --proof-sha256 <candidate-proof-sha256> \
+   --out /workspace/campaigns/native-check/solve/<new-run>/checked'
+```
+
+The output directory must be new. The check defaults to 300 seconds per proof
+and accepts at most 600. It prints `PROOF_ACCEPTED` with exit 0 only when both
+kernels accept; a failed proof prints `PROOF_REJECTED` with exit 1. Kernel
+acceptance establishes the locked proposition, not translation accuracy or
+novelty.
+
+## Retained commands
+
+```sh
+make check-local
+make check
+make solvers HOST=local [SOLVER=<id>] [JSON=1]
+make solve HOST=local SOLVER=<id> KEY=<problem> PAYLOAD=<path> [TIMEOUT=30]
+make prepare HOST=local QUEUE=<ranked.json> KEYS=erdos:11 \
+  FC_REV=<40-hex-upstream-commit> RUN_ID=<new-id> TIMEOUT=120
+make explore HOST=local SCRIPT=<script.py> KEY=<problem> [TIMEOUT=120]
+make rehydrate TARGET=campaign:<slug> HOST=local
+make host-verify TARGET=campaign:<slug> HOST=local
+```
+
+Each native solver has one `SolverRegistration(producer, replay)` entry in
+`src/math_engine/solvers/registry.py`. Every solve invokes its independent
+replay before reporting a verified result; unknown solver IDs are refused.
+
+## Source checks and CI
+
+`make check-local` runs hygiene, Ruff, strict mypy, pytest (`-m "not lean"`),
+and the declared coverage floors (`>=90%` `src/erdos_verifier/*`, `>=80%`
+proof-replay `scripts/`). GitHub Actions runs `.github/workflows/check.yml` and
+path-filtered `.github/workflows/lean-smoke.yml` on GitHub-hosted
+`ubuntu-latest` runners.

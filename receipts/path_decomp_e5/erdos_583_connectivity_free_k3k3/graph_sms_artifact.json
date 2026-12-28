@@ -1,0 +1,97 @@
+{
+  "problem_key": "erdos:583_connectivity_free",
+  "spec": {
+    "mode": "universal_property",
+    "vertices": 6,
+    "min_edges": 0,
+    "max_edges": null,
+    "min_degree": null,
+    "max_degree": null,
+    "connected": false,
+    "planar": false,
+    "clique_size": null,
+    "indep_size": null,
+    "forbidden_subgraph": null,
+    "target_min_edges": null,
+    "min_girth": null,
+    "min_chromatic": null,
+    "universal_property": {
+      "kind": "path_decomposition_gt",
+      "max_paths": 3
+    },
+    "witness_edges": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "lean_disproof_target": "erdos_583_connectivity_free",
+    "minimality_cutoff": 0,
+    "oracle_cross_check": false,
+    "class_symmetry_justification": "S_6 vertex-relabeling symmetry over 6-vertex simple graphs for the connectivity-free variant of Erdos #583."
+  },
+  "outcome_kind": "sat_witness",
+  "base_cnf_sha256": "0accb6d1dbea24db22826401de11bad709d67ab68078c7c6acecaf7ebe4c8dc9",
+  "qcir_sha256": "213ac5da250d94b4fbefcb33da2d6050902d9df9134d730e4a35d14c3a9d7f13",
+  "witness_graph6": "EwCW",
+  "canonical_graph6": "EwCW",
+  "witness_edges": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      4,
+      5
+    ]
+  ],
+  "witness_refutation_cnf_sha256": "cdb09fdc9167347e2ae4e841ad29d75ac4a80771ef0af28649db742949389cb1",
+  "witness_refutation_drat_sha256": "57ef14df5cd0c93467ae5a8a7d0bdf3ab1905af16429fb46d6c1c5e0a09b49a8",
+  "witness_refutation_lrat_sha256": "f0884e085f38d4a976952380b0c29995105e87198f4e586196c1b3e67ac38c92",
+  "lean_disproof_target": "erdos_583_connectivity_free",
+  "lean_disproof_proof_sha256": "84c9cbade82b43fc6076a0c6145c4579ae6e746d4269b8dc8c90c96dceb72828",
+  "lean_disproof_report_sha256": "7ba2df3b9cb4a2cc6b0fb2ebf453f996426c0429ed8b6d4dc43589b17dc43f13",
+  "lean_disproof_receipt_sha256": "3f2a1decb2b2ef96cea7c0e18174018c80dbde4964a86b5ae0ea427a2f86464f",
+  "sym_clauses_sha256": null,
+  "sym_clause_count": 0,
+  "augmented_cnf_sha256": null,
+  "drat_proof_sha256": null,
+  "oracle_check": null,
+  "smsg_binary_sha256": "c3185ada78723857b935126d1c5708c47196dbf1dd045e1bc6b3e787eb14c605"
+}

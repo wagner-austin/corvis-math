@@ -1,0 +1,15 @@
+{
+  "slug": "baldouski_prob415",
+  "final_mode": "COMPLETE",
+  "final_activity": null,
+  "final_stop_code": "GOAL_VERIFIED",
+  "statement_sha256": "86e85991ca47380d6fa3092521d4e809177623cd737d33f81a4aa0b0903eccaa",
+  "lock_closure_sha256": "1a0244e1515f2640b23e2b90e217eb70112a83eaf987a289e4a58f09515a66d1",
+  "prior_art_hits": 0,
+  "prior_art_gaps": 12,
+  "mathlib_all_present": true,
+  "lean_report_passed": null,
+  "witness_verified": null,
+  "sealed_artifact_sha256": "9e21ab01d69e2b6871f60280dbd4eb25ccc361c090b2fec6355de289ba23eead",
+  "revision": 5
+}

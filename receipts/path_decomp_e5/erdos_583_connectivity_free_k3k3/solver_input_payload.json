@@ -1,0 +1,19 @@
+{
+  "mode": "universal_property",
+  "vertices": 6,
+  "connected": false,
+  "universal_property": {
+    "kind": "path_decomposition_gt",
+    "max_paths": 3
+  },
+  "witness_edges": [
+    [0, 1],
+    [0, 2],
+    [1, 2],
+    [3, 4],
+    [3, 5],
+    [4, 5]
+  ],
+  "lean_disproof_target": "erdos_583_connectivity_free",
+  "class_symmetry_justification": "S_6 vertex-relabeling symmetry over 6-vertex simple graphs for the connectivity-free variant of Erdos #583."
+}

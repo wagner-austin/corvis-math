@@ -1,0 +1,23 @@
+{
+  "slug": "calibration_euclid",
+  "problem_id": "calibration_euclid",
+  "variant": "calibration",
+  "statement_summary": "For every natural number n, there exists a prime p >= n (Euclid calibration theorem; explicit calibration_mode=True, zero novelty claim).",
+  "infinite_domain": true,
+  "calibration_mode": true,
+  "canonical_writer_host": "local",
+  "canonical_module": "Statement",
+  "canonical_prop": "CalibrationEuclid.TargetProp",
+  "statement_relative_paths": [
+    "Statement.lean"
+  ],
+  "primary_source_url": "https://en.wikipedia.org/wiki/Euclid%27s_theorem",
+  "primary_source_locator": "Euclid Elements Book IX Prop 20 (known calibration theorem)",
+  "prior_art_query": "Euclid infinitude primes",
+  "required_mathlib_modules": [
+    "Data/Nat/Prime/Basic.lean"
+  ],
+  "proof_file_rel": "Proof.lean",
+  "proof_module": "Proof",
+  "proof_declaration": "CalibrationEuclid.target_proof"
+}

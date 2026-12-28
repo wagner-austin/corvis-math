@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "slug": "wow3_gt8",
+  "canonical_writer_host": "local",
+  "calibration_mode": false,
+  "novelty_claim_allowed": true,
+  "lean_status": "full",
+  "statement_lock": {
+    "problem_id": "wow3:gt8",
+    "variant": "cycle_c12_energy_line_indep_dom_refutation",
+    "canonical_module": "Statement",
+    "canonical_prop": "WoW3GT8.TargetProp",
+    "lean_toolchain": "leanprover/lean4:v4.33.1",
+    "lake_manifest_sha256": "e91beb57773a07de62915ad7680d7fa2cdbc37574b5c34044a5ff244f026f335",
+    "statement_files": [
+      {
+        "path": "Statement.lean",
+        "sha256": "fbbdec0becedad076e8bae6e64b56b9b0a6fb43823c86d8e678bcab5b02c41e8"
+      }
+    ],
+    "primary_source_url": "https://raw.githubusercontent.com/RandyRDavila/WoW3/801a2f4b72152742574cfb86a4d0ced878fc2a99/docs/graph-theory/gt8.md",
+    "primary_source_locator": "RandyRDavila/WoW3 commit 801a2f4b72152742574cfb86a4d0ced878fc2a99 docs/graph-theory/gt8.md (SHA-256 1737fd595ae2a1f1ca9fc686b300a6858d103d863885137ed3e91f8c9cf2256f); TxGraffiti_APP commit f2cc3d2615e53c23a7531f6556828d13c7a6cd26 functions/invariant_functions.py (SHA-256 f675420635fe635710739c518234a33a3ab3e08e031b0f763f01c708bc249112); GraphCalc commit ce66ac7390d945885e33f372e29c896fa32e9bc4 src/graphcalc/graphs/invariants/spectral.py (SHA-256 6ac191eda962d6b97d0d65fc11b2e789183cc809f026d219b2f2ffcb654feaa4) & domination.py (SHA-256 27a2f6a612d7c713c046d9029d818a1778507af20cb89cfafadef42caf7025d4)"
+  },
+  "readback_receipt": {
+    "statement_sha256": "fbbdec0becedad076e8bae6e64b56b9b0a6fb43823c86d8e678bcab5b02c41e8",
+    "readback_sha256": "fbbdec0becedad076e8bae6e64b56b9b0a6fb43823c86d8e678bcab5b02c41e8",
+    "lock_closure_sha256": "9060b6c5da326d59b351dbd8edce2c0d99e71c9d58bc5a4e0258b69572b61c13",
+    "reviewer_id": "independent-reviewer",
+    "verdict": "GO",
+    "summary": "Independent semantic readback against pinned WoW3 GT.8 801a2f4, TxGraffiti_APP f2cc3d2, and GraphCalc ce66ac7. FinGraph is finite simple undirected; connectivity is nonempty path connectivity and regularity requires positive degree. edgeList enumerates each undirected edge once; distinct shared endpoints define line adjacency, and attainment plus minimality define its independent domination number. Complete orthogonal real eigenbasis requires positive norms, coordinate adjacency eigen-equations, and explicit resolution of the identity, so graphEnergy sums the full spectrum with multiplicity. Real subtraction preserves the source bound. HalfSlack is a relaxation, Unrounded is the exact spectral reading, and Rounded quantifies all nearest integers rather than selecting Python's particular tie policy. These are not claimed globally equivalent. The C12 witness avoids ties (14.5 < E = 8+4sqrt(3) < 15; unique nearest integer 15), so the proposed target supplies a genuine refutation of the source rounded reading as well as the unrounded reading. Independent native C12 validation is recorded in c2d9e59. Actual locked file hashes, live toolchain/manifest, serialized closure, and Lean 4.33.1 elaboration independently pass offline (690.242ms). GO is statement-readback permission only; final approval requires sealed target_proof replay and axiom/dual-kernel checks. No blow-up-family or cycle-minimality claim is approved. Novelty remains bounded by the screening report's stated coverage gaps."
+  },
+  "prior_art_screened": true,
+  "prior_art_verified": null,
+  "prior_art_coverage_gaps": [
+    "openalex:RATE_LIMITED",
+    "semantic_scholar:RATE_LIMITED",
+    "hexagon:UNAVAILABLE",
+    "erdosproblems:UNAVAILABLE",
+    "github_formal_conjectures:UNAVAILABLE",
+    "github_trureturing:UNAVAILABLE",
+    "github_principiamath:UNAVAILABLE",
+    "github_open_math_agents:UNAVAILABLE",
+    "github_openai_math:UNAVAILABLE",
+    "github_justin_sun_prize:UNAVAILABLE",
+    "github_lean4_math:UNAVAILABLE",
+    "ai_math_results:UNAVAILABLE"
+  ],
+  "mathlib_recon_passed": true,
+  "finite_probe_completed": false,
+  "goal_dag": {
+    "root_id": "root",
+    "nodes": [
+      {
+        "node_id": "root",
+        "kind": "root",
+        "status": "open",
+        "statement": "Disprove Written on the Wall III (WoW3) Conjecture GT.8 (Randy R. Davila, TxGraffiti) via the 12-cycle C_12 (n = 12, 2-regular, i(L(C_12)) = 4, exact complete orthogonal eigenbasis energy E(C_12) = 8 + 4*sqrt(3) with nearest integer 15 and E(C_12) + 1/2 < 16 = 2*(12-4)): TargetProp simultaneously refutes the half-slack relaxation ConjectureGT8HalfSlack, the exact unrounded GraphCalc reading ConjectureGT8Unrounded, and the exact rounded-to-nearest-integer WoW3/TxGraffiti_APP reading ConjectureGT8Rounded.",
+        "infinite_domain": true,
+        "assumptions": [],
+        "lean_decl": null,
+        "evidence_paths": [],
+        "attempts": 0
+      },
+      {
+        "node_id": "formal_proof",
+        "kind": "formalization",
+        "status": "proved",
+        "statement": "Disprove Written on the Wall III (WoW3) Conjecture GT.8 (Randy R. Davila, TxGraffiti) via the 12-cycle C_12 (n = 12, 2-regular, i(L(C_12)) = 4, exact complete orthogonal eigenbasis energy E(C_12) = 8 + 4*sqrt(3) with nearest integer 15 and E(C_12) + 1/2 < 16 = 2*(12-4)): TargetProp simultaneously refutes the half-slack relaxation ConjectureGT8HalfSlack, the exact unrounded GraphCalc reading ConjectureGT8Unrounded, and the exact rounded-to-nearest-integer WoW3/TxGraffiti_APP reading ConjectureGT8Rounded.",
+        "infinite_domain": true,
+        "assumptions": [],
+        "lean_decl": "WoW3GT8.target_proof",
+        "evidence_paths": [
+          "Proof.lean"
+        ],
+        "attempts": 0
+      }
+    ],
+    "edges": [
+      {
+        "source_id": "formal_proof",
+        "dependent_user_id": "root",
+        "obligation_kind": "entails",
+        "verified_reduction_receipt_sha256": null
+      }
+    ]
+  },
+  "budget_ledger": {
+    "max_actions": 100,
+    "used_actions": 4,
+    "max_wall_seconds": 3600.0,
+    "used_wall_seconds": 20.627879378036596,
+    "max_storage_bytes": 100000000,
+    "used_storage_bytes": 46426334,
+    "max_tokens": 1000000,
+    "used_tokens": 0
+  },
+  "sealed_artifact_sha256": "5eabe6fcaa354972af4ffa28c20a769b5de765b108cdb0b4302114d6c02d31e6",
+  "sealed_artifact_rel_path": "Proof.lean",
+  "sealed_blob_rel_path": "sealed_artifacts/5eabe6fcaa354972af4ffa28c20a769b5de765b108cdb0b4302114d6c02d31e6.blob",
+  "dual_kernel_receipt": {
+    "statement_sha256": "fbbdec0becedad076e8bae6e64b56b9b0a6fb43823c86d8e678bcab5b02c41e8",
+    "lock_closure_sha256": "9060b6c5da326d59b351dbd8edce2c0d99e71c9d58bc5a4e0258b69572b61c13",
+    "proof_artifact_sha256": "5eabe6fcaa354972af4ffa28c20a769b5de765b108cdb0b4302114d6c02d31e6",
+    "primary_lean_passed": true,
+    "stock_replay_passed": true,
+    "all_owned_expr_passed": true,
+    "second_kernel_status": "PASS",
+    "second_kernel_detail": "nanoda_bin independently verified _erdos_verifier_target (46388233 bytes NDJSON)",
+    "dual_kernel_certified": true,
+    "exporter_binary_sha256": "805ab4cc6a88dcef109644d201c3142261f524aecaf58b04913a9f029e21e9b5",
+    "kernel_binary_sha256": "e4be41c6c79e1e33f9abd4217a45fae1fd59419d161518c6dde47c29807f94a0",
+    "export_ndjson_sha256": "e4b61af6219531fdafdaf0773ff4e3dabdd636f65f32c4d013e8f5868236ae67",
+    "config_json_sha256": "a565c015adc0d77aa652b36158c9e9f50d5436acece9257ad53539b6eb7fbba4",
+    "kernel_stdout_sha256": "651fca96f385277222462611cd3d2b9eb62e944ae105f5f3685491519efdd0d6",
+    "retained_artifact_dir": "second_kernel_artifacts"
+  },
+  "final_audit_passed": true,
+  "final_audit_artifact_sha256": "5eabe6fcaa354972af4ffa28c20a769b5de765b108cdb0b4302114d6c02d31e6",
+  "quarantine_reason": null,
+  "active_activity": "ADVERSARIAL_AUDIT",
+  "revision": 5,
+  "last_committed_sequence_id": 7,
+  "epoch": 0,
+  "history": []
+}

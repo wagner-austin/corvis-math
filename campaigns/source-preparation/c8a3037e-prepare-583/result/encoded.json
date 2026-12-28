@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "queue_sha256": "994bd9cd471499e2f43f8eda984fdabec2c9d8446163d82f5e78d75a653ef106",
+  "calibration_profile_id": "corpus-calibrated-20261214-v1",
+  "calibration_profile_sha256": "31a2cc2bcb4c097b1ff6c8f90622c5b4f84b5ed660b592141cdc44fdd3d176bc",
+  "generated_utc": "2026-12-19T01:44:53.981124+00:00",
+  "excluded_problem_keys": [],
+  "calibration_problem_keys": [],
+  "total_considered": 1,
+  "unique_problem_keys": 1,
+  "supported_count": 1,
+  "unsupported_count": 0,
+  "per_catalog_counts": {
+    "formal_conjectures": 1
+  },
+  "per_catalog_executable_counts": {
+    "formal_conjectures": 1
+  },
+  "per_solver_counts": {
+    "lean4_repair_loop": 1
+  },
+  "per_reduction_scope_counts": {
+    "exact_equivalent": 1
+  },
+  "jobs": [
+    {
+      "encoder_id": "formal_conjectures_encoder",
+      "encoder_version": "1.0.0",
+      "source": {
+        "problem_key": "formal_conjectures:FormalConjectures/ErdosProblems/583.lean::erdos_583",
+        "catalog_id": "formal_conjectures",
+        "source_id": "FormalConjectures/ErdosProblems/583.lean::erdos_583",
+        "source_url": "https://raw.githubusercontent.com/google-deepmind/formal-conjectures/c89247afe68cdf3755a9692eb633ebe893216408/FormalConjectures/ErdosProblems/583.lean",
+        "source_catalog_status": "source_open",
+        "raw_body_sha256": "4d8b4abbbd7689f8bf79d3efa0f25a5839fe58a929eae123a14d25aea7ee3312",
+        "statement_part_id": "erdos_583",
+        "statement_locator": "FormalConjectures/ErdosProblems/583.lean#erdos_583",
+        "lean_source_url": "https://raw.githubusercontent.com/google-deepmind/formal-conjectures/c89247afe68cdf3755a9692eb633ebe893216408/FormalConjectures/ErdosProblems/583.lean",
+        "lean_declaration": "erdos_583",
+        "arxiv_version": null
+      },
+      "statement_contract": {
+        "original_summary": "A subgraph `H` of `G` is a path subgraph if it is the subgraph traced out by a path in `G`, i.e. a walk with no repeated vertices. -/ def IsPathSubgraph {V : Type*} {G : SimpleGraph V} (H : G.Subgraph) : Prop := ∃ (u v : V) (p : G.Walk u v), p.IsPath ∧ H = p.toSubgraph /-- Every connected graph on $n$ vertices can be partitioned into at most $\\lceil n/2\\rceil$ edge-disjoint paths. A problem of Erdős and Gallai.",
+        "canonical_target": "RepairProof.target_proof",
+        "domain_description": "Formal Lean 4.33.1 immutable statement lock (target_proof)",
+        "quantifier_structure": "Exact locked Lean 4 proposition (/workspace/campaigns/source-preparation/c8a3037e-prepare-583/result/statements/erdos-583/lock.json)",
+        "parameter_bounds": "exact locked theorem (zero parameter truncation); repair cap <= 3 iterations",
+        "implication_direction": "exact_iff",
+        "reduction_scope": "exact_equivalent",
+        "mapping_justification": "Bound via verified SHA-256 StatementLock /workspace/campaigns/source-preparation/c8a3037e-prepare-583/result/statements/erdos-583/lock.json matching upstream raw_body_sha256=4d8b4abbbd7689f8.",
+        "reduction_disclosure": "Encoder scope claim (NOT a proof certificate): dispatches Lean 4.33.1 diagnostic & tactic repair loop directly against the immutable StatementLock. Certifies COMPLETE_THEOREM ONLY if Lean 4.33.1 + axiom audit + leanchecker + nanoda_bin dual-kernel verification all pass."
+      },
+      "supported": true,
+      "solver_id": "lean4_repair_loop",
+      "target_family": "mathlib_lean_proximity",
+      "payload_json": "{\"lock_path\":\"/workspace/campaigns/source-preparation/c8a3037e-prepare-583/result/statements/erdos-583/lock.json\",\"statement_root\":\"/workspace/campaigns/source-preparation/c8a3037e-prepare-583/result/statements/erdos-583\",\"lean_base_dir\":\"/opt/formal-conjectures\",\"proof_module\":\"RepairProof\",\"proof_declaration\":\"target_proof\",\"initial_proof_source\":\"import Statement\\n\\ntheorem target_proof : canonicalProp := by\\n  rfl\\n\",\"max_iterations\":3,\"tactic_ladder\":[\"rfl\",\"trivial\",\"decide\",\"omega\",\"simp\",\"grind\"],\"enable_deterministic_repair\":true,\"use_persistent_backend\":true,\"hammer_modes\":[],\"hammer_lib_dir\":null,\"smt_dynlib_path\":null,\"enable_premise_retrieval\":false,\"max_retrieved_premises\":12,\"excluded_premises\":[],\"retrieval_extra_imports\":[],\"source_raw_body_sha256\":\"4d8b4abbbd7689f8bf79d3efa0f25a5839fe58a929eae123a14d25aea7ee3312\",\"expected_lock_sha256\":\"3b48f7868569a07905500cd983d19d85a8a29b6b68c0748234b1c3f2d4f4b745\",\"source_declaration\":\"erdos_583\",\"source_equivalence_receipt_path\":\"/workspace/campaigns/source-preparation/c8a3037e-prepare-583/result/statements/erdos-583/source_equivalence_receipt.json\",\"source_equivalence_receipt_sha256\":\"e403a1651de9337757a071e628236a6ac8bbaebfc400a843bff775c864ff7bd9\"}",
+      "payload_sha256": "42f688b5c59bde2e2392ca851f20786508ba1e7863e82a1fd74c0ea8b2104192",
+      "unsupported_reason": null,
+      "route_template_id": "finite_witness_native_search_v1",
+      "fallback_families": [
+        "sat_drat_symmetry",
+        "mathlib_lean_proximity"
+      ]
+    }
+  ]
+}

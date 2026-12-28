@@ -1,0 +1,42 @@
+{
+  "problem_id": "adam_2018_p2_01:brualdi_schroeder_rem410",
+  "proof_module": "Proof",
+  "proof_declaration": "BrualdiSchroederRemark4_10.target_proof",
+  "canonical_prop": "BrualdiSchroederRemark4_10.TargetProp",
+  "lock_verified": true,
+  "lock_error": null,
+  "static_findings": [],
+  "all_owned_expr_passed": true,
+  "stock_replay_passed": true,
+  "axiom_check": {
+    "declaration": "_erdos_verifier_target",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "disallowed_axioms": [],
+    "passed": true
+  },
+  "dual_kernel_receipt": {
+    "statement_sha256": "82e8ff47aa959ec3ec9aa4e0882e740047143cdaac2754747d08f331fcac0050",
+    "lock_closure_sha256": "4cb851c8f99e93c298532821fe02e2429c61a90f5ae578a3705e30881ba4c2f8",
+    "proof_artifact_sha256": "67582da5cbc344276bcec1d73da19cb46c2f018a275c1ef5f29ebda06a403f4f",
+    "primary_lean_passed": true,
+    "stock_replay_passed": true,
+    "all_owned_expr_passed": true,
+    "second_kernel_status": "PASS",
+    "second_kernel_detail": "nanoda_bin independently verified _erdos_verifier_target (9186349 bytes NDJSON)",
+    "dual_kernel_certified": true,
+    "exporter_binary_sha256": "805ab4cc6a88dcef109644d201c3142261f524aecaf58b04913a9f029e21e9b5",
+    "kernel_binary_sha256": "e4be41c6c79e1e33f9abd4217a45fae1fd59419d161518c6dde47c29807f94a0",
+    "export_ndjson_sha256": "39a2cc260134a765a310243d0a99d802a4f2aa003b50167e43d1acfb1067975e",
+    "config_json_sha256": "514a1a606aa9e2a404f86574e5d972b88a3942b3395c7912a87e35d60a3638ee",
+    "kernel_stdout_sha256": "113a8c00a189ef9fe7b7e256ca5dd6e14a987d668265b4e876150e15ded64ebd",
+    "retained_artifact_dir": "second_kernel_artifacts"
+  },
+  "failure_reason": null,
+  "passed": true,
+  "stdout": "MATH_ENGINE_ALL_OWNED_AUDIT_PASS\nMATH_SENTINEL_30390f75ae58caa9a8a91d1d7c9b7868\n'_erdos_verifier_target' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+  "stderr": ""
+}

@@ -1,0 +1,16 @@
+{
+  "problem_id": "wow3:gt11",
+  "variant": "corona_refutation_minimality_and_unbounded_family",
+  "canonical_module": "Statement",
+  "canonical_prop": "WoW3GT11.TargetProp",
+  "lean_toolchain": "leanprover/lean4:v4.33.1",
+  "lake_manifest_sha256": "e91beb57773a07de62915ad7680d7fa2cdbc37574b5c34044a5ff244f026f335",
+  "statement_files": [
+    {
+      "path": "Statement.lean",
+      "sha256": "7ff283f68d41299e23d934c435a7ffda0167bef156cc57af81b44302113f714e"
+    }
+  ],
+  "primary_source_url": "https://raw.githubusercontent.com/RandyRDavila/WoW3/801a2f4b72152742574cfb86a4d0ced878fc2a99/docs/graph-theory/gt11.md",
+  "primary_source_locator": "RandyRDavila/WoW3 commit 801a2f4b72152742574cfb86a4d0ced878fc2a99 docs/graph-theory/gt11.md (SHA-256 76a88b45f9f5a8bb2dc6387891a7f7b9aa80164c8578631b42cfaf8a254d0fd6); GraphCalc commit ce66ac7390d945885e33f372e29c896fa32e9bc4 src/graphcalc/graphs/invariants/degree.py (SHA-256 1a797189fef487a4c4812a3b835b0f32855ab75a75a9024a3de5b93f3b001b27); Amos-Asplund-Brimkov-Davila arXiv:1611.02379v1 / DMGT 40 (2020) 209-225 Defns 1 & 2"
+}

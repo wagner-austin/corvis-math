@@ -1,0 +1,21 @@
+{
+  "slug": "hn_129420890",
+  "problem_id": "equational_theories:hn_129420890",
+  "variant": "infinite_magma_refutation",
+  "statement_summary": "Resolve open Higman-Neumann candidate law #129420890 (finite-equivalent specialization of HN-equivalent parent #129428374 in teorth/equational_theories data/Higman-Neumann.json at commit 6f6814bdea928079dafad061ee84ca65c7746791): construct an infinite magma on Nat satisfying Equation 129420890 (x = (((y ◇ y) ◇ (((y ◇ y) ◇ y) ◇ x)) ◇ z) ◇ (y ◇ z)) that refutes E_HN (Equation 42323216).",
+  "infinite_domain": true,
+  "calibration_mode": false,
+  "canonical_writer_host": "local",
+  "canonical_module": "Statement",
+  "canonical_prop": "EquationalTheoriesHN129420890.TargetProp",
+  "statement_relative_paths": [
+    "Statement.lean"
+  ],
+  "primary_source_url": "https://raw.githubusercontent.com/teorth/equational_theories/6f6814bdea928079dafad061ee84ca65c7746791/data/Higman-Neumann.json",
+  "primary_source_locator": "teorth/equational_theories commit 6f6814bdea928079dafad061ee84ca65c7746791 data/Higman-Neumann.json id=129420890 (parent=129428374, class=finite-equivalent), data/Higman-Neumann.md, and paper/higman.tex",
+  "prior_art_query": "129420890 Higman Neumann equational theories",
+  "required_mathlib_modules": [],
+  "proof_file_rel": "Proof.lean",
+  "proof_module": "Proof",
+  "proof_declaration": "EquationalTheoriesHN129420890.target_proof"
+}
