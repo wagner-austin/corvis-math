@@ -74,7 +74,7 @@ The `leansms` image regenerates Murty–Simon n=5 with upstream Lean 4.24.0-rc1.
 Its exploration directory contains `leansms/receipt.json`, compiler logs, and
 pristine CNF, symmetry and LRAT files under `leansms/certificates`. Replay those
 SAT files in the separate `lrat` image using `INPUT_DIR=<certificates-directory>`
-and `ARGS='--from /input --image-size-bytes <lrat-image-bytes>'`. The graph theorem
+and `ARGS='--from /input/inputs --image-size-bytes <lrat-image-bytes>'`. The graph theorem
 uses compiled-code axioms; the
 standard-axioms-only requirement remains unmet for that theorem even when the
 separate SAT certificate passes. Both runs check deliberately damaged LRAT.
