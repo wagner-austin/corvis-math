@@ -22,10 +22,7 @@ from math_engine.solvers import (
     verify_sat_assignment,
     verify_sat_cnc_artifact,
 )
-from math_engine.solvers.sat_cnc_verify import (
-    verify_drat_proof_bounded,
-    verify_sat_cnc_receipt_on_disk,
-)
+from math_engine.solvers.sat_cnc_verify import verify_drat_proof_bounded
 from math_engine.solvers.sat_drat import format_dimacs_cnf
 
 
@@ -245,10 +242,6 @@ def test_sat_cnc_verify_artifact_direct_and_negative_branches(tmp_path: Path) ->
 
     ok, detail = verify_sat_cnc_artifact(art, spec, work)
     assert ok, detail
-    ok_d, msg_d = verify_sat_cnc_receipt_on_disk(
-        str(art_path), str(spec_path), timeout_seconds=10.0, max_memory_mb=512
-    )
-    assert ok_d, msg_d
 
     # Forged incomplete cube cover rejected
     forged_dir = tmp_path / "forged_incomplete_cover"

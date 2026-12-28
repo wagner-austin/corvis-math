@@ -5,6 +5,7 @@ from __future__ import annotations
 from math_engine.solvers.atomic_publish import (
     AtomicPublishRollbackError,
     atomic_publish_bundle,
+    write_text_atomic,
 )
 from math_engine.solvers.contracts import (
     ClaimScope,
@@ -77,14 +78,6 @@ from math_engine.solvers.graph_sms_verify import (
 from math_engine.solvers.image_digest import (
     resolve_runtime_image_digest,
     verify_artifact_image_digest,
-)
-from math_engine.solvers.lean_toolchain_gate import (
-    ToolchainBenchmarkSample,
-    ToolchainGateEvaluation,
-    ToolchainGateVerdict,
-    ToolchainSampleStatus,
-    evaluate_toolchain_gate,
-    write_text_atomic,
 )
 from math_engine.solvers.native_runner import (
     NativeCppSolverPlugin,
@@ -186,10 +179,6 @@ __all__ = [
     "SymbolicElimCertificateArtifact",
     "SymbolicElimProblem",
     "SymbolicElimSolverPlugin",
-    "ToolchainBenchmarkSample",
-    "ToolchainGateEvaluation",
-    "ToolchainGateVerdict",
-    "ToolchainSampleStatus",
     "UnivariatePolySpec",
     "UnknownReplayModeError",
     "UnknownSolverError",
@@ -204,7 +193,6 @@ __all__ = [
     "encode_ramsey_r33_cnf",
     "encode_sms_spec_to_cnf",
     "evaluate_exact_sdp_problem",
-    "evaluate_toolchain_gate",
     "format_dimacs_cnf",
     "is_prime_modulus",
     "is_pure_cnf_certifiable",

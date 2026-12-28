@@ -14,7 +14,7 @@ from pydantic import BaseModel
 from erdos_verifier.lock import compute_sha256
 from math_engine.adapters.verifiers import preserve_exact_witness_receipt
 from math_engine.catalog.models import SolverFamily
-from math_engine.solvers.atomic_publish import ReplaceFn, atomic_publish_bundle
+from math_engine.solvers.atomic_publish import ReplaceFn, atomic_publish_bundle, write_text_atomic
 from math_engine.solvers.contracts import (
     ClaimScope,
     MonotonicBudget,
@@ -42,7 +42,6 @@ from math_engine.solvers.exact_sdp_verify import (
     verify_exact_sdp_certificate,
     verify_sdp_receipt_on_disk,
 )
-from math_engine.solvers.lean_toolchain_gate import write_text_atomic
 from math_engine.solvers.receipt_verify_workers import run_bounded_replay
 from math_engine.telemetry import TraceCollector
 

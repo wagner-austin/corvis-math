@@ -113,15 +113,6 @@ def payload_receipt_paths(payload_path: Path) -> tuple[str, ...]:
     return tuple(sorted(found))
 
 
-def stage_preparation_bundle(preparation_path: Path, stage_dir: Path) -> str:
-    """Stage `preparation.json` and its sibling `capture/` tree under `/input/prep`."""
-    copy_regular_file(preparation_path, stage_dir / "prep" / "preparation.json")
-    capture_dir = preparation_path.parent / "capture"
-    if capture_dir.exists() or capture_dir.is_symlink():
-        copy_input_tree(capture_dir, stage_dir / "prep" / "capture")
-    return "/input/prep/preparation.json"
-
-
 _copy_regular_file = copy_regular_file
 _copy_input_tree = copy_input_tree
 

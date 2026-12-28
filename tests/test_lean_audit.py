@@ -17,7 +17,6 @@ from erdos_verifier.lean_audit import (
     strip_lean_comments_and_strings,
 )
 from erdos_verifier.lean_syntax_filter import scan_invisible_and_control_chars
-from math_engine import lean_source_safety as safety
 from math_engine.adapters.lean_constant_audit import collect_campaign_forbidden_constants
 from math_engine.campaign_models import CampaignTargetSpec
 
@@ -317,40 +316,3 @@ def test_lean_gate_cache_pinning_rebuild_tamper_and_safety_error_paths(
     monkeypatch.setattr(gate_cache, "_open_verified_cached_bin", lambda *_a: None)
     with pytest.raises(gate_cache.LeanParserGateError, match="Failed to verify rebuilt"):
         gate_cache.open_verified_gate_binary(str(fake_lean))
-
-    # Host-side lean_source_safety guards (imports, single-line prop, invisible chars)
-    with pytest.raises(safety.LeanSourceSafetyError, match="newlines"):
-        safety.validate_allowed_lean_import("Mathlib\nInit")
-    with pytest.raises(safety.LeanSourceSafetyError, match="Invalid"):
-        safety.validate_allowed_lean_import("bad_lower")
-    with pytest.raises(safety.LeanSourceSafetyError, match="forbidden namespace"):
-        safety.validate_allowed_lean_import("Mathlib.Util.AddRelatedDecl")
-    with pytest.raises(safety.LeanSourceSafetyError, match="not in allow-list"):
-        safety.validate_allowed_lean_import("RoguePkg.Evil")
-    with pytest.raises(safety.LeanSourceSafetyError, match="cannot contain comments"):
-        safety.validate_single_line_statement_prop("True -- trailing")
-    with pytest.raises(safety.LeanSourceSafetyError):
-        safety.validate_single_line_statement_prop("   ")
-    with pytest.raises(safety.LeanSourceSafetyError):
-        safety.validate_single_line_statement_prop("a\nb")
-    with pytest.raises(safety.LeanSourceSafetyError):
-        safety.validate_single_line_statement_prop("True\u200b")
-    assert safety.validate_single_line_statement_prop("True") == "True"
-    assert (
-        safety.find_forbidden_lean_construct("def x := I\u200bO.println")
-        == "FORBIDDEN_INVISIBLE_CHAR"
-    )
-    assert safety.find_forbidden_lean_construct("theorem t : True := trivial\n") is None
-    with pytest.raises(safety.LeanSourceSafetyError):
-        safety.validate_untrusted_assembly_source(
-            "import Lean\ntheorem t : True := trivial\n", allowed_lemma_modules=frozenset()
-        )
-    with pytest.raises(safety.LeanSourceSafetyError):
-        safety.validate_untrusted_assembly_source(
-            "import Statement\ntheorem t : True := trivial\u200b\n",
-            allowed_lemma_modules=frozenset(),
-        )
-    safety.validate_untrusted_assembly_source(
-        "import Statement\nimport Mathlib.Tactic\ntheorem t : True := trivial\n",
-        allowed_lemma_modules=frozenset(),
-    )

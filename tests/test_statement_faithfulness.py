@@ -15,7 +15,6 @@ import pytest
 
 from math_engine.catalog.models import CatalogId, CatalogStatus, PublicProblemProjection
 from math_engine.encoders import EncodedSolverJob, ReductionScope, build_default_encoder_registry
-from math_engine.encoders.prose_grammar import read_magma_statement
 from math_engine.solvers.contracts import compute_payload_sha256
 from math_engine.solvers.exact_lp_cert import ExactLpCertificateProblem, ExactRational
 from math_engine.solvers.native_runner import NativeSearchSpec
@@ -131,11 +130,10 @@ def test_text_beyond_one_canonical_sentence_is_refused(summary: str) -> None:
     assert _refused(_encode(summary)) and _refused(_encode(summary, EQ))
 
 
-def test_the_catalog_sentence_reads_with_or_without_its_closing_instruction() -> None:
+def test_retired_equational_catalog_sentence_is_refused() -> None:
     asked = "Does magma law Equation65 (x = y ◇ (x ◇ (y ◇ x))) imply Equation359 (x ◇ x = x)?"
     full = f"{asked} Finite magma counterexample or equational proof required."
-    assert read_magma_statement(asked) == read_magma_statement(full)
-    assert _refused(_encode(full, EQ))
+    assert _refused(_encode(asked, EQ)) and _refused(_encode(full, EQ))
 
 
 def _lp_block() -> str:

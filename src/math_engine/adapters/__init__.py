@@ -19,8 +19,6 @@ from math_engine.adapters.venue_registry import (
 from math_engine.adapters.verifiers import (
     ALL_OWNED_PASS_MARKER,
     FlintCheckReceipt,
-    MathlibReconReport,
-    MathlibTargetCheck,
     PreservedReceipt,
     SecondKernelOutcome,
     SecondKernelRunner,
@@ -29,7 +27,6 @@ from math_engine.adapters.verifiers import (
     preserve_exact_witness_receipt,
     preserve_sat_witness_receipt,
     preserve_unsat_drat_receipt,
-    recon_mathlib_modules,
     run_nanoda_second_kernel,
     verify_shared_lean_proof,
 )
@@ -43,8 +40,6 @@ __all__ = [
     "CoverageGap",
     "FlintCheckReceipt",
     "JournalEntry",
-    "MathlibReconReport",
-    "MathlibTargetCheck",
     "PreservedReceipt",
     "PriorArtClassification",
     "PriorArtSweepReceipt",
@@ -59,7 +54,6 @@ __all__ = [
     "preserve_exact_witness_receipt",
     "preserve_sat_witness_receipt",
     "preserve_unsat_drat_receipt",
-    "recon_mathlib_modules",
     "run_nanoda_second_kernel",
     "verify_shared_lean_proof",
 ]
