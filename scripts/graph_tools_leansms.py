@@ -1,4 +1,4 @@
-"""Reproduce upstream Murty–Simon n=5 through the bounded exploration lane."""
+"""Reproduce upstream Murty-Simon n=5 through the bounded exploration lane."""
 
 from __future__ import annotations
 
@@ -102,7 +102,9 @@ def reproduce(
             [str(ROOT / ".lake/build/bin/murty-simon-generate"), "5"], work, "generate",
         )
         if generated.exit_code != 0:
-            raise ValueError(f"generator exited {generated.exit_code}: {generated.stderr}")
+            raise ValueError(
+                f"generator exited {generated.exit_code}: {generated.stdout}\n{generated.stderr}",
+            )
         certificates = work / "examples/murty_simon_n5"
         for filename in (
             "murty_simon.cnf", "murty_simon_extended.cnf", "symmetry.json", "proof_sms.lrat",
