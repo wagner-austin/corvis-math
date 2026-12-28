@@ -16,6 +16,7 @@ ALLOWED_DIRECT_LEAN_EXEC_FILES: Final[frozenset[str]] = frozenset(
         "scripts/verify_shared_lean.py",
         "scripts/graph_tools_lrat.py",
         "scripts/graph_tools_leansms.py",
+        "scripts/graph_tools_flag.py",
     }
 )
 

@@ -260,6 +260,30 @@ RUN /opt/elan/bin/elan toolchain install leanprover/lean4:v4.24.0-rc1 \
 WORKDIR /workspace
 CMD ["/bin/bash"]
 
+FROM verifier AS flag-algebras
+
+RUN /opt/elan/bin/elan toolchain install leanprover/lean4:v4.27.0 \
+    && git clone https://github.com/taeyool/lean-flag-algebras-release.git /opt/flag-algebras \
+    && cd /opt/flag-algebras \
+    && git checkout 439d3e64e02ff044a5e8b2b01937f8d7f36c84b6 \
+    && test "$(git rev-parse HEAD^{tree})" = "7749976b045bd1b9f5a0e6d4e9b50a0e480e2af5" \
+    && export PATH="/opt/elan/toolchains/leanprover--lean4---v4.27.0/bin:${PATH}" \
+    && lake exe cache get \
+    && lake build LeanFlagAlgebras.Automation.FlagCertificate \
+    && lake build LeanFlagAlgebras.Flagmatic.Mantel \
+    && rm -rf /opt/flag-algebras/.git \
+    && python3 -c 'import json; print(json.dumps({ \
+        "tool": "flag_algebras", \
+        "upstream_commit": "439d3e64e02ff044a5e8b2b01937f8d7f36c84b6", \
+        "upstream_tree": "7749976b045bd1b9f5a0e6d4e9b50a0e480e2af5", \
+        "lean_version": "leanprover/lean4:v4.27.0", \
+        "spdx_license": "Apache-2.0", \
+    }, indent=2, sort_keys=True))' > /opt/erdos-graph-tool-version.json \
+    && chmod -R a+rX /opt/elan/toolchains/leanprover--lean4---v4.27.0 /opt/flag-algebras /opt/erdos-graph-tool-version.json
+
+WORKDIR /workspace
+CMD ["/bin/bash"]
+
 FROM verifier AS lrat-catcher
 
 RUN /opt/elan/bin/elan toolchain install leanprover/lean4:v4.37.0 \

@@ -56,10 +56,11 @@ make solvers HOST=local [SOLVER=<id>] [JSON=1]
 make solve HOST=local SOLVER=<id> KEY=<problem> PAYLOAD=<path> [TIMEOUT=30]
 make prepare HOST=local QUEUE=<ranked.json> KEYS=erdos:11 \
   FC_REV=<40-hex-upstream-commit> RUN_ID=<new-id> TIMEOUT=120
-make explore HOST=local SCRIPT=<script.py> KEY=<problem> [TOOL_IMAGE=lrat|leansms] [TIMEOUT=120]
-make build-image HOST=local [TARGET=verifier|lrat-catcher|leansms]
+make explore HOST=local SCRIPT=<script.py> KEY=<problem> [TOOL_IMAGE=lrat|leansms|flag] [TIMEOUT=120]
+make build-image HOST=local [TARGET=verifier|lrat-catcher|leansms|flag-algebras]
 make graph-tools-check TOOL=lrat HOST=local ARGS='--image-size-bytes <bytes>'
 make graph-tools-check TOOL=leansms HOST=local ARGS='--image-size-bytes <bytes>'
+make graph-tools-check TOOL=flag HOST=demure ARGS='--image-size-bytes <bytes>'
 make rehydrate TARGET=campaign:<slug> HOST=local
 make host-verify TARGET=campaign:<slug> HOST=local
 ```
@@ -78,6 +79,15 @@ and `ARGS='--from /input/inputs --image-size-bytes <lrat-image-bytes>'`. The gra
 uses compiled-code axioms; the
 standard-axioms-only requirement remains unmet for that theorem even when the
 separate SAT certificate passes. Both runs check deliberately damaged LRAT.
+
+Build `flag-algebras` on demure: upstream documents 26–37 GB for its serial heavy
+library modules. The stage builds the pinned upstream checker and Mantel case
+with Lean 4.27.0. The Mantel-only HiGHS driver proposes a rational certificate,
+checks its coefficients exactly, and passes it to upstream's unchanged theorem
+source. It also damages one matrix entry and requires a proof-checker refusal.
+The output directory retains both certificates, compiler logs and `receipt.json`;
+only a successful Lean check with standard axioms earns `kernel proof`.
+Other cases require upstream's flag enumeration and a separate experiment.
 
 Each native solver has one `SolverRegistration(producer, replay)` entry in
 `src/math_engine/solvers/registry.py`. Every solve invokes its independent

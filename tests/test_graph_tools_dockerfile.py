@@ -48,3 +48,11 @@ def test_pins() -> None:
     assert "v4.24.0-rc1/bin/lake" in sms_body
     assert "lake build LeanSMS LeanSMS.Theorems.MurtySimonGeneral murty-simon-generate" in sms_body
     assert "chmod -R a+rX /opt/elan " not in sms_body
+
+    flag_body = stages["flag-algebras"]
+    assert "439d3e64e02ff044a5e8b2b01937f8d7f36c84b6" in flag_body
+    assert "7749976b045bd1b9f5a0e6d4e9b50a0e480e2af5" in flag_body
+    assert "git rev-parse HEAD^{tree}" in flag_body
+    assert "v4.27.0/bin" in flag_body
+    assert "lake build LeanFlagAlgebras.Automation.FlagCertificate" in flag_body
+    assert "lake build LeanFlagAlgebras.Flagmatic.Mantel" in flag_body

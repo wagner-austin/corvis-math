@@ -769,7 +769,7 @@ def test_a_replay_runs_exactly_the_image_id_its_receipt_pins(
 
 def test_graph_tags_are_allowed() -> None:
     pinned = "sha256:" + "a" * 64
-    assert set(run_in_container.GRAPH_TOOL_IMAGE_TAGS) == {"lrat", "leansms"}
+    assert set(run_in_container.GRAPH_TOOL_IMAGE_TAGS) == {"lrat", "leansms", "flag"}
     for tag in run_in_container.GRAPH_TOOL_IMAGE_TAGS.values():
         assert run_in_container.validate_image(tag) == tag
     assert run_in_container.validate_image(pinned) == pinned
