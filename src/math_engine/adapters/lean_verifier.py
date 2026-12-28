@@ -47,11 +47,6 @@ from math_engine.adapters.lean_dynlib import (
     validate_dynlib_paths,
 )
 from math_engine.adapters.lean_verification_report import failed_lean_report
-from math_engine.adapters.mathlib_recon import (
-    MathlibReconReport,
-    MathlibTargetCheck,
-    recon_mathlib_modules,
-)
 from math_engine.adapters.second_kernel import (
     SecondKernelOutcome,
     merge_lean_library_paths,
@@ -66,10 +61,7 @@ from math_engine.brain.state import (
 
 __all__ = [
     "ALL_OWNED_PASS_MARKER",
-    "MathlibReconReport",
-    "MathlibTargetCheck",
     "SecondKernelRunner",
-    "recon_mathlib_modules",
     "verify_shared_lean_proof",
 ]
 

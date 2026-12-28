@@ -52,6 +52,31 @@ def _validate_flat_filename(name: str) -> None:
         raise ValueError(f"Atomic publish requires flat regular filename, got {name!r}")
 
 
+def write_text_atomic(
+    target_path: Path,
+    content: str,
+    *,
+    validator: Callable[[str], None] | None = None,
+) -> Path:
+    if validator is not None:
+        validator(content)
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = target_path.parent / f".{target_path.name}.tmp.{os.getpid()}.{secrets.token_hex(6)}"
+    try:
+        with tmp_path.open("w", encoding="utf-8") as fh:
+            fh.write(content)
+            fh.flush()
+            os.fsync(fh.fileno())
+        if validator is not None:
+            validator(tmp_path.read_text(encoding="utf-8"))
+        os.replace(tmp_path, target_path)
+    except Exception:
+        if tmp_path.exists():
+            tmp_path.unlink()
+        raise
+    return target_path
+
+
 def atomic_publish_bundle(
     staging_dir: Path,
     target_dir: Path,

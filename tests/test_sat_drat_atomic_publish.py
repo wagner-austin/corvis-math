@@ -23,8 +23,6 @@ from math_engine.solvers.receipt_verify import verify_receipt_for_request_budget
 from math_engine.solvers.sat_drat import SatDratSolverPlugin, SatProblemSpec
 from math_engine.solvers.sat_lrat_lean import LratKernelVerifyOutcome
 from math_engine.solvers.sat_lrat_models import (
-    LratSweepCaseSpec,
-    LratSweepManifest,
     SatLratKernelConfig,
     classify_replay_memory_error,
     classify_replay_os_error,
@@ -200,20 +198,6 @@ def test_atomic_publish_subdir_and_lrat_models_sweep_producer_boundaries(
     # sat_lrat_models boundaries
     hex_a = "a" * 64
     hex_b = "b" * 64
-    c1 = LratSweepCaseSpec(
-        case_id="c1",
-        problem_key="p1",
-        cnf_path="a.cnf",
-        drat_path="a.drat",
-        expected_cnf_sha256=hex_a,
-        expected_drat_sha256=hex_a,
-        drat_bytes=2,
-        note="unit",
-    )
-    with pytest.raises(ValueError, match="Duplicate sweep case_id"):
-        LratSweepManifest(
-            sweep_id="s1", timeout_seconds=10.0, max_memory_mb=512, cases=(c1, c1, c1)
-        )
 
     assert classify_replay_os_error(errno.EIO, "io err", tool="sat").status == "error"
     assert classify_replay_memory_error("oom", tool="sat").status == "resource_limit"

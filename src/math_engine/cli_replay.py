@@ -9,7 +9,7 @@ from pathlib import Path
 
 from math_engine.audit_replay import ReplayRouteRefusalError, run_versioned_replay_v1
 from math_engine.solvers import SolverRegistry
-from math_engine.solvers.lean_toolchain_gate import write_text_atomic
+from math_engine.solvers.atomic_publish import write_text_atomic
 
 
 def _validate_json_object(raw: str) -> None:

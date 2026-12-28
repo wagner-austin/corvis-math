@@ -8,7 +8,6 @@ import re
 from collections.abc import Mapping
 from pathlib import Path
 from types import MappingProxyType
-from typing import Literal
 
 from pydantic import BaseModel, Field, ValidationError, model_validator
 
@@ -151,117 +150,6 @@ class SatLratKernelReceipt(BaseModel):
             if disallowed:
                 raise ValueError(f"verified=True forbids disallowed axioms: {disallowed}")
         return self
-
-
-class LratSweepCaseSpec(BaseModel):
-    """One retained DRAT certificate entry in a predeclared kernel-LRAT size sweep."""
-
-    model_config = STRICT_CONFIG
-
-    case_id: str = Field(min_length=1)
-    problem_key: str = Field(min_length=1)
-    cnf_path: str = Field(min_length=1)
-    drat_path: str = Field(min_length=1)
-    expected_cnf_sha256: str = Field(pattern=_HEX64)
-    expected_drat_sha256: str = Field(pattern=_HEX64)
-    drat_bytes: int = Field(ge=1)
-    note: str = Field(min_length=1)
-    same_problem_as: str | None = Field(default=None, min_length=1)
-
-
-class LratSweepManifest(BaseModel):
-    """Predeclared size-sweep manifest committed before executing the sweep."""
-
-    model_config = STRICT_CONFIG
-
-    sweep_id: str = Field(min_length=1)
-    timeout_seconds: float = Field(gt=0.0)
-    max_memory_mb: int = Field(ge=256)
-    lean_base_dir: str = Field(default="/opt/erdos-lean", min_length=1)
-    cases: tuple[LratSweepCaseSpec, ...] = Field(min_length=3)
-
-    @model_validator(mode="after")
-    def _validate_unique_ordered_cases(self) -> LratSweepManifest:
-        by_id: dict[str, LratSweepCaseSpec] = {}
-        for case in self.cases:
-            if case.case_id in by_id:
-                raise ValueError(f"Duplicate sweep case_id: {case.case_id!r}")
-            by_id[case.case_id] = case
-        for case in self.cases:
-            if case.same_problem_as is not None:
-                if case.same_problem_as == case.case_id:
-                    raise ValueError(f"Sweep case {case.case_id!r} cannot set same_problem_as self")
-                ref = by_id.get(case.same_problem_as)
-                if ref is None:
-                    raise ValueError(
-                        f"Sweep case {case.case_id!r} references unknown same_problem_as "
-                        f"{case.same_problem_as!r}"
-                    )
-                if (
-                    ref.expected_cnf_sha256 != case.expected_cnf_sha256
-                    or ref.problem_key != case.problem_key
-                ):
-                    raise ValueError(
-                        f"Sweep case {case.case_id!r} same_problem_as {case.same_problem_as!r} "
-                        "must share problem_key and expected_cnf_sha256"
-                    )
-        return self
-
-
-class LratSweepCaseResult(BaseModel):
-    """Measured outcome of one case in a kernel-LRAT sweep (retaining timeouts and failures)."""
-
-    model_config = STRICT_CONFIG
-
-    case_id: str = Field(min_length=1)
-    problem_key: str = Field(min_length=1)
-    same_problem_as: str | None = Field(default=None, min_length=1)
-    cnf_sha256: str = Field(pattern=_HEX64)
-    drat_sha256: str = Field(pattern=_HEX64)
-    drat_bytes: int = Field(ge=1)
-    lrat_bytes: int | None = Field(default=None, ge=0)
-    lrat_lines: int | None = Field(default=None, ge=0)
-    lrat_actions: int | None = Field(default=None, ge=0)
-    proof_strategy: LratReceiptProofStrategy | None = None
-    status: Literal["verified", "timeout", "resource_limit", "rejected", "error"]
-    total_wall_ms: float = Field(ge=0.0)
-    lean_elab_wall_ms: float | None = Field(default=None, ge=0.0)
-    lean_elab_peak_rss_mb: float | None = Field(default=None, ge=0.0)
-    leanchecker_wall_ms: float | None = Field(default=None, ge=0.0)
-    lean4export_wall_ms: float | None = Field(default=None, ge=0.0)
-    nanoda_wall_ms: float | None = Field(default=None, ge=0.0)
-    nanoda_peak_rss_mb: float | None = Field(default=None, ge=0.0)
-    max_observed_rss_mb: float | None = Field(default=None, ge=0.0)
-    failed_tool: str | None = None
-    failed_exit_code: int | None = None
-    stderr_excerpt: str | None = None
-    axioms: tuple[str, ...] = ()
-    detail: str = Field(min_length=1)
-
-
-class LratSweepReport(BaseModel):
-    """Complete predeclared size-sweep report with largest checked certificate and timeouts."""
-
-    model_config = STRICT_CONFIG
-
-    sweep_id: str = Field(min_length=1)
-    run_id: str | None = Field(default=None, min_length=1)
-    head_sha: str = Field(pattern=r"^[0-9a-f]{40}$")
-    image_digest: str | None = Field(default=None, pattern=r"^sha256:[0-9a-f]{64}$")
-    manifest_sha256: str = Field(pattern=_HEX64)
-    timeout_seconds: float = Field(gt=0.0)
-    max_memory_mb: int = Field(ge=256)
-    total_cases: int = Field(ge=3)
-    verified_count: int = Field(ge=0)
-    timeout_count: int = Field(ge=0)
-    resource_limit_count: int = Field(default=0, ge=0)
-    rejected_count: int = Field(ge=0)
-    error_count: int = Field(ge=0)
-    largest_verified_case_id: str | None = None
-    largest_verified_drat_bytes: int | None = Field(default=None, ge=0)
-    largest_verified_lrat_bytes: int | None = Field(default=None, ge=0)
-    shared_problem_notes: tuple[str, ...] = ()
-    cases: tuple[LratSweepCaseResult, ...] = Field(min_length=3)
 
 
 def has_exact_marker_line(text: str, marker: str) -> bool:

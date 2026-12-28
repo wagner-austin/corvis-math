@@ -55,7 +55,6 @@ from math_engine.telemetry import (
     append_span_to_trace,
     known_peak,
     known_sum,
-    merge_run_trace_summaries,
 )
 from tests.campaign_fixtures import (
     BoundCampaign,
@@ -600,9 +599,6 @@ def test_appending_or_merging_an_unmeasured_span_never_erases_the_unknown() -> N
     assert (both.total_cpu_ms, both.peak_rss_mb) == (None, None)
     alone = append_span_to_trace(None, unmeasured)
     assert (alone.total_cpu_ms, alone.peak_rss_mb) == (None, None)
-    merged = merge_run_trace_summaries(first, alone)
-    assert (merged.total_cpu_ms, merged.peak_rss_mb) == (None, None)
-    assert merge_run_trace_summaries(None, first).total_cpu_ms == 2.0
 
 
 def _ext_rec(kind: str, session: str, sha: str, **extra: object) -> dict[str, object]:

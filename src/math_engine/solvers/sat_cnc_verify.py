@@ -14,7 +14,6 @@ Never trusts `march_cu` or `kissat` claims:
 from __future__ import annotations
 
 import hashlib
-import os
 import shutil
 import tempfile
 import time
@@ -382,36 +381,4 @@ def verify_sat_cnc_artifact(
         drat_trim_bin=drat_bin,
         timeout_seconds=timeout_seconds,
         max_memory_mb=max_memory_mb,
-    )
-
-
-def verify_sat_cnc_receipt_on_disk(
-    artifact_path_str: str,
-    payload_path_str: str,
-    *,
-    timeout_seconds: float | None = None,
-    max_memory_mb: int | None = None,
-    which_fn: WhichFn = shutil.which,
-) -> tuple[bool, str]:
-    """Replay-verify a sealed `SatCncArtifact` file against a sealed `SatCncSpec` file."""
-    art_path = Path(artifact_path_str)
-    art = SatCncArtifact.model_validate_json(art_path.read_text(encoding="utf-8"))
-    spec = SatCncSpec.model_validate_json(Path(payload_path_str).read_text(encoding="utf-8"))
-    eff_timeout = (
-        timeout_seconds
-        if timeout_seconds is not None
-        else float(os.environ.get("CORVIS_REPLAY_TIMEOUT_SECONDS", "30.0"))
-    )
-    eff_mem = (
-        max_memory_mb
-        if max_memory_mb is not None
-        else int(os.environ.get("CORVIS_REPLAY_MAX_MEMORY_MB", "1024"))
-    )
-    return verify_sat_cnc_artifact(
-        art,
-        spec,
-        art_path.parent,
-        which_fn=which_fn,
-        timeout_seconds=eff_timeout,
-        max_memory_mb=eff_mem,
     )

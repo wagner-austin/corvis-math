@@ -13,10 +13,7 @@ from erdos_verifier.models import SatVerificationReport
 from erdos_verifier.sat_verify import CommandRunner, verify_sat_witness, verify_unsat_drat
 from math_engine.adapters.lean_verifier import (
     ALL_OWNED_PASS_MARKER,
-    MathlibReconReport,
-    MathlibTargetCheck,
     SecondKernelRunner,
-    recon_mathlib_modules,
     verify_shared_lean_proof,
 )
 from math_engine.adapters.second_kernel import (
@@ -29,8 +26,6 @@ from math_engine.exec_core.contracts import STRICT_CONFIG
 __all__ = [
     "ALL_OWNED_PASS_MARKER",
     "FlintCheckReceipt",
-    "MathlibReconReport",
-    "MathlibTargetCheck",
     "PreservedReceipt",
     "SecondKernelOutcome",
     "SecondKernelRunner",
@@ -39,7 +34,6 @@ __all__ = [
     "preserve_exact_witness_receipt",
     "preserve_sat_witness_receipt",
     "preserve_unsat_drat_receipt",
-    "recon_mathlib_modules",
     "run_nanoda_second_kernel",
     "verify_shared_lean_proof",
 ]

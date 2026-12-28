@@ -200,12 +200,6 @@ def validate_docker_host(host: str) -> str:
     return lowered
 
 
-def problem_work_slug(rank: int, problem_key: str) -> str:
-    """Return canonical deterministic relative directory slug for a ranked problem."""
-    safe = "".join(ch if ch.isalnum() or ch in {"_", "-"} else "_" for ch in problem_key)[:64]
-    return f"r{rank:03d}_{safe}"
-
-
 def verify_remote_container_cleaned(
     host: str,
     job_run_id: str,

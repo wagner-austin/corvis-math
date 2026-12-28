@@ -170,7 +170,6 @@ late_modules = (
     "erdos_verifier.lean_constant_audit",
     "erdos_verifier.lean_source_preflight",
     "erdos_verifier.process_tree",
-    "math_engine.lean_source_safety",
 )
 for mod_name in late_modules:
     importlib.import_module(mod_name)
