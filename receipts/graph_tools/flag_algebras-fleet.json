@@ -7,14 +7,14 @@
   "lean_version": "leanprover/lean4:v4.27.0",
   "image_digest": "sha256:da76d70c378dcc746930641aead0bd97c3bceb382802c8af97ab0d50cb8dda7f",
   "image_size_bytes": 34876389220,
-  "wall_ms": 17974.486951017752,
-  "peak_memory_mb": 4206.0234375,
+  "wall_ms": 23074.050190043636,
+  "peak_memory_mb": 4076.3515625,
   "steps": [
     {
       "name": "mantel.highs",
       "exit_code": 0,
-      "wall_ms": 6.625726004131138,
-      "peak_memory_mb": 52.84375,
+      "wall_ms": 10.432659066282213,
+      "peak_memory_mb": 50.82421875,
       "axioms": null,
       "expected": "accepted",
       "result_kind": "search result"
@@ -22,8 +22,8 @@
     {
       "name": "mantel.theorem",
       "exit_code": 0,
-      "wall_ms": 9121.615668060258,
-      "peak_memory_mb": 4168.31640625,
+      "wall_ms": 14072.398609947413,
+      "peak_memory_mb": 4064.06640625,
       "axioms": [
         "propext",
         "Classical.choice",
@@ -35,8 +35,8 @@
     {
       "name": "mantel.damaged",
       "exit_code": 1,
-      "wall_ms": 8846.245556953363,
-      "peak_memory_mb": 4206.0234375,
+      "wall_ms": 8991.21892102994,
+      "peak_memory_mb": 4076.3515625,
       "axioms": null,
       "expected": "refused",
       "result_kind": "search result"
