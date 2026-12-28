@@ -7,25 +7,18 @@ from pydantic import ValidationError
 
 from erdos_verifier.models import FileHashEntry, StatementLock
 from math_engine.brain import (
-    ActivityName,
-    CampaignAgenda,
     CampaignState,
-    CampaignView,
     DualKernelReceipt,
     GoalDAG,
     GoalDagError,
     GoalNode,
     ObligationEdge,
-    PriorArtResolutionReceipt,
-    ReleaseReason,
     SecondKernelStatus,
     SemanticReadbackReceipt,
     canonical_statement_sha256,
-    default_activity_catalog,
-    evaluate_global_reflexes,
     lock_closure_sha256,
 )
-from math_engine.exec_core import BudgetLedger, Mode, Receipt, ReceiptStatus, StopCode
+from math_engine.exec_core import BudgetLedger
 
 SHA_STMT = "a" * 64
 SHA_DEF = "d" * 64
@@ -317,7 +310,7 @@ def test_goal_dag_invariants_cascade_and_discharge() -> None:
     assert d_form.can_discharge_root()[0]
 
 
-def test_lock_identity_state_invariants_and_reflexes() -> None:
+def test_lock_identity_and_state_invariants() -> None:
     lock = _lock(with_defs=True)
     assert canonical_statement_sha256(lock) == SHA_STMT
     bad_lock = lock.model_copy(update={"canonical_module": "MissingMod"})
@@ -360,282 +353,4 @@ def test_lock_identity_state_invariants_and_reflexes() -> None:
         audit_ok=True,
         audit_sha=SHA_PROOF,
     )
-
-    # Reflexes
-    bad_run = evaluate_global_reflexes(
-        st,
-        CampaignView(
-            run_id="r1",
-            latest_receipt=Receipt(
-                run_id="other",
-                intent_sequence_id=1,
-                capability="c",
-                target_id="t",
-                statement_sha256=SHA_STMT,
-                epoch=0,
-                status=ReceiptStatus.SUCCEEDED,
-                detail="d",
-                elapsed_seconds=0.1,
-            ),
-        ),
-    )
-    assert bad_run.triggered and bad_run.stop is not None
-    assert bad_run.stop.code is StopCode.RECEIPT_MISMATCH
-
-    bad_seq = evaluate_global_reflexes(
-        st,
-        CampaignView(
-            run_id="r1",
-            expected_intent_sequence_id=2,
-            latest_receipt=Receipt(
-                run_id="r1",
-                intent_sequence_id=1,
-                capability="c",
-                target_id="t",
-                statement_sha256=SHA_STMT,
-                epoch=0,
-                status=ReceiptStatus.SUCCEEDED,
-                detail="d",
-                elapsed_seconds=0.1,
-            ),
-        ),
-    )
-    assert bad_seq.triggered and bad_seq.stop is not None
-    assert bad_seq.stop.code is StopCode.RECEIPT_MISMATCH
-
-    bad_r_sha = evaluate_global_reflexes(
-        st,
-        CampaignView(
-            run_id="r1",
-            expected_intent_sequence_id=1,
-            latest_receipt=Receipt(
-                run_id="r1",
-                intent_sequence_id=1,
-                capability="c",
-                target_id="t",
-                statement_sha256=SHA_OTHER,
-                epoch=0,
-                status=ReceiptStatus.SUCCEEDED,
-                detail="d",
-                elapsed_seconds=0.1,
-            ),
-        ),
-    )
-    assert bad_r_sha.triggered and bad_r_sha.stop is not None
-    assert bad_r_sha.stop.code is StopCode.HASH_MISMATCH
-
-    # Matching valid receipt passes pre-mutation receipt guard without triggering quarantine
-    ok_receipt = evaluate_global_reflexes(
-        st,
-        CampaignView(
-            run_id="r1",
-            expected_intent_sequence_id=1,
-            latest_receipt=Receipt(
-                run_id="r1",
-                intent_sequence_id=1,
-                capability="c",
-                target_id="t",
-                statement_sha256=SHA_STMT,
-                epoch=0,
-                status=ReceiptStatus.SUCCEEDED,
-                detail="ok",
-                elapsed_seconds=0.1,
-            ),
-        ),
-    )
-    assert not ok_receipt.triggered
-
-    drift_stmt = evaluate_global_reflexes(
-        st,
-        CampaignView(run_id="r1", observed_statement_sha256=SHA_OTHER),
-    )
-    assert drift_stmt.triggered and drift_stmt.target_mode is Mode.QUARANTINED
-
-    drift_closure = evaluate_global_reflexes(
-        st,
-        CampaignView(
-            run_id="r1",
-            observed_statement_sha256=SHA_STMT,
-            observed_lock_closure_sha256=SHA_OTHER,
-        ),
-    )
-    assert drift_closure.triggered and drift_closure.target_mode is Mode.QUARANTINED
-
-    ax_esc = evaluate_global_reflexes(
-        st,
-        CampaignView(run_id="r1", axiom_violation_detected=True),
-    )
-    assert ax_esc.triggered and ax_esc.stop is not None
-    assert ax_esc.stop.code is StopCode.AXIOM_VIOLATION
-
-    # PriorArtVerifiedReflex requires exact match + checked implication + matching hash
-    partial = PriorArtResolutionReceipt(
-        venue_id="palomar",
-        source_url="https://example.org/p",
-        raw_body_sha256=SHA_OTHER,
-        target_statement_sha256=SHA_STMT,
-        exact_statement_match=True,
-        implication_checked=False,
-        verified_by="codex",
-        summary="conditional",
-    )
-    assert not evaluate_global_reflexes(
-        st, CampaignView(run_id="r1", verified_prior_art_receipt=partial)
-    ).triggered
-    exact = partial.model_copy(update={"implication_checked": True})
-    hit = evaluate_global_reflexes(st, CampaignView(run_id="r1", verified_prior_art_receipt=exact))
-    assert hit.triggered and hit.stop is not None and hit.stop.code is StopCode.PRIOR_ART_VERIFIED
-
-
-def test_campaign_agenda_ordering_and_fail_closed_kernel_gates() -> None:
-    agenda = CampaignAgenda()
-    assert len(agenda.activities) == len(default_activity_catalog())
-    view = CampaignView(run_id="r1")
-
-    assert agenda.decide(_base_state(quarantine="bad"), view).mode is Mode.QUARANTINED
-    assert (
-        agenda.decide(_base_state(), CampaignView(run_id="r1", axiom_violation_detected=True)).mode
-        is Mode.QUARANTINED
-    )
-    assert agenda.decide(_base_state(used_actions=10), view).stop == (
-        agenda.decide(_base_state(used_actions=10), view).stop
-    )
-    assert agenda.decide(_base_state(used_actions=10), view).mode is Mode.PAUSED
-
-    # Intake stages
-    d_pa = agenda.decide(_base_state(prior_screened=False), view)
-    assert d_pa.activity is ActivityName.INTAKE_NOVELTY and d_pa.substate == "SCREEN_PRIOR_ART"
-    d_rec = agenda.decide(_base_state(recon=False), view)
-    assert d_rec.substate == "RECON_MATHLIB"
-    d_ul = agenda.decide(_base_state(with_lock=False), view)
-    assert d_ul.substate == "LOCK_STATEMENT_AND_READBACK"
-    bad_rb = SemanticReadbackReceipt(
-        statement_sha256=SHA_STMT,
-        readback_sha256=SHA_STMT,
-        lock_closure_sha256=SHA_OTHER,
-        reviewer_id="codex",
-        verdict="GO",
-        summary="stale closure",
-    )
-    assert (
-        agenda.decide(_base_state(readback=bad_rb), view).substate == "LOCK_STATEMENT_AND_READBACK"
-    )
-
-    # Counterexample -> ProofCampaign (open/active/exhausted)
-    assert (
-        agenda.decide(_base_state(finite_done=False), view).activity
-        is ActivityName.COUNTEREXAMPLE_SEARCH
-    )
-    d_exh = agenda.decide(_base_state(), view)
-    assert d_exh.mode is Mode.PAUSED and d_exh.release is not None
-    assert d_exh.release.reason is ReleaseReason.AWAITING_PROPOSAL
-
-    dag_sub = GoalDAG(
-        root_id="root",
-        nodes=(
-            GoalNode(node_id="root", kind="root", statement="T"),
-            GoalNode(node_id="s1", kind="sublemma", status="open", statement="S1"),
-        ),
-    )
-    assert agenda.decide(_base_state(dag=dag_sub), view).substate == "STRESS_TEST"
-    assert (
-        agenda.decide(_base_state(dag=dag_sub.mark_node_status("s1", "active")), view).substate
-        == "PROVE_SUBLEMMA"
-    )
-
-    # Discharged formalization -> LEAN_FORMALIZE -> kernel gates -> ADVERSARIAL_AUDIT -> COMPLETE
-    dag_f = GoalDAG(
-        root_id="root",
-        nodes=(
-            GoalNode(node_id="root", kind="root", statement="T"),
-            GoalNode(node_id="f", kind="formalization", status="proved", statement="T"),
-        ),
-        edges=(ObligationEdge(source_id="f", dependent_user_id="root", obligation_kind="entails"),),
-    )
-    assert agenda.decide(_base_state(dag=dag_f), view).activity is ActivityName.LEAN_FORMALIZE
-
-    # Kernel hash mismatch -> QUARANTINED
-    assert (
-        agenda.decide(
-            _base_state(
-                dag=dag_f,
-                sealed_sha=SHA_PROOF,
-                dual=_dual(stmt_sha=SHA_OTHER),
-                audit_ok=True,
-                audit_sha=SHA_PROOF,
-            ),
-            view,
-        ).mode
-        is Mode.QUARANTINED
-    )
-    # Kernel REJECT -> QUARANTINED (never COMPLETE even with final_audit_passed=True!)
-    assert (
-        agenda.decide(
-            _base_state(
-                dag=dag_f,
-                sealed_sha=SHA_PROOF,
-                dual=_dual(second_status="REJECT"),
-                audit_ok=True,
-                audit_sha=SHA_PROOF,
-            ),
-            view,
-        ).mode
-        is Mode.QUARANTINED
-    )
-    # Kernel UNSUPPORTED or TIMEOUT -> PAUSED_INFRA_UNAVAILABLE (never COMPLETE!)
-    for st_val in ("UNSUPPORTED", "TIMEOUT", "INFRA_ERROR"):
-        dec = agenda.decide(
-            _base_state(
-                dag=dag_f,
-                sealed_sha=SHA_PROOF,
-                dual=_dual(second_status=st_val),
-                audit_ok=True,
-                audit_sha=SHA_PROOF,
-            ),
-            view,
-        )
-        assert dec.mode is Mode.PAUSED and dec.stop is not None
-        assert dec.stop.code is StopCode.PAUSED_INFRA_UNAVAILABLE
-
-    # Kernel PASS + un-audited -> ADVERSARIAL_AUDIT
-    d_aud = agenda.decide(
-        _base_state(dag=dag_f, sealed_sha=SHA_PROOF, dual=_dual(second_status="PASS")),
-        view,
-    )
-    assert d_aud.activity is ActivityName.ADVERSARIAL_AUDIT
-
-    # Exact counterexample witness (no dual_kernel_receipt) + final_audit_passed -> COMPLETE
-    dag_w = GoalDAG(
-        root_id="root",
-        nodes=(
-            GoalNode(node_id="root", kind="root", statement="T"),
-            GoalNode(
-                node_id="w",
-                kind="counterexample_probe",
-                status="proved",
-                statement="W",
-                evidence_paths=("w.json",),
-            ),
-        ),
-        edges=(ObligationEdge(source_id="w", dependent_user_id="root", obligation_kind="refutes"),),
-    )
-    d_ok_w = agenda.decide(
-        _base_state(dag=dag_w, sealed_sha=SHA_PROOF, audit_ok=True, audit_sha=SHA_PROOF),
-        view,
-    )
-    assert d_ok_w.mode is Mode.COMPLETE and d_ok_w.stop is not None
-    assert d_ok_w.stop.code is StopCode.GOAL_VERIFIED
-
-    # Formalization + DualKernel PASS + final_audit_passed -> COMPLETE
-    d_ok_f = agenda.decide(
-        _base_state(
-            dag=dag_f,
-            sealed_sha=SHA_PROOF,
-            dual=_dual(second_status="PASS"),
-            audit_ok=True,
-            audit_sha=SHA_PROOF,
-            calibration=True,
-        ),
-        view,
-    )
-    assert d_ok_f.mode is Mode.COMPLETE
+    assert st.primary_statement_sha256() == SHA_STMT

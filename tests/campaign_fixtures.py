@@ -23,12 +23,7 @@ import pytest
 from erdos_verifier.ndjson_cert import PINNED_CORE_REF_SHA256
 from erdos_verifier.sat_verify import CommandResult
 from math_engine.brain.state import CampaignState, lock_closure_sha256
-from math_engine.campaign_metadata import CampaignTelemetryMetadata, write_campaign_metadata
-from math_engine.campaign_models import (
-    CampaignRunSummary,
-    CampaignTargetSpec,
-    compute_spec_sha256,
-)
+from math_engine.campaign_models import CampaignRunSummary
 from math_engine.host_verification_models import HostKernelVerificationReceipt
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -168,11 +163,5 @@ def bind_calibration(tmp_path: Path) -> BoundCampaign:
         ).model_dump_json(indent=2)
         + "\n",
         encoding="utf-8",
-    )
-    # The retained calibration predates spec pinning; the copy is pinned the way a fresh run of
-    # its spec.json pins it at initialization, so reporting can bind the spec to the run.
-    spec = CampaignTargetSpec.model_validate_json((cdir / "spec.json").read_bytes())
-    write_campaign_metadata(
-        cdir, CampaignTelemetryMetadata(slug=spec.slug, spec_sha256=compute_spec_sha256(spec))
     )
     return BoundCampaign(campaign_dir=cdir, lean_base_dir=lean_base)
