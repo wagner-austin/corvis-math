@@ -1,0 +1,36 @@
+{
+  "tool": "lrat_catcher",
+  "place": "hpc3",
+  "upstream_commit": "6b1b7ded2d3c36a3f04a07611fb59752097e384e",
+  "upstream_tree": "8e42cb47110924a831f7ea1821328269249ed6ed",
+  "spdx_license": "MIT",
+  "lean_version": "leanprover/lean4:v4.37.0",
+  "image_digest": "sha256:0073d1aca62282168c790a65a365fe06be0ef74d90d058ed21636d7112203192",
+  "image_size_bytes": 5904740352,
+  "wall_ms": 20440.214,
+  "peak_memory_mb": 1447.445,
+  "steps": [
+    {
+      "name": "from_run_rup",
+      "exit_code": 0,
+      "wall_ms": 19498.355,
+      "peak_memory_mb": 1447.445,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "expected": "accepted",
+      "result_kind": "kernel proof"
+    },
+    {
+      "name": "from_run_damaged",
+      "exit_code": 1,
+      "wall_ms": 941.859,
+      "peak_memory_mb": 1364.91,
+      "axioms": null,
+      "expected": "refused",
+      "result_kind": "search result"
+    }
+  ]
+}
