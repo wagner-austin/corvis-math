@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from math_engine.adapters.export_rehydrate import load_export_manifest_bundle
 from scripts import container_rehydrate, host_verify_campaign
 from scripts.host_nanoda_verify import verify_certified_scratch_bundle
 from tests.host_rederive_fixtures import (
@@ -141,3 +142,12 @@ def test_rehydrate_export_commit_preserves_every_other_file(tmp_path: Path) -> N
         ):
             pytest.fail("concurrent writer acquired the campaign lock")
     assert not container_rehydrate.is_host_lock_held_by_launcher(live)
+
+
+def test_checked_in_export_manifests_bundle_loads_and_matches_seal() -> None:
+    repo_root = Path(__file__).resolve().parent.parent
+    manifest_path = repo_root / "receipts" / "export_manifests.json"
+    bundle = load_export_manifest_bundle(manifest_path)
+    assert len(bundle.entries) > 0
+    for entry in bundle.entries:
+        assert (repo_root / entry.target_dir_rel).is_dir()
