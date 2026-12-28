@@ -6,11 +6,8 @@ import hashlib
 import json
 from pathlib import Path
 
-from erdos_verifier.models import StatementLock
 from math_engine.adapters.lean_verification_report import SharedLeanVerificationReport
 from math_engine.adapters.verifiers import PreservedReceipt
-from math_engine.brain.state import canonical_statement_sha256, lock_closure_sha256
-from math_engine.campaign_lock_observe import observe_lock_hashes
 from math_engine.solvers.contracts import (
     ClaimScope,
     MonotonicBudget,
@@ -75,75 +72,6 @@ def replay_sat_model(art_path: str, payload_path: str) -> tuple[bool, str]:
     """Bounded-subprocess check: a retained SAT model against the sealed SAT request."""
     spec = SatProblemSpec.model_validate_json(Path(payload_path).read_text(encoding="utf-8"))
     return verify_sat_model_on_disk(Path(art_path), spec)
-
-
-def verify_lean_report_and_retained_files(
-    *,
-    receipt_file: Path,
-    report: SharedLeanVerificationReport,
-    lock: StatementLock,
-    statement_root: Path,
-    lean_base_dir: Path,
-    proof_module: str,
-    proof_declaration: str,
-) -> tuple[Path | None, str]:
-    """Validate Lean report flags, lock/on-disk hashes, proof SHA, and retained nanoda files."""
-    dual = report.dual_kernel_receipt
-    if (
-        not report.passed
-        or not report.lock_verified
-        or not report.all_owned_expr_passed
-        or not report.stock_replay_passed
-        or dual is None
-        or not dual.dual_kernel_certified
-    ):
-        return None, "Lean verification receipt is not fully dual-kernel certified"
-    if report.proof_module != proof_module or report.proof_declaration != proof_declaration:
-        return None, "Lean receipt proof_module/declaration does not match requested SolverInput"
-    if report.problem_id != lock.problem_id or report.canonical_prop != lock.canonical_prop:
-        return None, "Lean receipt problem_id/canonical_prop does not match immutable lock"
-
-    expected_stmt_sha = canonical_statement_sha256(lock)
-    expected_closure_sha = lock_closure_sha256(lock)
-    if (
-        dual.statement_sha256 != expected_stmt_sha
-        or dual.lock_closure_sha256 != expected_closure_sha
-    ):
-        return None, "Lean dual-kernel statement/closure SHA-256 does not match requested lock"
-
-    obs_stmt_sha, obs_closure_sha = observe_lock_hashes(lock, statement_root, lean_base_dir)
-    if obs_stmt_sha != expected_stmt_sha or obs_closure_sha != expected_closure_sha:
-        return None, "On-disk locked Statement/toolchain files drifted from requested lock"
-
-    proof_file = receipt_file.parent / f"{proof_module.split('.')[-1]}.lean"
-    ok_pf, pf_msg = check_regular_sha(proof_file, dual.proof_artifact_sha256, "Lean proof")
-    if not ok_pf:
-        return None, pf_msg
-
-    if dual.retained_artifact_dir is not None:
-        ret_dir = receipt_file.parent / dual.retained_artifact_dir
-        if dual.config_json_sha256 is not None:
-            cfg_path = ret_dir / "nanoda_config.json"
-            ok_cfg, cfg_msg = check_regular_sha(
-                cfg_path, dual.config_json_sha256, "nanoda_config.json"
-            )
-            if not ok_cfg:
-                return None, cfg_msg
-            if dual.export_ndjson_sha256 is not None:
-                cfg_obj = json.loads(cfg_path.read_text(encoding="utf-8"))
-                exp_name = Path(str(cfg_obj["export_file_path"])).name
-                ok_exp, exp_msg = check_regular_sha(
-                    ret_dir / exp_name, dual.export_ndjson_sha256, "Lean export NDJSON"
-                )
-                if not ok_exp:
-                    return None, exp_msg
-        if dual.kernel_stdout_sha256 is not None:
-            ok_out, out_msg = check_regular_sha(
-                ret_dir / "nanoda.stdout.txt", dual.kernel_stdout_sha256, "nanoda.stdout.txt"
-            )
-            if not ok_out:
-                return None, out_msg
-    return proof_file, "ok"
 
 
 def _verify_sat_lrat_receipt(

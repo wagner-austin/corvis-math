@@ -162,7 +162,6 @@ host_modules = (
     "scripts.host_stmt_exec",
     "scripts.host_stmt_ref",
     "scripts.host_verify_campaign",
-    "scripts.host_witness_verify",
 )
 for mod_name in host_modules:
     importlib.import_module(mod_name)

@@ -21,7 +21,7 @@ $(if $(and $(filter check check-local publish worktree-publish,$(MAKECMDGOALS)),
 HYGIENE_FLAGS ?=
 EXPORT_MANIFEST := receipts/export_manifests.json
 # The proof-replay scripts closure keeps its >=80% branch coverage floor via coverage's own CLI.
-PROOF_REPLAY_SCRIPTS := scripts/check_proof.py,scripts/container_rehydrate.py,scripts/container_transport.py,scripts/host_lean_driver.py,scripts/host_nanoda_runner.py,scripts/host_nanoda_verify.py,scripts/host_stmt_exec.py,scripts/host_stmt_ref.py,scripts/host_verify_campaign.py,scripts/host_witness_verify.py,scripts/run_in_container.py,scripts/verify_shared_lean.py
+PROOF_REPLAY_SCRIPTS := scripts/check_proof.py,scripts/container_rehydrate.py,scripts/container_transport.py,scripts/host_lean_driver.py,scripts/host_nanoda_runner.py,scripts/host_nanoda_verify.py,scripts/host_stmt_exec.py,scripts/host_stmt_ref.py,scripts/host_verify_campaign.py,scripts/run_in_container.py,scripts/verify_shared_lean.py
 # Sets the shell's $pin to TARGET's "<pinned image id> <directory>": math_engine export pin reads
 # the sealed manifest through its one loader, in the current image (the host has no project
 # environment), and a manifest it refuses leaves the recipe failed with EXPORT_PIN_REFUSED.
