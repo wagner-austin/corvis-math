@@ -1,13 +1,5 @@
 from __future__ import annotations
 
-from math_engine.adapters.store import (
-    CampaignStore,
-    CanonicalHostMismatchError,
-    ConcurrentRevisionConflictError,
-    JournalEntry,
-    RecoveryReport,
-    StoreError,
-)
 from math_engine.adapters.venue_registry import (
     CandidatePriorArtHit,
     CoverageGap,
@@ -33,21 +25,15 @@ from math_engine.adapters.verifiers import (
 
 __all__ = [
     "ALL_OWNED_PASS_MARKER",
-    "CampaignStore",
     "CandidatePriorArtHit",
-    "CanonicalHostMismatchError",
-    "ConcurrentRevisionConflictError",
     "CoverageGap",
     "FlintCheckReceipt",
-    "JournalEntry",
     "PreservedReceipt",
     "PriorArtClassification",
     "PriorArtSweepReceipt",
     "RateLimitPolicy",
-    "RecoveryReport",
     "SecondKernelOutcome",
     "SecondKernelRunner",
-    "StoreError",
     "VenueStatus",
     "Z3CheckReceipt",
     "check_ndjson_with_nanoda",

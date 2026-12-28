@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
-import shutil
 from pathlib import Path
 
 import pytest
@@ -18,7 +16,6 @@ from erdos_verifier.lean_constant_audit import (
 from erdos_verifier.lock import compute_sha256, create_statement_lock
 from erdos_verifier.ndjson_cert import (
     CORE_PRIMITIVE_DECLARATIONS,
-    PINNED_CORE_REF_SHA256,
     ExportCertificateError,
     verify_exported_certificate_bytes,
 )
@@ -27,7 +24,6 @@ from erdos_verifier.ndjson_closure import (
     compute_proof_dependency_closure,
 )
 from erdos_verifier.ndjson_parse import parse_lean4export_ndjson_bytes
-from math_engine.adapters.lean_verification_report import SharedLeanVerificationReport
 from math_engine.brain.state import (
     CampaignState,
     DualKernelReceipt,
@@ -37,20 +33,12 @@ from math_engine.brain.state import (
     SemanticReadbackReceipt,
     lock_closure_sha256,
 )
-from math_engine.campaign_metadata import CampaignTelemetryMetadata, write_campaign_metadata
 from math_engine.campaign_models import (
-    CampaignRunSummary,
     CampaignTargetSpec,
-    compute_spec_sha256,
     spec_forbidden_constants,
     spec_split_forbidden_constants,
 )
-from math_engine.campaign_outcome import (
-    CampaignOutcomeRefusalError,
-    evaluate_campaign_outcome,
-    observed_agenda_decision,
-)
-from math_engine.exec_core.contracts import BudgetLedger, Mode, StopCode
+from math_engine.exec_core.contracts import BudgetLedger
 from scripts import host_nanoda_verify
 
 _META_REC: dict[str, object] = {
@@ -565,19 +553,6 @@ def test_host_verdict_receipt_and_outcome_enforce_border_excluded_premises(tmp_p
             max_actions=10, max_wall_seconds=60.0, max_storage_bytes=1 << 20, max_tokens=1 << 20
         ),
     )
-    summary = CampaignRunSummary(
-        slug="border_demo",
-        final_mode=Mode.COMPLETE.value,
-        final_activity="ADVERSARIAL_AUDIT",
-        final_stop_code=StopCode.GOAL_VERIFIED.value,
-        statement_sha256=stmt_sha,
-        lock_closure_sha256=closure_sha,
-        prior_art_hits=0,
-        prior_art_gaps=0,
-        mathlib_all_present=True,
-        sealed_artifact_sha256=proof_sha,
-        revision=0,
-    )
     (scratch / "state.json").write_text(state.model_dump_json(indent=2) + "\n", encoding="utf-8")
 
     verdict = host_nanoda_verify.verify_certified_scratch_bundle(
@@ -598,79 +573,9 @@ def test_host_verdict_receipt_and_outcome_enforce_border_excluded_premises(tmp_p
         "stmt_border_excluded=['List.Nodup.notMem', 'Nat.sqrt_lt_self']" in verdict.detail
     )
 
-    # Persist receipt to live campaign and verify evaluate_campaign_outcome checks border list
-    shutil.copytree(scratch / "sealed_artifacts", live / "sealed_artifacts")
-    shutil.copytree(cert_dir, live / "second_kernel_artifacts")
-    (live / "state.json").write_text(state.model_dump_json(indent=2) + "\n", encoding="utf-8")
-    (live / "run_summary.json").write_text(
-        summary.model_dump_json(indent=2) + "\n", encoding="utf-8"
-    )
-    write_campaign_metadata(
-        live, CampaignTelemetryMetadata(slug="border_demo", spec_sha256=compute_spec_sha256(spec))
-    )
-    rep = SharedLeanVerificationReport(
-        problem_id="mathlib:Nat.add_comm",
-        proof_module="Proof",
-        proof_declaration="p",
-        canonical_prop="canonicalProp",
-        lock_verified=True,
-        static_findings=(),
-        all_owned_expr_passed=True,
-        stock_replay_passed=True,
-        forbidden_constants_checked=("Nat.add_comm", "List.Nodup.notMem", "Nat.sqrt_lt_self"),
-        passed=True,
-        stdout="",
-        stderr="",
-    )
-    (live / "lean_verification_receipt.json").write_text(rep.model_dump_json(), encoding="utf-8")
     receipt_p = host_nanoda_verify.write_host_verification_receipt(live, verdict)
     raw_rec = json.loads(receipt_p.read_text(encoding="utf-8"))
     assert raw_rec["statement_closure_excluded_premises"] == [
         "List.Nodup.notMem",
         "Nat.sqrt_lt_self",
     ]
-
-    # Patch pinned core_ref_sha256 in the receipt to match PINNED_CORE_REF_SHA256 for outcome check
-    raw_rec["core_ref_sha256"] = PINNED_CORE_REF_SHA256
-    receipt_p.write_text(json.dumps(raw_rec), encoding="utf-8")
-    rederive = observed_agenda_decision(live, spec, lb)
-    assert evaluate_campaign_outcome(live, spec=spec, rederive=rederive).verified is True
-
-    # Tampering receipt: emptied, shortened, deleted, target-added, or undeclared -> REFUSED!
-    for bad_border in (
-        [],
-        ["List.Nodup.notMem"],
-        ["Nat.sqrt_lt_self"],
-        ["List.Nodup.notMem", "Nat.add_comm", "Nat.sqrt_lt_self"],
-        ["List.Nodup.notMem", "Nat.sqrt_lt_self", "Unknown.Const"],
-    ):
-        receipt_p.write_text(
-            json.dumps({**raw_rec, "statement_closure_excluded_premises": bad_border}),
-            encoding="utf-8",
-        )
-        with pytest.raises(CampaignOutcomeRefusalError, match="host kernel verification receipt"):
-            evaluate_campaign_outcome(live, spec=spec, rederive=rederive)
-    deleted_field_rec = {
-        k: v for k, v in raw_rec.items() if k != "statement_closure_excluded_premises"
-    }
-    receipt_p.write_text(json.dumps(deleted_field_rec), encoding="utf-8")
-    with pytest.raises(CampaignOutcomeRefusalError, match="host kernel verification receipt"):
-        evaluate_campaign_outcome(live, spec=spec, rederive=rederive)
-
-    # Corrupt retained _TargetExport.ndjson (even with matching hashes) -> REFUSED!
-    saved_decision = rederive(state)
-    live_exp = live / "second_kernel_artifacts" / "_TargetExport.ndjson"
-    corrupt_bytes = b"{not-valid-ndjson\n"
-    live_exp.write_bytes(corrupt_bytes)
-    corrupt_sha = hashlib.sha256(corrupt_bytes).hexdigest()
-    corrupt_cert = cert.model_copy(update={"export_ndjson_sha256": corrupt_sha})
-    corrupt_state = state.model_copy(update={"dual_kernel_receipt": corrupt_cert})
-    (live / "state.json").write_text(
-        corrupt_state.model_dump_json(indent=2) + "\n", encoding="utf-8"
-    )
-    receipt_p.write_text(
-        json.dumps({**raw_rec, "export_ndjson_sha256": corrupt_sha}),
-        encoding="utf-8",
-    )
-    with pytest.raises(CampaignOutcomeRefusalError, match="host kernel verification receipt"):
-        evaluate_campaign_outcome(live, spec=spec, rederive=lambda _s: saved_decision)

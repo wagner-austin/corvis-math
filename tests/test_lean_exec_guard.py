@@ -23,9 +23,6 @@ ALLOWED_DIRECT_LEAN_EXEC_FILES: Final[frozenset[str]] = frozenset(
 ALLOWED_PROSE_OR_KEY_CONSTANTS: Final[dict[str, frozenset[str]]] = {
     "src/erdos_verifier/ndjson_parse.py": frozenset({"lean"}),
     "src/erdos_verifier/runner.py": frozenset({"lean"}),
-    "src/math_engine/campaign_outcome_evidence.py": frozenset(
-        {"lean verification receipt recording forbidden_constants_checked"}
-    ),
     "src/math_engine/cli.py": frozenset({"lean"}),
     "src/math_engine/cli_phase5.py": frozenset({"lean"}),
     "src/math_engine/cli_phase5b.py": frozenset({"lean"}),

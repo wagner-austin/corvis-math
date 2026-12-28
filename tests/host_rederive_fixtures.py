@@ -11,7 +11,6 @@ import pytest
 
 from erdos_verifier import ndjson_cert
 from erdos_verifier.lock import compute_sha256, create_statement_lock
-from math_engine import campaign_outcome_evidence
 from math_engine.adapters.lean_verification_report import SharedLeanVerificationReport
 from math_engine.brain.state import (
     CampaignState,
@@ -22,11 +21,9 @@ from math_engine.brain.state import (
     SemanticReadbackReceipt,
     lock_closure_sha256,
 )
-from math_engine.campaign_metadata import CampaignTelemetryMetadata, write_campaign_metadata
 from math_engine.campaign_models import (
     CampaignRunSummary,
     CampaignTargetSpec,
-    compute_spec_sha256,
 )
 from math_engine.exec_core.contracts import BudgetLedger, Mode, StopCode
 from scripts import (
@@ -192,9 +189,6 @@ def init_live_campaign(
         summary="matches P",
     )
     (live / "readback_receipt.json").write_text(rb.model_dump_json(indent=2) + "\n", "utf-8")
-    write_campaign_metadata(
-        live, CampaignTelemetryMetadata(slug=slug, spec_sha256=compute_spec_sha256(spec))
-    )
     dag = GoalDAG(
         root_id="root",
         nodes=(GoalNode(node_id="root", kind="root", status="active", statement="P"),),
@@ -372,7 +366,6 @@ def wire_synthetic_host_kernel(
         host_stmt_ref,
         host_nanoda_verify,
         ndjson_cert,
-        campaign_outcome_evidence,
     ):
         monkeypatch.setattr(mod, "PINNED_CORE_REF_SHA256", core_sha)
     monkeypatch.setattr(host_nanoda_verify, "run_host_nanoda_check", lambda _b, **_kw: NANODA_OUT)

@@ -1,17 +1,5 @@
-"""Pure mathematical campaign brain: persistent GoalDAG, outer integrity reflexes, and Agenda."""
-
 from __future__ import annotations
 
-from math_engine.brain.agenda import (
-    ActivityName,
-    ActivityRelease,
-    ActivitySpec,
-    AgendaDecision,
-    CampaignAgenda,
-    ReleaseReason,
-    default_activity_catalog,
-)
-from math_engine.brain.reflexes import ReflexResult, evaluate_global_reflexes
 from math_engine.brain.state import (
     CampaignState,
     CampaignView,
@@ -32,11 +20,6 @@ from math_engine.brain.state import (
 )
 
 __all__ = [
-    "ActivityName",
-    "ActivityRelease",
-    "ActivitySpec",
-    "AgendaDecision",
-    "CampaignAgenda",
     "CampaignState",
     "CampaignView",
     "DualKernelReceipt",
@@ -49,12 +32,8 @@ __all__ = [
     "ObligationEdge",
     "ObligationKind",
     "PriorArtResolutionReceipt",
-    "ReflexResult",
-    "ReleaseReason",
     "SecondKernelStatus",
     "SemanticReadbackReceipt",
     "canonical_statement_sha256",
-    "default_activity_catalog",
-    "evaluate_global_reflexes",
     "lock_closure_sha256",
 ]
