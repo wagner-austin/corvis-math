@@ -33,6 +33,7 @@ import sys
 import tempfile
 from collections.abc import Callable
 from pathlib import Path
+from typing import Final
 
 # Run as `python3 scripts/run_in_container.py`, repo root and `src/` must be importable.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -81,6 +82,9 @@ _collect_ro_statement_files = collect_ro_statement_files
 # --image-digest. When the pinned Lean version changes, whoever changes it replays the archived
 # campaign locks once by hand with the existing verification command.
 IMAGE_TAG = "erdos-pilot-verifier:v4.33.1-httpx"
+GRAPH_TOOL_IMAGE_TAGS: Final[dict[str, str]] = {
+    "lrat": "erdos-pilot-verifier:v4.33.1-lrat",
+}
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RUN_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 MEMORY_SPEC_RE = re.compile(r"^[1-9][0-9]*[kmgKMG]?$")
@@ -246,10 +250,10 @@ class ImageUnavailableError(RuntimeError):
 
 
 def validate_image(image: str) -> str:
-    """Return the image a run executes: the pinned tag, or an exact sha256 image id."""
-    if image != IMAGE_TAG and not DIGEST_RE.fullmatch(image):
+    allowed_tags = (IMAGE_TAG, *GRAPH_TOOL_IMAGE_TAGS.values())
+    if image not in allowed_tags and not DIGEST_RE.fullmatch(image):
         raise ImageInvalidError(
-            f"ERDOS_IMAGE_INVALID: {image!r} is neither the pinned tag {IMAGE_TAG!r} "
+            f"ERDOS_IMAGE_INVALID: {image!r} is neither a pinned tag {allowed_tags!r} "
             "nor a sha256:<64 hex> image id; nothing ran. A replay passes the id its "
             "manifest entry pins: make -s export-pin TARGET=<target_id>."
         )

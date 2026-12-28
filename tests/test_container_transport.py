@@ -765,3 +765,13 @@ def test_a_replay_runs_exactly_the_image_id_its_receipt_pins(
     monkeypatch.setattr(sys, "argv", ["run_in_container.py", "--image-digest", pinned, "true"])
     assert run_in_container.main() == run_in_container.IMAGE_UNAVAILABLE_EXIT == 3
     assert capsys.readouterr() == ("", f"ERDOS_IMAGE_UNAVAILABLE: {pinned} absent\n")
+
+
+def test_graph_tags_are_allowed() -> None:
+    pinned = "sha256:" + "a" * 64
+    assert set(run_in_container.GRAPH_TOOL_IMAGE_TAGS) == {"lrat"}
+    for tag in run_in_container.GRAPH_TOOL_IMAGE_TAGS.values():
+        assert run_in_container.validate_image(tag) == tag
+    assert run_in_container.validate_image(pinned) == pinned
+    with pytest.raises(run_in_container.ImageInvalidError, match="ERDOS_IMAGE_INVALID"):
+        run_in_container.validate_image("erdos-pilot-verifier:latest")

@@ -28,12 +28,17 @@ PROOF_REPLAY_SCRIPTS := scripts/check_proof.py,scripts/container_rehydrate.py,sc
 EXPORT_PIN = pin="$$(python3 scripts/run_in_container.py --host $(HOST) --cpus $(CPUS) --memory $(MEMORY) --receipt-path $(EXPORT_MANIFEST) "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python3 -m math_engine export pin --manifest $(EXPORT_MANIFEST) --target-id '$(TARGET)'")" && pin="$$(printf '%s\n' "$$pin" | sed -n 's/^EXPORT_PIN //p')" && test -n "$$pin"
 EXPORT_USAGE = { echo "Usage: make $@ TARGET=<target_id in $(EXPORT_MANIFEST)> [HOST=local]" >&2; exit 2; }
 
-.PHONY: build-image check check-local check-hygiene publish check-lean-shared solve explore solvers prepare export-pin rehydrate host-verify instructions hooks worktree-new worktree-publish
+TARGET ?= verifier
+BUILD_TAG = $(if $(filter verifier,$(TARGET)),$(IMAGE),$(if $(filter lrat-catcher,$(TARGET)),erdos-pilot-verifier:v4.33.1-lrat,$(error UNKNOWN_BUILD_TARGET: $(TARGET))))
 
-# The image's /opt/venv is synced from uv.lock, which reaches the build as the
-# python-lock context beside docker/ (docker/Dockerfile).
+.PHONY: build-image check check-local check-hygiene publish check-lean-shared solve explore graph-tools-check solvers prepare export-pin rehydrate host-verify instructions hooks worktree-new worktree-publish
+
 build-image:
-	tar -C . -cf - docker pyproject.toml uv.lock | ssh $(HOST) "rm -rf ~/erdos-pilot-build/docker ~/erdos-pilot-build/pyproject.toml ~/erdos-pilot-build/uv.lock && mkdir -p ~/erdos-pilot-build && tar -C ~/erdos-pilot-build -xf - && cd ~/erdos-pilot-build && docker build --progress=plain --build-context python-lock=. -t $(IMAGE) docker"
+	@if [ "$(HOST)" = "local" ]; then \
+		docker build --progress=plain --target "$(TARGET)" --build-context python-lock=. -t "$(BUILD_TAG)" docker; \
+	else \
+		tar -C . -cf - docker pyproject.toml uv.lock | ssh "$(HOST)" "rm -rf ~/erdos-pilot-build/docker ~/erdos-pilot-build/pyproject.toml ~/erdos-pilot-build/uv.lock && mkdir -p ~/erdos-pilot-build && tar -C ~/erdos-pilot-build -xf - && cd ~/erdos-pilot-build && docker build --progress=plain --target '$(TARGET)' --build-context python-lock=. -t '$(BUILD_TAG)' docker"; \
+	fi
 
 # Writes the text of CLAUDE.md into AGENTS.md; check-hygiene refuses the two when they differ.
 instructions:
@@ -196,8 +201,14 @@ solve:
 
 
 explore:
-	@test -n "$(SCRIPT)" -a -n "$(KEY)" || { echo "Usage: make explore SCRIPT=<file> KEY=<problem> [HOST=local] [RUN_ID=...] [INPUT_DIR=...] [ARGS='...'] [TIMEOUT=120] [MAX_MEMORY_MB=2048]" >&2; exit 2; }
-	python3 -m scripts.host_launcher explore --host $(HOST) --cpus $(CPUS) --memory $(MEMORY) --script "$(SCRIPT)" --key "$(KEY)" $(if $(RUN_ID),--run-id "$(RUN_ID)",) $(if $(INPUT_DIR),--input-dir "$(INPUT_DIR)",) $(if $(ARGS),--args="$(ARGS)",) $(if $(TIMEOUT),--timeout-seconds "$(TIMEOUT)",) $(if $(MAX_MEMORY_MB),--max-memory-mb "$(MAX_MEMORY_MB)",)
+	@test -n "$(SCRIPT)" -a -n "$(KEY)" || { echo "Usage: make explore SCRIPT=<file> KEY=<problem> [HOST=local] [TOOL_IMAGE=lrat] [RUN_ID=...] [INPUT_DIR=...] [ARGS='...'] [TIMEOUT=120] [MAX_MEMORY_MB=2048]" >&2; exit 2; }
+	python3 -m scripts.host_launcher explore --host $(HOST) --cpus $(CPUS) --memory $(MEMORY) --script "$(SCRIPT)" --key "$(KEY)" $(if $(TOOL_IMAGE),--tool-image "$(TOOL_IMAGE)",) $(if $(RUN_ID),--run-id "$(RUN_ID)",) $(if $(INPUT_DIR),--input-dir "$(INPUT_DIR)",) $(if $(ARGS),--args="$(ARGS)",) $(if $(TIMEOUT),--timeout-seconds "$(TIMEOUT)",) $(if $(MAX_MEMORY_MB),--max-memory-mb "$(MAX_MEMORY_MB)",)
+
+graph-tools-check:
+	@case "$(TOOL)" in \
+		lrat) $(MAKE) explore SCRIPT=scripts/graph_tools_lrat.py KEY=graph-tools-lrat TOOL_IMAGE=lrat HOST="$(HOST)" CPUS="$(CPUS)" MEMORY=16g TIMEOUT=600 MAX_MEMORY_MB=49152 $(if $(RUN_ID),RUN_ID="$(RUN_ID)",) $(if $(INPUT_DIR),INPUT_DIR="$(INPUT_DIR)",) $(if $(ARGS),ARGS="$(ARGS)",) ;; \
+		*) echo "Usage: make graph-tools-check TOOL=lrat [HOST=local] [RUN_ID=...] [INPUT_DIR=...] [ARGS='...']" >&2; exit 2 ;; \
+	esac
 
 solvers:
 	python3 -m scripts.host_launcher solvers --host $(HOST) $(if $(SOLVER),--solver "$(SOLVER)",) $(if $(JSON),--json,)

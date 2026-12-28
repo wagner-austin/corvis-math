@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts import host_launcher, host_prepare
+from scripts import host_launcher, host_prepare, run_in_container
 
 HEAD_SHA = "a" * 40
 
@@ -320,3 +320,55 @@ def test_host_launcher_solve_screen_explore_solvers_dispatch(
         ["explore", "--script", str(script), "--key", "erdos-84", "--args=--n 5"]
     ) == 0
     assert host_launcher.main(["solvers", "--json"]) == 0
+
+
+def test_explore_uses_the_named_image(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    head = _init_git_repo(repo)
+    runner = tmp_path / "run_in_container.py"
+    runner.write_text("# stub\n", encoding="utf-8")
+    script = tmp_path / "probe.py"
+    script.write_text("print('ok')\n", encoding="utf-8")
+    captured: list[list[str]] = []
+
+    def _fake_run(cmd: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        captured.append(list(cmd))
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setattr(subprocess, "run", _fake_run)
+    monkeypatch.setattr(host_launcher, "resolve_git_provenance", lambda _r: (head, False, None))
+    lrat_tag = run_in_container.GRAPH_TOOL_IMAGE_TAGS["lrat"]
+
+    assert host_launcher.launch_explore(
+        host="local",
+        script_path=script,
+        problem_key="graph-tools-lrat",
+        run_id="r1",
+        image=lrat_tag,
+        repo_root=repo,
+        runner_script=runner,
+    ) == 0
+    idx = captured[-1].index("--image-digest")
+    assert captured[-1][idx + 1] == lrat_tag
+
+    assert host_launcher.launch_explore(
+        host="local",
+        script_path=script,
+        problem_key="graph-tools-lrat",
+        run_id="r2",
+        repo_root=repo,
+        runner_script=runner,
+    ) == 0
+    idx2 = captured[-1].index("--image-digest")
+    assert captured[-1][idx2 + 1] == run_in_container.IMAGE_TAG
+
+    monkeypatch.setattr(host_launcher, "REPO_ROOT", repo)
+    monkeypatch.setattr(host_launcher, "RUNNER_SCRIPT", runner)
+    assert host_launcher.main(
+        ["explore", "--script", str(script), "--key", "graph-tools-lrat", "--tool-image", "lrat"]
+    ) == 0
+    idx3 = captured[-1].index("--image-digest")
+    assert captured[-1][idx3 + 1] == lrat_tag

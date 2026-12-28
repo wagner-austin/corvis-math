@@ -1,5 +1,5 @@
 # Pinned Ubuntu 24.04 LTS base image
-FROM ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+FROM ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391 AS verifier
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV ELAN_HOME=/opt/elan
@@ -233,6 +233,46 @@ versions = {
 }
 print(json.dumps(versions, indent=2, sort_keys=True))
 EOF
+
+WORKDIR /workspace
+CMD ["/bin/bash"]
+
+FROM verifier AS lrat-catcher
+
+RUN /opt/elan/bin/elan toolchain install leanprover/lean4:v4.37.0 \
+    && git clone https://github.com/leansolving/lrat-catcher.git /opt/lrat-catcher \
+    && cd /opt/lrat-catcher \
+    && git checkout 6b1b7ded2d3c36a3f04a07611fb59752097e384e \
+    && test "$(git rev-parse HEAD^{tree})" = "8e42cb47110924a831f7ea1821328269249ed6ed" \
+    && PATH="/opt/elan/toolchains/leanprover--lean4---v4.37.0/bin:${PATH}" /opt/elan/toolchains/leanprover--lean4---v4.37.0/bin/lake build LRATCatcher \
+    && git clone https://github.com/leansolving/leansms.git /tmp/leansms-src \
+    && cd /tmp/leansms-src \
+    && git checkout 8fa708e4c8a00a8951dadc5c0f68863d057fcfab \
+    && test "$(git rev-parse HEAD^{tree})" = "362320787de778bd273ae0973fe7f6bf3613aa80" \
+    && mkdir -p /opt/leansms-examples \
+    && cp -a examples/murty_simon_n5 examples/turan_n7_c4_m13 /opt/leansms-examples/ \
+    && cp -a LICENSE /opt/leansms-examples/LICENSE \
+    && rm -rf /opt/lrat-catcher/.git /tmp/leansms-src \
+    && python3 -c 'import hashlib, importlib.metadata, json, pathlib, subprocess; \
+        root = pathlib.Path("/opt/lrat-catcher"); \
+        lic = root / "LICENSE"; \
+        ex_lic = pathlib.Path("/opt/leansms-examples/LICENSE"); \
+        du = int(subprocess.check_output(["du", "-sb", str(root)], text=True).split()[0]); \
+        print(json.dumps({ \
+            "tool": "lrat_catcher", \
+            "upstream_repo": "https://github.com/leansolving/lrat-catcher", \
+            "upstream_commit": "6b1b7ded2d3c36a3f04a07611fb59752097e384e", \
+            "upstream_tree": "8e42cb47110924a831f7ea1821328269249ed6ed", \
+            "lean_version": "leanprover/lean4:v4.37.0", \
+            "spdx_license": "MIT", \
+            "license_sha256": hashlib.sha256(lic.read_bytes()).hexdigest(), \
+            "examples_upstream_commit": "8fa708e4c8a00a8951dadc5c0f68863d057fcfab", \
+            "examples_upstream_tree": "362320787de778bd273ae0973fe7f6bf3613aa80", \
+            "examples_license_sha256": hashlib.sha256(ex_lic.read_bytes()).hexdigest(), \
+            "size_bytes": du, \
+            "highspy_version": importlib.metadata.version("highspy"), \
+        }, indent=2, sort_keys=True))' > /opt/erdos-graph-tool-version.json \
+    && chmod -R a+rX /opt/elan /opt/lrat-catcher /opt/leansms-examples /opt/erdos-graph-tool-version.json
 
 WORKDIR /workspace
 CMD ["/bin/bash"]

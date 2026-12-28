@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import argparse
+import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -14,6 +16,13 @@ BLOCK_CLOSE = "<!-- /enforced:repo-claude-rules -->"
 BLOCK_NOTICE = (
     "_Rendered from `CLAUDE.md` by `make instructions`; `make check` fails on any edit made here, "
     "so change the code and render again._"
+)
+_GRAPH_TOOL_ALLOWED_PLACES = frozenset({"fleet", "hpc3"})
+_PRIVATE_KEY_RE = re.compile(
+    r"(?i)(?:^|_)(?:host|hostname|node|slurm|job|account|user|cwd|path|dir)(?:$|_)"
+)
+_PRIVATE_TEXT_RE = re.compile(
+    r"(?i)(/(?:home|users|pub|srv|root|tmp|opt|var)/|\bslurm\b|\bjob_id\b|\bsbatch\b|\baccount\b|@[A-Za-z0-9.-]+)"
 )
 
 
@@ -98,6 +107,41 @@ def check_agent_instructions(root: Path) -> list[str]:
     return []
 
 
+def _scan_private_keys(obj: object, rel: str, violations: list[str]) -> None:
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            if isinstance(key, str) and _PRIVATE_KEY_RE.search(key):
+                violations.append(f"graph-tool-receipt-private-key:{rel}:{key}")
+            _scan_private_keys(value, rel, violations)
+    elif isinstance(obj, list):
+        for item in obj:
+            _scan_private_keys(item, rel, violations)
+
+
+def check_graph_tool_receipts(root: Path) -> list[str]:
+    receipts_dir = root / "receipts" / "graph_tools"
+    if not receipts_dir.is_dir():
+        return []
+    violations: list[str] = []
+    for path in sorted(receipts_dir.glob("*.json")):
+        rel = path.relative_to(root).as_posix()
+        raw = path.read_text(encoding="utf-8")
+        if _PRIVATE_TEXT_RE.search(raw):
+            violations.append(f"graph-tool-receipt-private-text:{rel}")
+        try:
+            data = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            violations.append(f"graph-tool-receipt-invalid-json:{rel}:{exc.msg}")
+            continue
+        if not isinstance(data, dict):
+            violations.append(f"graph-tool-receipt-not-object:{rel}")
+            continue
+        if data.get("place") not in _GRAPH_TOOL_ALLOWED_PLACES:
+            violations.append(f"graph-tool-receipt-bad-place:{rel}")
+        _scan_private_keys(data, rel, violations)
+    return violations
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Fail-closed repository hygiene gate.")
     parser.add_argument(
@@ -122,9 +166,11 @@ def main(argv: list[str] | None = None) -> int:
         render_agent_instructions(root)
         return 0
     has_git = (root / ".git").exists()
-    violations = check_tracked_artifacts(
-        root, require_git=not args.allow_missing_git
-    ) + check_agent_instructions(root)
+    violations = (
+        check_tracked_artifacts(root, require_git=not args.allow_missing_git)
+        + check_agent_instructions(root)
+        + check_graph_tool_receipts(root)
+    )
     if violations:
         lines = "\n".join(f"  - {v}" for v in violations)
         sys.stderr.write(f"HYGIENE_CHECK_FAILED:\n{lines}\n")

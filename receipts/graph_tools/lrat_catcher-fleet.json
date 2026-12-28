@@ -1,0 +1,58 @@
+{
+  "tool": "lrat_catcher",
+  "place": "fleet",
+  "upstream_commit": "6b1b7ded2d3c36a3f04a07611fb59752097e384e",
+  "upstream_tree": "8e42cb47110924a831f7ea1821328269249ed6ed",
+  "spdx_license": "MIT",
+  "lean_version": "leanprover/lean4:v4.37.0",
+  "image_digest": "sha256:0073d1aca62282168c790a65a365fe06be0ef74d90d058ed21636d7112203192",
+  "image_size_bytes": 24958766563,
+  "wall_ms": 14903.79,
+  "peak_memory_mb": 1639.137,
+  "steps": [
+    {
+      "name": "murty_simon_n5_rup",
+      "exit_code": 0,
+      "wall_ms": 5919.63,
+      "peak_memory_mb": 1542.77,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "expected": "accepted",
+      "result_kind": "kernel proof"
+    },
+    {
+      "name": "murty_simon_n5_damaged",
+      "exit_code": 1,
+      "wall_ms": 687.376,
+      "peak_memory_mb": 1436.527,
+      "axioms": null,
+      "expected": "refused",
+      "result_kind": "search result"
+    },
+    {
+      "name": "turan_n7_c4_m13_rup",
+      "exit_code": 0,
+      "wall_ms": 7802.844,
+      "peak_memory_mb": 1639.137,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "expected": "accepted",
+      "result_kind": "kernel proof"
+    },
+    {
+      "name": "turan_n7_c4_m13_damaged",
+      "exit_code": 1,
+      "wall_ms": 493.94,
+      "peak_memory_mb": 1448.398,
+      "axioms": null,
+      "expected": "refused",
+      "result_kind": "search result"
+    }
+  ]
+}

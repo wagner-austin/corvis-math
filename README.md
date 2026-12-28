@@ -72,5 +72,5 @@ Container images and workflows integrate unmodified third-party tools under
 their own licenses: Lean 4 and Mathlib4 (Apache-2.0), `lean4export`
 (Apache-2.0), `nanoda_bin` (Apache-2.0), LeanExplore (Apache-2.0), Loogle
 (Apache-2.0), `lean-lsp-mcp` (MIT), `mcp-proxy` (MIT), CaDiCaL and `drat-trim`
-(MIT), HiGHS (MIT), Z3 (MIT), `python-flint` (MIT), and `nauty`/`geng`
-(Apache-2.0).
+(MIT), HiGHS (MIT), Z3 (MIT), `python-flint` (MIT), `lrat-catcher` (MIT),
+bundled `LeanSMS` SAT examples (Apache-2.0), and `nauty`/`geng` (Apache-2.0).

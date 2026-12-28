@@ -21,6 +21,8 @@ import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 
+from scripts.run_in_container import GRAPH_TOOL_IMAGE_TAGS, IMAGE_TAG, validate_image
+
 SAFE_KEY_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")
 FULL_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -150,6 +152,7 @@ def _invoke_container(
     pull_on_failure: bool = False,
     ro_input_dir: Path | None = None,
     receipt_paths: tuple[str, ...] = (),
+    image: str | None = None,
 ) -> int:
     cmd: list[str] = [
         sys.executable,
@@ -163,6 +166,8 @@ def _invoke_container(
         "--timeout-seconds",
         str(timeout_seconds),
     ]
+    if image is not None:
+        cmd.extend(["--image-digest", image])
     if ro_input_dir is not None:
         cmd.extend(["--ro-input-dir", str(ro_input_dir)])
     if writable_subdir is not None:
@@ -251,10 +256,11 @@ def launch_explore(
     max_memory_mb: int = 2048,
     cpus: str = "4",
     memory: str = "8g",
+    image: str = IMAGE_TAG,
     repo_root: Path = REPO_ROOT,
     runner_script: Path = RUNNER_SCRIPT,
 ) -> int:
-    """Launch a bounded offline exploration script writing provenance-only receipts."""
+    validated_image = validate_image(image)
     safe_key = sanitize_key_segment(problem_key)
     active_run_id = sanitize_key_segment(
         run_id if run_id is not None else f"exp-{secrets.token_hex(4)}"
@@ -304,6 +310,7 @@ def launch_explore(
             pull_receipts=True,
             pull_on_failure=True,
             ro_input_dir=stage,
+            image=validated_image,
         )
 
 
@@ -366,6 +373,7 @@ def _build_parser() -> argparse.ArgumentParser:
     ep.add_argument("--max-memory-mb", type=int, default=2048)
     ep.add_argument("--cpus", default="4")
     ep.add_argument("--memory", default="8g")
+    ep.add_argument("--tool-image", choices=tuple(GRAPH_TOOL_IMAGE_TAGS), default=None)
 
     lp = sub.add_parser("solvers", help="List registered solvers, payload schemas, and examples.")
     lp.add_argument("--host", default="local")
@@ -396,6 +404,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             exit_zero_on_result=args.exit_zero_on_result,
         )
     if args.cmd == "explore":
+        resolved_image = (
+            GRAPH_TOOL_IMAGE_TAGS[args.tool_image]
+            if args.tool_image is not None
+            else IMAGE_TAG
+        )
         extra_args = shlex.split(args.args) if args.args.strip() else []
         return launch_explore(
             host=args.host,
@@ -408,6 +421,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             max_memory_mb=args.max_memory_mb,
             cpus=args.cpus,
             memory=args.memory,
+            image=resolved_image,
         )
     return launch_solvers(
         host=args.host,
