@@ -237,6 +237,29 @@ EOF
 WORKDIR /workspace
 CMD ["/bin/bash"]
 
+FROM verifier AS leansms
+
+RUN /opt/elan/bin/elan toolchain install leanprover/lean4:v4.24.0-rc1 \
+    && git clone https://github.com/leansolving/leansms.git /opt/leansms \
+    && cd /opt/leansms \
+    && git checkout 8fa708e4c8a00a8951dadc5c0f68863d057fcfab \
+    && test "$(git rev-parse HEAD^{tree})" = "362320787de778bd273ae0973fe7f6bf3613aa80" \
+    && export PATH="/opt/elan/toolchains/leanprover--lean4---v4.24.0-rc1/bin:${PATH}" \
+    && /opt/elan/toolchains/leanprover--lean4---v4.24.0-rc1/bin/lake exe cache get \
+    && /opt/elan/toolchains/leanprover--lean4---v4.24.0-rc1/bin/lake build LeanSMS LeanSMS.Theorems.MurtySimonGeneral murty-simon-generate \
+    && rm -rf /opt/leansms/.git \
+    && python3 -c 'import json; print(json.dumps({ \
+        "tool": "leansms", \
+        "upstream_commit": "8fa708e4c8a00a8951dadc5c0f68863d057fcfab", \
+        "upstream_tree": "362320787de778bd273ae0973fe7f6bf3613aa80", \
+        "lean_version": "leanprover/lean4:v4.24.0-rc1", \
+        "spdx_license": "Apache-2.0", \
+    }, indent=2, sort_keys=True))' > /opt/erdos-graph-tool-version.json \
+    && chmod -R a+rX /opt/elan/toolchains/leanprover--lean4---v4.24.0-rc1 /opt/leansms /opt/erdos-graph-tool-version.json
+
+WORKDIR /workspace
+CMD ["/bin/bash"]
+
 FROM verifier AS lrat-catcher
 
 RUN /opt/elan/bin/elan toolchain install leanprover/lean4:v4.37.0 \

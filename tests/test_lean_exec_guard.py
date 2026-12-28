@@ -15,6 +15,7 @@ ALLOWED_DIRECT_LEAN_EXEC_FILES: Final[frozenset[str]] = frozenset(
         "src/erdos_verifier/lean_gate_cache.py",
         "scripts/verify_shared_lean.py",
         "scripts/graph_tools_lrat.py",
+        "scripts/graph_tools_leansms.py",
     }
 )
 

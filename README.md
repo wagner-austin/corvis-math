@@ -67,10 +67,18 @@ Third-party files included in this repository under the
 - `tests/test_batch_cnf_encodings.py` (`LEAN_628` test fixture): excerpt from
   [Formal Conjectures](https://github.com/google-deepmind/formal-conjectures)
   (`Copyright 2026 The Formal Conjectures Authors`).
+- `tests/fixtures/leansms/MurtySimon5.lean`: unmodified theorem source from
+  [LeanSMS](https://github.com/leansolving/leansms), commit
+  `8fa708e4c8a00a8951dadc5c0f68863d057fcfab`, with an attribution header added.
 
 Container images and workflows integrate unmodified third-party tools under
 their own licenses: Lean 4 and Mathlib4 (Apache-2.0), `lean4export`
 (Apache-2.0), `nanoda_bin` (Apache-2.0), LeanExplore (Apache-2.0), Loogle
 (Apache-2.0), `lean-lsp-mcp` (MIT), `mcp-proxy` (MIT), CaDiCaL and `drat-trim`
 (MIT), HiGHS (MIT), Z3 (MIT), `python-flint` (MIT), `lrat-catcher` (MIT),
-bundled `LeanSMS` SAT examples (Apache-2.0), and `nauty`/`geng` (Apache-2.0).
+`LeanSMS` and its SAT examples (Apache-2.0), and `nauty`/`geng` (Apache-2.0).
+
+LeanSMS runs only in its optional exploration image with upstream Lean 4.24.0-rc1.
+Its graph theorems use `native_decide` and remain search results under this
+project's proof policy. The standard-axioms-only acceptance criterion is unmet
+for the graph theorem; separate LRAT checking certifies only the SAT component.

@@ -29,7 +29,7 @@ EXPORT_PIN = pin="$$(python3 scripts/run_in_container.py --host $(HOST) --cpus $
 EXPORT_USAGE = { echo "Usage: make $@ TARGET=<target_id in $(EXPORT_MANIFEST)> [HOST=local]" >&2; exit 2; }
 
 TARGET ?= verifier
-BUILD_TAG = $(if $(filter verifier,$(TARGET)),$(IMAGE),$(if $(filter lrat-catcher,$(TARGET)),erdos-pilot-verifier:v4.33.1-lrat,$(error UNKNOWN_BUILD_TARGET: $(TARGET))))
+BUILD_TAG = $(if $(filter verifier,$(TARGET)),$(IMAGE),$(if $(filter lrat-catcher,$(TARGET)),erdos-pilot-verifier:v4.33.1-lrat,$(if $(filter leansms,$(TARGET)),erdos-pilot-verifier:v4.33.1-leansms,$(error UNKNOWN_BUILD_TARGET: $(TARGET)))))
 
 .PHONY: build-image check check-local check-hygiene publish check-lean-shared solve explore graph-tools-check solvers prepare export-pin rehydrate host-verify instructions hooks worktree-new worktree-publish
 
@@ -201,13 +201,14 @@ solve:
 
 
 explore:
-	@test -n "$(SCRIPT)" -a -n "$(KEY)" || { echo "Usage: make explore SCRIPT=<file> KEY=<problem> [HOST=local] [TOOL_IMAGE=lrat] [RUN_ID=...] [INPUT_DIR=...] [ARGS='...'] [TIMEOUT=120] [MAX_MEMORY_MB=2048]" >&2; exit 2; }
+	@test -n "$(SCRIPT)" -a -n "$(KEY)" || { echo "Usage: make explore SCRIPT=<file> KEY=<problem> [HOST=local] [TOOL_IMAGE=lrat|leansms] [RUN_ID=...] [INPUT_DIR=...] [ARGS='...'] [TIMEOUT=120] [MAX_MEMORY_MB=2048]" >&2; exit 2; }
 	python3 -m scripts.host_launcher explore --host $(HOST) --cpus $(CPUS) --memory $(MEMORY) --script "$(SCRIPT)" --key "$(KEY)" $(if $(TOOL_IMAGE),--tool-image "$(TOOL_IMAGE)",) $(if $(RUN_ID),--run-id "$(RUN_ID)",) $(if $(INPUT_DIR),--input-dir "$(INPUT_DIR)",) $(if $(ARGS),--args="$(ARGS)",) $(if $(TIMEOUT),--timeout-seconds "$(TIMEOUT)",) $(if $(MAX_MEMORY_MB),--max-memory-mb "$(MAX_MEMORY_MB)",)
 
 graph-tools-check:
 	@case "$(TOOL)" in \
 		lrat) $(MAKE) explore SCRIPT=scripts/graph_tools_lrat.py KEY=graph-tools-lrat TOOL_IMAGE=lrat HOST="$(HOST)" CPUS="$(CPUS)" MEMORY=16g TIMEOUT=600 MAX_MEMORY_MB=49152 $(if $(RUN_ID),RUN_ID="$(RUN_ID)",) $(if $(INPUT_DIR),INPUT_DIR="$(INPUT_DIR)",) $(if $(ARGS),ARGS="$(ARGS)",) ;; \
-		*) echo "Usage: make graph-tools-check TOOL=lrat [HOST=local] [RUN_ID=...] [INPUT_DIR=...] [ARGS='...']" >&2; exit 2 ;; \
+		leansms) $(MAKE) explore SCRIPT=scripts/graph_tools_leansms.py KEY=graph-tools-leansms TOOL_IMAGE=leansms HOST="$(HOST)" CPUS="$(CPUS)" MEMORY=16g TIMEOUT=600 MAX_MEMORY_MB=49152 $(if $(RUN_ID),RUN_ID="$(RUN_ID)",) $(if $(ARGS),ARGS="$(ARGS)",) ;; \
+		*) echo "Usage: make graph-tools-check TOOL=lrat|leansms [HOST=local] [RUN_ID=...] [INPUT_DIR=...] [ARGS='...']" >&2; exit 2 ;; \
 	esac
 
 solvers:

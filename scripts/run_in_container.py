@@ -84,6 +84,7 @@ _collect_ro_statement_files = collect_ro_statement_files
 IMAGE_TAG = "erdos-pilot-verifier:v4.33.1-httpx"
 GRAPH_TOOL_IMAGE_TAGS: Final[dict[str, str]] = {
     "lrat": "erdos-pilot-verifier:v4.33.1-lrat",
+    "leansms": "erdos-pilot-verifier:v4.33.1-leansms",
 }
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RUN_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")

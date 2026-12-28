@@ -56,9 +56,9 @@ make solvers HOST=local [SOLVER=<id>] [JSON=1]
 make solve HOST=local SOLVER=<id> KEY=<problem> PAYLOAD=<path> [TIMEOUT=30]
 make prepare HOST=local QUEUE=<ranked.json> KEYS=erdos:11 \
   FC_REV=<40-hex-upstream-commit> RUN_ID=<new-id> TIMEOUT=120
-make explore HOST=local SCRIPT=<script.py> KEY=<problem> [TOOL_IMAGE=lrat] [TIMEOUT=120]
-make build-image HOST=local [TARGET=verifier|lrat-catcher]
-make graph-tools-check TOOL=lrat HOST=local
+make explore HOST=local SCRIPT=<script.py> KEY=<problem> [TOOL_IMAGE=lrat|leansms] [TIMEOUT=120]
+make build-image HOST=local [TARGET=verifier|lrat-catcher|leansms]
+make graph-tools-check TOOL=lrat|leansms HOST=local
 make rehydrate TARGET=campaign:<slug> HOST=local
 make host-verify TARGET=campaign:<slug> HOST=local
 ```
@@ -66,6 +66,14 @@ make host-verify TARGET=campaign:<slug> HOST=local
 Optional graph-tool images (`erdos-pilot-verifier:v4.33.1-lrat`) carry separate
 Lean toolchains for offline exploration only. Those Lean versions never verify a
 campaign proof, and a `search result` is never called a proof.
+
+The `leansms` image regenerates Murty–Simon n=5 with upstream Lean 4.24.0-rc1.
+Its exploration directory contains `leansms/receipt.json`, compiler logs, and
+pristine CNF, symmetry and LRAT files under `leansms/certificates`. Replay those
+SAT files in the separate `lrat` image using `INPUT_DIR=<certificates-directory>`
+and `ARGS='--from /input'`. The graph theorem uses compiled-code axioms; the
+standard-axioms-only requirement remains unmet for that theorem even when the
+separate SAT certificate passes. Both runs check deliberately damaged LRAT.
 
 Each native solver has one `SolverRegistration(producer, replay)` entry in
 `src/math_engine/solvers/registry.py`. Every solve invokes its independent

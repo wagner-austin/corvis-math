@@ -40,3 +40,11 @@ def test_pins() -> None:
     assert "mathlib" not in lrat_body.lower()
     assert "cache get" not in lrat_body.lower()
     assert "/opt/erdos-graph-tool-version.json" in lrat_body
+
+    sms_body = stages["leansms"]
+    assert "8fa708e4c8a00a8951dadc5c0f68863d057fcfab" in sms_body
+    assert "362320787de778bd273ae0973fe7f6bf3613aa80" in sms_body
+    assert "git rev-parse HEAD^{tree}" in sms_body
+    assert "v4.24.0-rc1/bin/lake" in sms_body
+    assert "lake build LeanSMS LeanSMS.Theorems.MurtySimonGeneral murty-simon-generate" in sms_body
+    assert "chmod -R a+rX /opt/elan " not in sms_body
