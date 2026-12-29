@@ -1,4 +1,4 @@
-"""Standalone Makefile, check, publish, instructions, and pre-push hook boundary tests."""
+"""Standalone Makefile, check, publish, and pre-push hook boundary tests."""
 
 from __future__ import annotations
 
@@ -10,8 +10,6 @@ import sys
 from pathlib import Path
 
 import pytest
-
-from scripts.check_hygiene import check_agent_instructions, render_agent_instructions
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 IMAGE_DIGEST = "sha256:" + "a" * 64
@@ -320,20 +318,6 @@ def test_make_hooks_configures_githooks_path(bench: Bench) -> None:
     done = bench.make("hooks", env={})
     assert done.returncode == 0, done.stderr
     assert bench.git("config", "--get", "core.hooksPath") == ".githooks"
-
-
-def test_repository_text_guard_renders_agents_md_standalone(tmp_path: Path) -> None:
-    (tmp_path / "CLAUDE.md").write_text("# Demo\n\nRule one.\n", encoding="utf-8")
-    render_agent_instructions(tmp_path)
-    assert check_agent_instructions(tmp_path) == []
-    agents = (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
-    assert "Rule one." in agents
-    (tmp_path / "CLAUDE.md").write_text("# Demo\n\nRule two.\n", encoding="utf-8")
-    assert check_agent_instructions(tmp_path) == [
-        "agent-instructions-differ:AGENTS.md!=CLAUDE.md: make instructions"
-    ]
-    render_agent_instructions(tmp_path)
-    assert check_agent_instructions(tmp_path) == []
 
 
 def test_no_internal_check_or_publish_references_remain() -> None:

@@ -64,31 +64,6 @@ def test_check_hygiene_fail_closed_artifacts_and_instructions(
     )
     monkeypatch.setattr(subprocess, "run", orig_git_run)
 
-    assert check_hygiene.check_agent_instructions(clean_root) == [
-        "agent-instructions-missing:CLAUDE.md"
-    ]
-    with pytest.raises(FileNotFoundError):
-        check_hygiene.render_agent_instructions(clean_root)
-
-    (clean_root / "CLAUDE.md").write_text("# Clean\n", encoding="utf-8")
-    assert check_hygiene.check_agent_instructions(clean_root) == [
-        "agent-instructions-missing:AGENTS.md"
-    ]
-    assert check_hygiene.main(["--repo-root", str(clean_root), "--render-agents"]) == 0
-    assert check_hygiene.check_agent_instructions(clean_root) == []
-
-    (clean_root / "AGENTS.md").write_text("malformed\n", encoding="utf-8")
-    assert check_hygiene.check_agent_instructions(clean_root) == [
-        "agent-instructions-block-malformed:AGENTS.md"
-    ]
-    check_hygiene.render_agent_instructions(clean_root)
-    (clean_root / "CLAUDE.md").write_text("# Changed\n", encoding="utf-8")
-    assert check_hygiene.check_agent_instructions(clean_root) == [
-        "agent-instructions-differ:AGENTS.md!=CLAUDE.md: make instructions"
-    ]
-    check_hygiene.render_agent_instructions(clean_root)
-    assert check_hygiene.check_agent_instructions(clean_root) == []
-
     monkeypatch.setattr(check_hygiene, "REPO_ROOT", clean_root)
     assert check_hygiene.main() == 1
     capsys.readouterr()
@@ -98,8 +73,6 @@ def test_check_hygiene_fail_closed_artifacts_and_instructions(
     wt_root = tmp_path / "wt_linked"
     wt_root.mkdir()
     (wt_root / ".git").write_text(f"gitdir: {git_root / '.git'}\n", encoding="utf-8")
-    (wt_root / "CLAUDE.md").write_text("# Wt\n", encoding="utf-8")
-    check_hygiene.render_agent_instructions(wt_root)
     monkeypatch.setattr(check_hygiene, "REPO_ROOT", wt_root)
     assert check_hygiene.main(["--allow-missing-git"]) == 1
 
@@ -167,7 +140,7 @@ def test_host_catalog_fetch_local_http_and_cli(
 
 
 def test_verify_shared_lean_help_and_makefile_targets(tmp_path: Path) -> None:
-    """Exercise verify_shared_lean --help and Makefile prove/worktree/instructions targets."""
+    """Exercise verify_shared_lean --help and Makefile prove/worktree targets."""
     with pytest.raises(SystemExit) as exc_info:
         verify_shared_lean.main(["--help"])
     assert exc_info.value.code == 0
@@ -207,9 +180,4 @@ def test_verify_shared_lean_help_and_makefile_targets(tmp_path: Path) -> None:
     dry_rem = _run_make("-n", "worktree-remove", "LABEL=demo-wt")
     assert dry_rem.returncode == 0
     assert "git worktree remove" in dry_rem.stdout
-
-    # Standalone make instructions dry-runs scripts/check_hygiene.py --render-agents.
-    dry_inst = _run_make("-n", "instructions")
-    assert dry_inst.returncode == 0
-    assert "scripts/check_hygiene.py --render-agents" in dry_inst.stdout
     assert tmp_path.is_dir()

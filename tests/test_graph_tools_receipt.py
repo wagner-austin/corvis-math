@@ -125,8 +125,6 @@ def test_parse_print_axioms() -> None:
 
 
 def test_hygiene_refuses_private_graph_tool_receipt(tmp_path: Path) -> None:
-    (tmp_path / "CLAUDE.md").write_text("# Rules\n", encoding="utf-8")
-    check_hygiene.render_agent_instructions(tmp_path)
     rdir = tmp_path / "receipts" / "graph_tools"
     rdir.mkdir(parents=True)
     good = rdir / "lrat_catcher-fleet.json"

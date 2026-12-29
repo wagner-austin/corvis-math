@@ -31,7 +31,7 @@ EXPORT_USAGE = { echo "Usage: make $@ TARGET=<target_id in $(EXPORT_MANIFEST)> [
 TARGET ?= verifier
 BUILD_TAG = $(if $(filter verifier,$(TARGET)),$(IMAGE),$(if $(filter lrat-catcher,$(TARGET)),erdos-pilot-verifier:v4.33.1-lrat,$(if $(filter leansms,$(TARGET)),erdos-pilot-verifier:v4.33.1-leansms,$(if $(filter flag-algebras,$(TARGET)),erdos-pilot-verifier:v4.33.1-flag,$(error UNKNOWN_BUILD_TARGET: $(TARGET))))))
 
-.PHONY: build-image check check-local check-hygiene publish check-lean-shared solve explore graph-tools-check solvers prepare export-pin rehydrate host-verify instructions hooks worktree-new worktree-publish
+.PHONY: build-image check check-local check-hygiene publish check-lean-shared solve explore graph-tools-check solvers prepare export-pin rehydrate host-verify hooks worktree-new worktree-publish
 
 build-image:
 	@if [ "$(HOST)" = "local" ]; then \
@@ -39,10 +39,6 @@ build-image:
 	else \
 		tar -C . -cf - docker pyproject.toml uv.lock | ssh "$(HOST)" "rm -rf /var/tmp/corvis-scratch/erdos-pilot-build/docker /var/tmp/corvis-scratch/erdos-pilot-build/pyproject.toml /var/tmp/corvis-scratch/erdos-pilot-build/uv.lock && mkdir -p /var/tmp/corvis-scratch/erdos-pilot-build && tar -C /var/tmp/corvis-scratch/erdos-pilot-build -xf - && cd /var/tmp/corvis-scratch/erdos-pilot-build && docker build --progress=plain --target '$(TARGET)' --build-context python-lock=. -t '$(BUILD_TAG)' docker"; \
 	fi
-
-# Writes the text of CLAUDE.md into AGENTS.md; check-hygiene refuses the two when they differ.
-instructions:
-	python3 scripts/check_hygiene.py --render-agents --repo-root '$(CURDIR)'
 
 check-hygiene:
 	python3 scripts/check_hygiene.py $(HYGIENE_FLAGS)
