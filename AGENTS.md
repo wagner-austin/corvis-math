@@ -9,6 +9,7 @@ _Rendered from `CLAUDE.md` by `make instructions`; `make check` fails on any edi
 
 Formal-math discovery and dual-kernel verification platform (`wagner-austin/corvis-math`).
 Canonical operating guide: [OPERATING_GUIDE.md](OPERATING_GUIDE.md).
+On a branch `pr/issue-<N>-<program>-<role>` (with an optional short suffix), your assignment is Issue `<N>` in this repository: read `~/PROJECTS/MCPs/instructions/<role>.md` and every shared piece named in `~/PROJECTS/MCPs/instructions/roles.json` at startup and after every compaction.
 
 ## Non-Negotiable Invariants
 - **Repository hygiene (`HYGIENE_CHECK_OK`):** Zero tracked `*_TargetExport.ndjson` or `> 2 MiB` artifacts (`math-engine export rehydrate` regenerates byte-exact exports under pinned image digest) and `AGENTS.md` matches `CLAUDE.md`.
