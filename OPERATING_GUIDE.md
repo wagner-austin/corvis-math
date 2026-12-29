@@ -60,7 +60,7 @@ make explore HOST=local SCRIPT=<script.py> KEY=<problem> [TOOL_IMAGE=lrat|leansm
 make build-image HOST=local [TARGET=verifier|lrat-catcher|leansms|flag-algebras]
 make graph-tools-check TOOL=lrat HOST=local ARGS='--image-size-bytes <bytes>'
 make graph-tools-check TOOL=leansms HOST=local ARGS='--image-size-bytes <bytes>'
-make graph-tools-check TOOL=flag HOST=demure ARGS='--image-size-bytes <bytes>'
+make graph-tools-check TOOL=flag HOST=<host> ARGS='--image-size-bytes <bytes>'
 make rehydrate TARGET=campaign:<slug> HOST=local
 make host-verify TARGET=campaign:<slug> HOST=local
 ```
@@ -80,7 +80,7 @@ uses compiled-code axioms; the
 standard-axioms-only requirement remains unmet for that theorem even when the
 separate SAT certificate passes. Both runs check deliberately damaged LRAT.
 
-Build `flag-algebras` on demure: upstream documents 26–37 GB for its serial heavy
+Build `flag-algebras` on a machine with enough memory: upstream documents 26–37 GB for its serial heavy
 library modules. The stage builds the pinned upstream checker and Mantel case
 with Lean 4.27.0. The Mantel-only HiGHS driver proposes a rational certificate,
 checks its coefficients exactly, and passes it to upstream's unchanged theorem
