@@ -1,0 +1,7 @@
+- Closes #
+- What changes and why:
+- Proof (command and result):
+- Way back:
+- Established tool looked for before writing new code (name it, and why it does not fit):
+- Lines added and removed, tests apart:
+- Anything temporary or kept for an old version? (If yes, it does not go in):
