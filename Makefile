@@ -37,7 +37,7 @@ build-image:
 	@if [ "$(HOST)" = "local" ]; then \
 		docker build --progress=plain --target "$(TARGET)" --build-context python-lock=. -t "$(BUILD_TAG)" docker; \
 	else \
-		tar -C . -cf - docker pyproject.toml uv.lock | ssh "$(HOST)" "rm -rf ~/erdos-pilot-build/docker ~/erdos-pilot-build/pyproject.toml ~/erdos-pilot-build/uv.lock && mkdir -p ~/erdos-pilot-build && tar -C ~/erdos-pilot-build -xf - && cd ~/erdos-pilot-build && docker build --progress=plain --target '$(TARGET)' --build-context python-lock=. -t '$(BUILD_TAG)' docker"; \
+		tar -C . -cf - docker pyproject.toml uv.lock | ssh "$(HOST)" "rm -rf /var/tmp/corvis-scratch/erdos-pilot-build/docker /var/tmp/corvis-scratch/erdos-pilot-build/pyproject.toml /var/tmp/corvis-scratch/erdos-pilot-build/uv.lock && mkdir -p /var/tmp/corvis-scratch/erdos-pilot-build && tar -C /var/tmp/corvis-scratch/erdos-pilot-build -xf - && cd /var/tmp/corvis-scratch/erdos-pilot-build && docker build --progress=plain --target '$(TARGET)' --build-context python-lock=. -t '$(BUILD_TAG)' docker"; \
 	fi
 
 # Writes the text of CLAUDE.md into AGENTS.md; check-hygiene refuses the two when they differ.
