@@ -234,6 +234,7 @@ versions = {
 print(json.dumps(versions, indent=2, sort_keys=True))
 EOF
 
+LABEL corvis.prune.keep="true"
 WORKDIR /workspace
 CMD ["/bin/bash"]
 
