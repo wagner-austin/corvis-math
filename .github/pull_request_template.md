@@ -1,7 +1,5 @@
-- Closes #
-- What changes and why:
+- What problem does this solve, and what changes for users or maintainers?
 - Proof (command and result):
-- Way back:
-- Established tool looked for before writing new code (name it, and why it does not fit):
-- Lines added and removed, tests apart:
-- Anything temporary or kept for an old version? (If yes, it does not go in):
+- What trade-off should reviewers know about? Omit if none.
+- Open a revert PR. List any extra recovery steps.
+- Closes #… (only for an issue your readers can open).
