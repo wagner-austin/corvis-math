@@ -36,10 +36,10 @@ from scripts.host_stmt_exec import run_pinned_export_container, run_tree_bounded
 
 _PINNED_DIGEST_RE: Final[re.Pattern[str]] = re.compile(r"^sha256:[0-9a-f]{64}$")
 _DEFAULT_CACHE_DIR: Final[Path] = (
-    Path.home() / ".cache" / "erdos-pilot" / "statement_ref_exports"
+    Path.home() / ".cache" / "corvis-math" / "statement_ref_exports"
 )
 _DEFAULT_CORE_CACHE_DIR: Final[Path] = (
-    Path.home() / ".cache" / "erdos-pilot" / "core_primitives_exports"
+    Path.home() / ".cache" / "corvis-math" / "core_primitives_exports"
 )
 _LEAN_BASE_DIR: Final[Path] = Path("/opt/erdos-lean")
 

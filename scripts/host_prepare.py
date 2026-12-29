@@ -126,7 +126,7 @@ def main() -> int:
     parser.add_argument("--memory", default="8g")
     parser.add_argument("--declaration", action="append", default=[], metavar="erdos:N=theorem")
     parser.add_argument("--cache-dir", type=Path,
-                        default=Path.home() / ".cache/erdos-pilot/source-preparation")
+                        default=Path.home() / ".cache/corvis-math/source-preparation")
     args = parser.parse_args()
     declarations: dict[str, str] = {}
     for value in args.declaration:
