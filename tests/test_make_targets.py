@@ -674,6 +674,15 @@ def test_pre_push_hook_enforces_ci_check_binding_and_forbids_foreign_branches(
     assert staged.returncode == 0, staged.stderr
     assert bench.remote_tip(exact_ci_ref) == tip
 
+    pr_ref = "refs/heads/pr/example"
+    pr_pushed = bench.push(bench.worktree, f"HEAD:{pr_ref}")
+    assert pr_pushed.returncode == 0, pr_pushed.stderr
+    assert bench.remote_tip(pr_ref) == tip
+
+    pr_deleted = bench.push(bench.worktree, f":{pr_ref}")
+    assert pr_deleted.returncode == 0, pr_deleted.stderr
+    assert not bench.remote_has_ref(pr_ref)
+
     deleted = bench.push(bench.worktree, f":{exact_ci_ref}")
     assert deleted.returncode == 0, deleted.stderr
     assert not bench.remote_has_ref(exact_ci_ref)

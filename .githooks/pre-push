@@ -80,6 +80,8 @@ while read -r _local_ref local_sha remote_ref _remote_sha; do
     [ -n "${local_sha:-}" ] || continue
     saw_update=1
     case "$remote_ref" in
+        refs/heads/pr/?*)
+            ;;
         refs/heads/ci-check/*)
             suffix="${remote_ref#refs/heads/ci-check/}"
             is_hex40 "$suffix" || refuse "ci-check ref must end in a 40-hex commit SHA, got '$remote_ref'"
