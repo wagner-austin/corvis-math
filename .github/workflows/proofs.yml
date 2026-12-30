@@ -1,0 +1,128 @@
+name: Proofs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: proofs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        problem:
+          - calibration_euclid
+          - two_triangles
+          - baldouski_prob415
+          - brualdi_schroeder_rem410
+          - hn_129420890
+          - hn_67953691
+          - wow3_gt8
+          - wow3_gt11
+    defaults:
+      run:
+        working-directory: problems/${{ matrix.problem }}
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare the Lake sandbox
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          if ! bwrap --ro-bind / / --unshare-user true; then
+            sudo apparmor_parser -r <<'PROFILE'
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile lake-bwrap /usr/bin/bwrap flags=(unconfined) {
+            userns,
+          }
+          PROFILE
+          fi
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          lake-package-directory: problems/${{ matrix.problem }}
+          auto-config: "false"
+          use-github-cache: "false"
+          use-mathlib-cache: "false"
+      - name: Fetch the Mathlib cache for the challenge and build it
+        run: |
+          echo "$(lean --print-prefix)/bin" >> "$GITHUB_PATH"
+          mapfile -t modules < <(awk '/^import Mathlib\./ {print $2}' Statement.lean Challenge.lean)
+          if (( ${#modules[@]} )); then
+            lake exe cache get "${modules[@]}"
+          fi
+          lake build
+      - name: Require the same direct imports as the challenge
+        run: |
+          lake env lean --deps Challenge.lean > "$RUNNER_TEMP/allowed"
+          lake env lean --deps Solution.lean > "$RUNNER_TEMP/imports"
+          diff -u "$RUNNER_TEMP/allowed" "$RUNNER_TEMP/imports"
+      - name: Compare the target and check both kernels
+        run: |
+          lake comparator --json | tee "$RUNNER_TEMP/result.json"
+          jq -e '
+            .sandboxed and .judgement == "accepted" and
+            .report.config.external_kernels == {"nanoda":["nanoda_bin"]} and
+            .report.config.permitted_axioms == ["propext","Classical.choice","Quot.sound"] and
+            .report.kernel_reports["Lean default"].judgement == "success" and
+            .report.kernel_reports.nanoda.judgement == "success"
+          ' "$RUNNER_TEMP/result.json"
+      - name: Reject an extra import, a changed target and prohibited axioms
+        if: matrix.problem == 'calibration_euclid'
+        run: |
+          cp Solution.lean "$RUNNER_TEMP/original"
+          sed -i '1i import Lean' Solution.lean
+          lake env lean --deps Solution.lean > "$RUNNER_TEMP/imports"
+          if diff -u "$RUNNER_TEMP/allowed" "$RUNNER_TEMP/imports"; then exit 1; fi
+
+          sed '/^theorem target_proof/,$d' "$RUNNER_TEMP/original" > "$RUNNER_TEMP/header"
+          for case in target sorry compiler; do
+            cp "$RUNNER_TEMP/header" Solution.lean
+            case "$case" in
+              target) echo 'theorem target_proof : True := True.intro' >> Solution.lean ;;
+              sorry) echo 'theorem target_proof : TargetProp := by sorry' >> Solution.lean ;;
+              compiler) echo 'theorem target_proof : TargetProp := And.right (show True ∧ TargetProp from ⟨by native_decide, fun n => Nat.exists_infinite_primes n⟩)' >> Solution.lean ;;
+            esac
+            echo 'end CalibrationEuclid' >> Solution.lean
+            rc=0
+            lake comparator --json > "$RUNNER_TEMP/$case.json" || rc=$?
+            cat "$RUNNER_TEMP/$case.json"
+            test "$rc" = 1
+            case "$case" in
+              target) jq -e '.report.compare_statements.judgement == "failure"' "$RUNNER_TEMP/$case.json" ;;
+              sorry) jq -e '.report.check_axioms.output.str.string | contains("sorryAx")' "$RUNNER_TEMP/$case.json" ;;
+              compiler) jq -e '.report.check_axioms.output.str.string | test("ofReduce|native_decide")' "$RUNNER_TEMP/$case.json" ;;
+            esac
+          done
+          mv "$RUNNER_TEMP/original" Solution.lean
+      - name: Refuse to proceed without the second kernel
+        if: matrix.problem == 'calibration_euclid'
+        run: |
+          jq '.external_kernels.nanoda = ["missing_nanoda_bin"]' comparator.json > "$RUNNER_TEMP/missing.json"
+          rc=0
+          lake comparator --config="$RUNNER_TEMP/missing.json" > "$RUNNER_TEMP/missing.log" 2>&1 || rc=$?
+          cat "$RUNNER_TEMP/missing.log"
+          test "$rc" = 2
+          grep -F 'missing_nanoda_bin' "$RUNNER_TEMP/missing.log"
+      - name: Reject a flipped bit in the path decomposition certificate
+        if: matrix.problem == 'two_triangles'
+        run: |
+          sed -i '/^private def w_ec :/s/(0, true)/(0, false)/' Solution.lean
+          rc=0
+          lake comparator --json > "$RUNNER_TEMP/damaged.json" || rc=$?
+          cat "$RUNNER_TEMP/damaged.json"
+          test "$rc" = 1
+          jq -e '.report.build_solution.judgement == "failure" and
+            (.report.build_solution.output.proc.stdout | contains("w_ec"))' "$RUNNER_TEMP/damaged.json"
