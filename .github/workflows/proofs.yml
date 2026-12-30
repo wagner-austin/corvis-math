@@ -157,3 +157,13 @@ jobs:
       - name: Compile the shared helper lemmas
         if: matrix.problem == 'wow3_gt8'
         run: lake env lean ../../lemmas/CheckedLemmas.lean
+
+  check:
+    if: always()
+    needs: [evidence, replay]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require successful evidence and every replay
+        run: |
+          test "${{ needs.evidence.result }}" = success
+          test "${{ needs.replay.result }}" = success
