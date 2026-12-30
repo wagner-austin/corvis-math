@@ -6,18 +6,17 @@ claim **without connectivity**. They say nothing about the connected problem.
 
 ## Start a problem
 
-1. Before writing a statement, test standard families and discard any claim
-   they refute. When choosing a target, check the full primary source and
-   prior work once, recording sources and gaps. Copy the tracked files of
-   [the prime example](problems/calibration_euclid/) into `problems/<name>/`.
-   Omit `.lake/` and keep the toolchain and manifest pinned.
+1. Read attempt notes before choosing. Test standard families before drafting
+   and discard claims they refute. Check the full primary source and prior
+   work once, recording sources and gaps. Copy tracked files from
+   [the prime example](problems/calibration_euclid/) to `problems/<name>/`.
+   Keep the toolchain and manifest pinned.
 2. Put definitions and the claim in `Statement.lean`. Declare each target
    theorem in `Challenge.lean` with a `by sorry` placeholder. List its full
    name in `comparator.json`. Keep the kernel and axiom settings.
-3. An independent reader translates the statement into prose without seeing
-   the solution, compares hypotheses, quantifiers and scope with the source,
-   and confirms the recorded check without repeating the search. Resolve
-   discrepancies before attempting the proof.
+3. Explore during review. Without seeing the solution, an independent reader
+   translates the frozen statement into prose, checks hypotheses, quantifiers
+   and scope against the source and spot-checks prior work.
 4. Prove the same declarations in `Solution.lean` with the same direct imports
    as the challenge. Include any certificate and its check. Add the directory
    name to the [workflow matrix](.github/workflows/proofs.yml).
@@ -36,18 +35,19 @@ lake comparator --json
 
 On NixOS, use a toolchain that runs without `nix-ld` and replace the last
 command with `nix shell nixpkgs#bubblewrap nixpkgs#git nixpkgs#coreutils -c lake comparator --json`.
-Count a result as proven only after the independent readback and
-acceptance by **Lean and nanoda** in the sandbox,
-with no unfinished proof and only `propext`, `Classical.choice` and
-`Quot.sound` allowed. CI also checks direct imports, both kernel reports,
+Count complete proofs only after the reader's GO on the exact statement
+and sandboxed acceptance by **Lean and nanoda**. Allowed axioms are
+`propext`, `Classical.choice` and `Quot.sound`.
+CI checks direct imports, both kernel reports,
 [shared lemmas](lemmas/CheckedLemmas.lean) and [SAT certificates](receipts/path_decomp_e5/).
 
 ## Record the outcome
 
-In the problem README, record the source, exact claim, readback, who checked
-what and when, and any limitations. For failed attempts, include the approach,
-inputs, bounds and point of failure. Keep generated exports and files larger
-than 2 MiB out of Git.
+Record the source, exact claim, readback, who checked what, dates and limits
+in the problem README. If two approaches hit the same obstacle and no third
+is clear, record both approaches, inputs, bounds, obstacle, links and when
+to retry in `attempts/<problem>.md`. Continue down the saved ranking.
+Keep generated exports and files over 2 MiB out of Git.
 
 Separate AI sessions produced the archived proofs and reviews. No novelty or
 human peer review is claimed. Earlier [search trials](docs/native-proof-trials.md)
