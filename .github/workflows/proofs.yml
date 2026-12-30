@@ -52,6 +52,7 @@ jobs:
           - erdos_677
           - erdos_850
           - erdos_23
+          - erdos_128
           - two_triangles
           - baldouski_prob415
           - brualdi_schroeder_rem410
