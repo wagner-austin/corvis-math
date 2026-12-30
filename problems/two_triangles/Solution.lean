@@ -1,9 +1,18 @@
-import Std.Sat.CNF
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Tauto
 import Statement
 
+abbrev PathClause := List (Nat × Bool)
+abbrev PathFormula := List PathClause
+
+def PathClause.eval (c : PathClause) (a : Nat → Bool) : Bool :=
+  c.any fun (v, b) => a v == b
+
+def PathFormula.eval (f : PathFormula) (a : Nat → Bool) : Bool :=
+  f.all fun c => c.eval a
+
+def PathFormula.Unsat (f : PathFormula) : Prop := ∀ a, f.eval a = false
 
 namespace PathDecompBridge
 
@@ -67,26 +76,26 @@ def rangeFrom (start count : Nat) : List Nat :=
   (List.range count).map (fun i => start + i)
 
 def encodeEdgeCoverClauses (k m : Nat) (edges : List (Nat × Nat)) :
-    List (Std.Sat.CNF.Clause Nat) :=
+    List PathClause :=
   edges.flatMap fun (u, v) =>
     let lits := (List.range k).flatMap fun c =>
       [arcVar m c edges u v, arcVar m c edges v u]
     [lits.map posLit] ++ (pairs lits).map fun (a, b) => [negLit a, negLit b]
 
 abbrev encodeDegClauses (m c : Nat) (edges : List (Nat × Nat)) (av : List Nat) :
-    List (Std.Sat.CNF.Clause Nat) :=
+    List PathClause :=
   av.flatMap fun v =>
     (pairs (adjList edges v)).flatMap fun (u1, u2) =>
       [ [negLit (arcVar m c edges u1 v), negLit (arcVar m c edges u2 v)],
         [negLit (arcVar m c edges v u1), negLit (arcVar m c edges v u2)] ]
 
-abbrev encodeMonoClauses (n k m a c : Nat) : List (Std.Sat.CNF.Clause Nat) :=
+abbrev encodeMonoClauses (n k m a c : Nat) : List PathClause :=
   (List.range a).flatMap fun vIdx =>
     (rangeFrom 1 ((n - 1) - 1)).map fun t =>
       [negLit (rankVar n k m a c vIdx (t + 1)), posLit (rankVar n k m a c vIdx t)]
 
 abbrev encodeProgClauses (n k m a c : Nat) (edges : List (Nat × Nat)) (av : List Nat) :
-    List (Std.Sat.CNF.Clause Nat) :=
+    List PathClause :=
   edges.flatMap fun (u, v) =>
     [(u, v), (v, u)].flatMap fun (src, dst) =>
       let avLit := negLit (arcVar m c edges src dst)
@@ -98,7 +107,7 @@ abbrev encodeProgClauses (n k m a c : Nat) (edges : List (Nat × Nat)) (av : Lis
         [avLit, negLit (rankVar n k m a c srcIdx t), posLit (rankVar n k m a c dstIdx (t + 1))]
 
 abbrev encodeStartDefClauses (n k m a c : Nat) (edges : List (Nat × Nat)) (av : List Nat) :
-    List (Std.Sat.CNF.Clause Nat) :=
+    List PathClause :=
   av.flatMap fun v =>
     let vIdx := idxOfNat v av
     let nbrs := adjList edges v
@@ -113,12 +122,12 @@ abbrev encodeStartDefClauses (n k m a c : Nat) (edges : List (Nat × Nat)) (av :
     [negLit hi :: inArcs.map posLit] ++
     [[negLit ho, posLit hi, posLit st]]
 
-abbrev encodeStartAmoClauses (n k m a c : Nat) : List (Std.Sat.CNF.Clause Nat) :=
+abbrev encodeStartAmoClauses (n k m a c : Nat) : List PathClause :=
   (pairs (List.range a)).map fun (v1, v2) =>
     [negLit (isStartVar n k m a c v1), negLit (isStartVar n k m a c v2)]
 
 def encodeColorClauses (n k m a : Nat) (edges : List (Nat × Nat)) (av : List Nat) (c : Nat) :
-    List (Std.Sat.CNF.Clause Nat) :=
+    List PathClause :=
   encodeDegClauses m c edges av ++
   encodeMonoClauses n k m a c ++
   encodeProgClauses n k m a c edges av ++
@@ -126,7 +135,7 @@ def encodeColorClauses (n k m a : Nat) (edges : List (Nat × Nat)) (av : List Na
   encodeStartAmoClauses n k m a c
 
 def encodePathDecompClauses (n : Nat) (edges : List (Nat × Nat)) (k : Nat) :
-    List (Std.Sat.CNF.Clause Nat) :=
+    PathFormula :=
   if edges.isEmpty then
     [[(0, true), (0, false)]]
   else
@@ -135,9 +144,6 @@ def encodePathDecompClauses (n : Nat) (edges : List (Nat × Nat)) (k : Nat) :
     let a := av.length
     encodeEdgeCoverClauses k m edges ++
       (List.range k).flatMap (encodeColorClauses n k m a edges av)
-
-def encodePathDecompCnf (n : Nat) (edges : List (Nat × Nat)) (k : Nat) : Std.Sat.CNF Nat :=
-  ⟨(encodePathDecompClauses n edges k).toArray⟩
 
 /- ## 2. Concrete Graph & Well-Formed Edge List Predicate -/
 
@@ -541,24 +547,17 @@ private theorem mem_edgeSet_walk_iff_adjPairs {n : Nat} {G : SimpleGraph (Fin n)
 
 /- ## 5. Satisfying Assignment Construction from Any `≤ k` Path Decomposition -/
 
-private theorem eval_clause_of_mem {a : Nat → Bool} {cl : Std.Sat.CNF.Clause Nat}
+private theorem eval_clause_of_mem {a : Nat → Bool} {cl : PathClause}
     {lit : Nat × Bool} (hmem : lit ∈ cl) (heval : a lit.1 = lit.2) : cl.eval a = true := by
-  rw [Std.Sat.CNF.Clause.eval, List.any_eq_true]
+  rw [PathClause.eval, List.any_eq_true]
   exact ⟨lit, hmem, beq_iff_eq.mpr heval⟩
-
-private theorem eval_cnf_of_forall {a : Nat → Bool} {cs : List (Std.Sat.CNF.Clause Nat)}
-    (h : ∀ cl ∈ cs, cl.eval a = true) : (Std.Sat.CNF.mk cs.toArray).eval a = true := by
-  rw [Std.Sat.CNF.eval, Array.all_eq_true]
-  intro i hi
-  have hmem : cs.toArray[i] ∈ cs := List.mem_toArray.mp (Array.getElem_mem hi)
-  exact h _ hmem
 
 /-- Once-for-all-inputs soundness of the E3 per-graph path-decomposition CNF on `Fin n`. -/
 theorem no_path_decomp_of_cnf_unsat
     (n k : Nat)
     (edges : List (Nat × Nat))
     (hEdges : ValidEdges n edges)
-    (hUnsat : (encodePathDecompCnf n edges k).Unsat) :
+    (hUnsat : (encodePathDecompClauses n edges k).Unsat) :
     ¬ ∃ D : Finset (edgeGraph n edges).Subgraph,
         (∀ H ∈ D, FCExtracted.Erdos583.IsPathSubgraph H) ∧
         SimpleGraph.IsDecomposition (edgeGraph n edges) D ∧
@@ -566,9 +565,9 @@ theorem no_path_decomp_of_cnf_unsat
   classical
   rintro ⟨D, hPaths, hDecomp, hCard⟩
   by_cases hempty : edges.isEmpty
-  · have hsat : (encodePathDecompCnf n edges k).eval (fun _ => true) = true := by
-      simp [encodePathDecompCnf, encodePathDecompClauses, hempty, Std.Sat.CNF.eval,
-        Std.Sat.CNF.Clause.eval]
+  · have hsat : (encodePathDecompClauses n edges k).eval (fun _ => true) = true := by
+      simp [encodePathDecompClauses, hempty, PathFormula.eval,
+        PathClause.eval]
     have hfalse := hUnsat (fun _ => true)
     rw [hsat] at hfalse
     cases hfalse
@@ -1131,8 +1130,8 @@ theorem no_path_decomp_of_cnf_unsat
             have hv_eq : av[v1] = av[v2] :=
               adjPairs_unique_start (hPathNodup c) hw1 hn1 hw2 hn2
             exact hne_idx ((List.Nodup.getElem_inj_iff (nodup_activeVerts edges)).mp hv_eq)
-    have hEvalTrue : (encodePathDecompCnf n edges k).eval assign = true :=
-      eval_cnf_of_forall hAllSat
+    have hEvalTrue : (encodePathDecompClauses n edges k).eval assign = true :=
+      List.all_eq_true.mpr hAllSat
     have hEvalFalse := hUnsat assign
     rw [hEvalTrue] at hEvalFalse
     cases hEvalFalse
@@ -1151,7 +1150,7 @@ theorem no_path_decomp_ulift_of_cnf_unsat.{u}
     (n k : Nat)
     (edges : List (Nat × Nat))
     (hEdges : ValidEdges n edges)
-    (hUnsat : (encodePathDecompCnf n edges k).Unsat) :
+    (hUnsat : (encodePathDecompClauses n edges k).Unsat) :
     ¬ ∃ D : Finset ((edgeGraph n edges).comap ULift.down.{u}).Subgraph,
         (∀ H ∈ D, FCExtracted.Erdos583.IsPathSubgraph H) ∧
         SimpleGraph.IsDecomposition ((edgeGraph n edges).comap ULift.down.{u}) D ∧
@@ -1208,21 +1207,16 @@ theorem append_eq_of_eq {α : Type} {a a' b b' : List α} (h1 : a = a') (h2 : b 
     a ++ b = a' ++ b' := by
   rw [h1, h2]
 
-/-- Lift clause-list equality into `Std.Sat.CNF` with `Array.mk` on the LHS for O(1) `toList`. -/
-theorem cnf_mk_eq_of_clauses_eq {cs1 cs2 : List (Std.Sat.CNF.Clause Nat)} (h : cs1 = cs2) :
-    (Std.Sat.CNF.mk (Array.mk cs1)) = (Std.Sat.CNF.mk cs2.toArray) := by
-  rw [h]
-
 end PathDecompBridge
 
-private def w_ec : List (Std.Sat.CNF.Clause Nat) := [[(0, true), (1, true), (12, true), (13, true), (24, true), (25, true)], [(0, false), (1, false)], [(0, false), (12, false)], [(0, false), (13, false)], [(0, false), (24, false)], [(0, false), (25, false)], [(1, false), (12, false)], [(1, false), (13, false)], [(1, false), (24, false)], [(1, false), (25, false)], [(12, false), (13, false)], [(12, false), (24, false)], [(12, false), (25, false)], [(13, false), (24, false)], [(13, false), (25, false)], [(24, false), (25, false)], [(2, true), (3, true), (14, true), (15, true), (26, true), (27, true)], [(2, false), (3, false)], [(2, false), (14, false)], [(2, false), (15, false)], [(2, false), (26, false)], [(2, false), (27, false)], [(3, false), (14, false)], [(3, false), (15, false)], [(3, false), (26, false)], [(3, false), (27, false)], [(14, false), (15, false)], [(14, false), (26, false)], [(14, false), (27, false)], [(15, false), (26, false)], [(15, false), (27, false)], [(26, false), (27, false)], [(4, true), (5, true), (16, true), (17, true), (28, true), (29, true)], [(4, false), (5, false)], [(4, false), (16, false)], [(4, false), (17, false)], [(4, false), (28, false)], [(4, false), (29, false)], [(5, false), (16, false)], [(5, false), (17, false)], [(5, false), (28, false)], [(5, false), (29, false)], [(16, false), (17, false)], [(16, false), (28, false)], [(16, false), (29, false)], [(17, false), (28, false)], [(17, false), (29, false)], [(28, false), (29, false)], [(6, true), (7, true), (18, true), (19, true), (30, true), (31, true)], [(6, false), (7, false)], [(6, false), (18, false)], [(6, false), (19, false)], [(6, false), (30, false)], [(6, false), (31, false)], [(7, false), (18, false)], [(7, false), (19, false)], [(7, false), (30, false)], [(7, false), (31, false)], [(18, false), (19, false)], [(18, false), (30, false)], [(18, false), (31, false)], [(19, false), (30, false)], [(19, false), (31, false)], [(30, false), (31, false)], [(8, true), (9, true), (20, true), (21, true), (32, true), (33, true)], [(8, false), (9, false)], [(8, false), (20, false)], [(8, false), (21, false)], [(8, false), (32, false)], [(8, false), (33, false)], [(9, false), (20, false)], [(9, false), (21, false)], [(9, false), (32, false)], [(9, false), (33, false)], [(20, false), (21, false)], [(20, false), (32, false)], [(20, false), (33, false)], [(21, false), (32, false)], [(21, false), (33, false)], [(32, false), (33, false)], [(10, true), (11, true), (22, true), (23, true), (34, true), (35, true)], [(10, false), (11, false)], [(10, false), (22, false)], [(10, false), (23, false)], [(10, false), (34, false)], [(10, false), (35, false)], [(11, false), (22, false)], [(11, false), (23, false)], [(11, false), (34, false)], [(11, false), (35, false)], [(22, false), (23, false)], [(22, false), (34, false)], [(22, false), (35, false)], [(23, false), (34, false)], [(23, false), (35, false)], [(34, false), (35, false)]]
+private def w_ec : List PathClause := [[(0, true), (1, true), (12, true), (13, true), (24, true), (25, true)], [(0, false), (1, false)], [(0, false), (12, false)], [(0, false), (13, false)], [(0, false), (24, false)], [(0, false), (25, false)], [(1, false), (12, false)], [(1, false), (13, false)], [(1, false), (24, false)], [(1, false), (25, false)], [(12, false), (13, false)], [(12, false), (24, false)], [(12, false), (25, false)], [(13, false), (24, false)], [(13, false), (25, false)], [(24, false), (25, false)], [(2, true), (3, true), (14, true), (15, true), (26, true), (27, true)], [(2, false), (3, false)], [(2, false), (14, false)], [(2, false), (15, false)], [(2, false), (26, false)], [(2, false), (27, false)], [(3, false), (14, false)], [(3, false), (15, false)], [(3, false), (26, false)], [(3, false), (27, false)], [(14, false), (15, false)], [(14, false), (26, false)], [(14, false), (27, false)], [(15, false), (26, false)], [(15, false), (27, false)], [(26, false), (27, false)], [(4, true), (5, true), (16, true), (17, true), (28, true), (29, true)], [(4, false), (5, false)], [(4, false), (16, false)], [(4, false), (17, false)], [(4, false), (28, false)], [(4, false), (29, false)], [(5, false), (16, false)], [(5, false), (17, false)], [(5, false), (28, false)], [(5, false), (29, false)], [(16, false), (17, false)], [(16, false), (28, false)], [(16, false), (29, false)], [(17, false), (28, false)], [(17, false), (29, false)], [(28, false), (29, false)], [(6, true), (7, true), (18, true), (19, true), (30, true), (31, true)], [(6, false), (7, false)], [(6, false), (18, false)], [(6, false), (19, false)], [(6, false), (30, false)], [(6, false), (31, false)], [(7, false), (18, false)], [(7, false), (19, false)], [(7, false), (30, false)], [(7, false), (31, false)], [(18, false), (19, false)], [(18, false), (30, false)], [(18, false), (31, false)], [(19, false), (30, false)], [(19, false), (31, false)], [(30, false), (31, false)], [(8, true), (9, true), (20, true), (21, true), (32, true), (33, true)], [(8, false), (9, false)], [(8, false), (20, false)], [(8, false), (21, false)], [(8, false), (32, false)], [(8, false), (33, false)], [(9, false), (20, false)], [(9, false), (21, false)], [(9, false), (32, false)], [(9, false), (33, false)], [(20, false), (21, false)], [(20, false), (32, false)], [(20, false), (33, false)], [(21, false), (32, false)], [(21, false), (33, false)], [(32, false), (33, false)], [(10, true), (11, true), (22, true), (23, true), (34, true), (35, true)], [(10, false), (11, false)], [(10, false), (22, false)], [(10, false), (23, false)], [(10, false), (34, false)], [(10, false), (35, false)], [(11, false), (22, false)], [(11, false), (23, false)], [(11, false), (34, false)], [(11, false), (35, false)], [(22, false), (23, false)], [(22, false), (34, false)], [(22, false), (35, false)], [(23, false), (34, false)], [(23, false), (35, false)], [(34, false), (35, false)]]
 private theorem w_ec_eq : w_ec = PathDecompBridge.encodeEdgeCoverClauses 3 6 [(0, 1), (0, 2), (1, 2), (3, 4), (3, 5), (4, 5)] := rfl
-private def w_c0_deg : List (Std.Sat.CNF.Clause Nat) := [[(1, false), (3, false)], [(0, false), (2, false)], [(0, false), (5, false)], [(1, false), (4, false)], [(2, false), (4, false)], [(3, false), (5, false)], [(7, false), (9, false)], [(6, false), (8, false)], [(6, false), (11, false)], [(7, false), (10, false)], [(8, false), (10, false)], [(9, false), (11, false)]]
-private def w_c0_mono : List (Std.Sat.CNF.Clause Nat) := [[(37, false), (36, true)], [(38, false), (37, true)], [(39, false), (38, true)], [(40, false), (39, true)], [(42, false), (41, true)], [(43, false), (42, true)], [(44, false), (43, true)], [(45, false), (44, true)], [(47, false), (46, true)], [(48, false), (47, true)], [(49, false), (48, true)], [(50, false), (49, true)], [(52, false), (51, true)], [(53, false), (52, true)], [(54, false), (53, true)], [(55, false), (54, true)], [(57, false), (56, true)], [(58, false), (57, true)], [(59, false), (58, true)], [(60, false), (59, true)], [(62, false), (61, true)], [(63, false), (62, true)], [(64, false), (63, true)], [(65, false), (64, true)]]
-private def w_c0_prog : List (Std.Sat.CNF.Clause Nat) := [[(0, false), (41, true)], [(0, false), (40, false)], [(0, false), (36, false), (42, true)], [(0, false), (37, false), (43, true)], [(0, false), (38, false), (44, true)], [(0, false), (39, false), (45, true)], [(1, false), (36, true)], [(1, false), (45, false)], [(1, false), (41, false), (37, true)], [(1, false), (42, false), (38, true)], [(1, false), (43, false), (39, true)], [(1, false), (44, false), (40, true)], [(2, false), (46, true)], [(2, false), (40, false)], [(2, false), (36, false), (47, true)], [(2, false), (37, false), (48, true)], [(2, false), (38, false), (49, true)], [(2, false), (39, false), (50, true)], [(3, false), (36, true)], [(3, false), (50, false)], [(3, false), (46, false), (37, true)], [(3, false), (47, false), (38, true)], [(3, false), (48, false), (39, true)], [(3, false), (49, false), (40, true)], [(4, false), (46, true)], [(4, false), (45, false)], [(4, false), (41, false), (47, true)], [(4, false), (42, false), (48, true)], [(4, false), (43, false), (49, true)], [(4, false), (44, false), (50, true)], [(5, false), (41, true)], [(5, false), (50, false)], [(5, false), (46, false), (42, true)], [(5, false), (47, false), (43, true)], [(5, false), (48, false), (44, true)], [(5, false), (49, false), (45, true)], [(6, false), (56, true)], [(6, false), (55, false)], [(6, false), (51, false), (57, true)], [(6, false), (52, false), (58, true)], [(6, false), (53, false), (59, true)], [(6, false), (54, false), (60, true)], [(7, false), (51, true)], [(7, false), (60, false)], [(7, false), (56, false), (52, true)], [(7, false), (57, false), (53, true)], [(7, false), (58, false), (54, true)], [(7, false), (59, false), (55, true)], [(8, false), (61, true)], [(8, false), (55, false)], [(8, false), (51, false), (62, true)], [(8, false), (52, false), (63, true)], [(8, false), (53, false), (64, true)], [(8, false), (54, false), (65, true)], [(9, false), (51, true)], [(9, false), (65, false)], [(9, false), (61, false), (52, true)], [(9, false), (62, false), (53, true)], [(9, false), (63, false), (54, true)], [(9, false), (64, false), (55, true)], [(10, false), (61, true)], [(10, false), (60, false)], [(10, false), (56, false), (62, true)], [(10, false), (57, false), (63, true)], [(10, false), (58, false), (64, true)], [(10, false), (59, false), (65, true)], [(11, false), (56, true)], [(11, false), (65, false)], [(11, false), (61, false), (57, true)], [(11, false), (62, false), (58, true)], [(11, false), (63, false), (59, true)], [(11, false), (64, false), (60, true)]]
-private def w_c0_sd : List (Std.Sat.CNF.Clause Nat) := [[(0, false), (126, true)], [(2, false), (126, true)], [(126, false), (0, true), (2, true)], [(1, false), (127, true)], [(3, false), (127, true)], [(127, false), (1, true), (3, true)], [(126, false), (127, true), (128, true)], [(1, false), (129, true)], [(4, false), (129, true)], [(129, false), (1, true), (4, true)], [(0, false), (130, true)], [(5, false), (130, true)], [(130, false), (0, true), (5, true)], [(129, false), (130, true), (131, true)], [(3, false), (132, true)], [(5, false), (132, true)], [(132, false), (3, true), (5, true)], [(2, false), (133, true)], [(4, false), (133, true)], [(133, false), (2, true), (4, true)], [(132, false), (133, true), (134, true)], [(6, false), (135, true)], [(8, false), (135, true)], [(135, false), (6, true), (8, true)], [(7, false), (136, true)], [(9, false), (136, true)], [(136, false), (7, true), (9, true)], [(135, false), (136, true), (137, true)], [(7, false), (138, true)], [(10, false), (138, true)], [(138, false), (7, true), (10, true)], [(6, false), (139, true)], [(11, false), (139, true)], [(139, false), (6, true), (11, true)], [(138, false), (139, true), (140, true)], [(9, false), (141, true)], [(11, false), (141, true)], [(141, false), (9, true), (11, true)], [(8, false), (142, true)], [(10, false), (142, true)], [(142, false), (8, true), (10, true)], [(141, false), (142, true), (143, true)]]
-private def w_c0_amo : List (Std.Sat.CNF.Clause Nat) := [[(128, false), (131, false)], [(128, false), (134, false)], [(128, false), (137, false)], [(128, false), (140, false)], [(128, false), (143, false)], [(131, false), (134, false)], [(131, false), (137, false)], [(131, false), (140, false)], [(131, false), (143, false)], [(134, false), (137, false)], [(134, false), (140, false)], [(134, false), (143, false)], [(137, false), (140, false)], [(137, false), (143, false)], [(140, false), (143, false)]]
-private def w_c0 : List (Std.Sat.CNF.Clause Nat) := w_c0_deg ++ w_c0_mono ++ w_c0_prog ++ w_c0_sd ++ w_c0_amo
+private def w_c0_deg : List PathClause := [[(1, false), (3, false)], [(0, false), (2, false)], [(0, false), (5, false)], [(1, false), (4, false)], [(2, false), (4, false)], [(3, false), (5, false)], [(7, false), (9, false)], [(6, false), (8, false)], [(6, false), (11, false)], [(7, false), (10, false)], [(8, false), (10, false)], [(9, false), (11, false)]]
+private def w_c0_mono : List PathClause := [[(37, false), (36, true)], [(38, false), (37, true)], [(39, false), (38, true)], [(40, false), (39, true)], [(42, false), (41, true)], [(43, false), (42, true)], [(44, false), (43, true)], [(45, false), (44, true)], [(47, false), (46, true)], [(48, false), (47, true)], [(49, false), (48, true)], [(50, false), (49, true)], [(52, false), (51, true)], [(53, false), (52, true)], [(54, false), (53, true)], [(55, false), (54, true)], [(57, false), (56, true)], [(58, false), (57, true)], [(59, false), (58, true)], [(60, false), (59, true)], [(62, false), (61, true)], [(63, false), (62, true)], [(64, false), (63, true)], [(65, false), (64, true)]]
+private def w_c0_prog : List PathClause := [[(0, false), (41, true)], [(0, false), (40, false)], [(0, false), (36, false), (42, true)], [(0, false), (37, false), (43, true)], [(0, false), (38, false), (44, true)], [(0, false), (39, false), (45, true)], [(1, false), (36, true)], [(1, false), (45, false)], [(1, false), (41, false), (37, true)], [(1, false), (42, false), (38, true)], [(1, false), (43, false), (39, true)], [(1, false), (44, false), (40, true)], [(2, false), (46, true)], [(2, false), (40, false)], [(2, false), (36, false), (47, true)], [(2, false), (37, false), (48, true)], [(2, false), (38, false), (49, true)], [(2, false), (39, false), (50, true)], [(3, false), (36, true)], [(3, false), (50, false)], [(3, false), (46, false), (37, true)], [(3, false), (47, false), (38, true)], [(3, false), (48, false), (39, true)], [(3, false), (49, false), (40, true)], [(4, false), (46, true)], [(4, false), (45, false)], [(4, false), (41, false), (47, true)], [(4, false), (42, false), (48, true)], [(4, false), (43, false), (49, true)], [(4, false), (44, false), (50, true)], [(5, false), (41, true)], [(5, false), (50, false)], [(5, false), (46, false), (42, true)], [(5, false), (47, false), (43, true)], [(5, false), (48, false), (44, true)], [(5, false), (49, false), (45, true)], [(6, false), (56, true)], [(6, false), (55, false)], [(6, false), (51, false), (57, true)], [(6, false), (52, false), (58, true)], [(6, false), (53, false), (59, true)], [(6, false), (54, false), (60, true)], [(7, false), (51, true)], [(7, false), (60, false)], [(7, false), (56, false), (52, true)], [(7, false), (57, false), (53, true)], [(7, false), (58, false), (54, true)], [(7, false), (59, false), (55, true)], [(8, false), (61, true)], [(8, false), (55, false)], [(8, false), (51, false), (62, true)], [(8, false), (52, false), (63, true)], [(8, false), (53, false), (64, true)], [(8, false), (54, false), (65, true)], [(9, false), (51, true)], [(9, false), (65, false)], [(9, false), (61, false), (52, true)], [(9, false), (62, false), (53, true)], [(9, false), (63, false), (54, true)], [(9, false), (64, false), (55, true)], [(10, false), (61, true)], [(10, false), (60, false)], [(10, false), (56, false), (62, true)], [(10, false), (57, false), (63, true)], [(10, false), (58, false), (64, true)], [(10, false), (59, false), (65, true)], [(11, false), (56, true)], [(11, false), (65, false)], [(11, false), (61, false), (57, true)], [(11, false), (62, false), (58, true)], [(11, false), (63, false), (59, true)], [(11, false), (64, false), (60, true)]]
+private def w_c0_sd : List PathClause := [[(0, false), (126, true)], [(2, false), (126, true)], [(126, false), (0, true), (2, true)], [(1, false), (127, true)], [(3, false), (127, true)], [(127, false), (1, true), (3, true)], [(126, false), (127, true), (128, true)], [(1, false), (129, true)], [(4, false), (129, true)], [(129, false), (1, true), (4, true)], [(0, false), (130, true)], [(5, false), (130, true)], [(130, false), (0, true), (5, true)], [(129, false), (130, true), (131, true)], [(3, false), (132, true)], [(5, false), (132, true)], [(132, false), (3, true), (5, true)], [(2, false), (133, true)], [(4, false), (133, true)], [(133, false), (2, true), (4, true)], [(132, false), (133, true), (134, true)], [(6, false), (135, true)], [(8, false), (135, true)], [(135, false), (6, true), (8, true)], [(7, false), (136, true)], [(9, false), (136, true)], [(136, false), (7, true), (9, true)], [(135, false), (136, true), (137, true)], [(7, false), (138, true)], [(10, false), (138, true)], [(138, false), (7, true), (10, true)], [(6, false), (139, true)], [(11, false), (139, true)], [(139, false), (6, true), (11, true)], [(138, false), (139, true), (140, true)], [(9, false), (141, true)], [(11, false), (141, true)], [(141, false), (9, true), (11, true)], [(8, false), (142, true)], [(10, false), (142, true)], [(142, false), (8, true), (10, true)], [(141, false), (142, true), (143, true)]]
+private def w_c0_amo : List PathClause := [[(128, false), (131, false)], [(128, false), (134, false)], [(128, false), (137, false)], [(128, false), (140, false)], [(128, false), (143, false)], [(131, false), (134, false)], [(131, false), (137, false)], [(131, false), (140, false)], [(131, false), (143, false)], [(134, false), (137, false)], [(134, false), (140, false)], [(134, false), (143, false)], [(137, false), (140, false)], [(137, false), (143, false)], [(140, false), (143, false)]]
+private def w_c0 : List PathClause := w_c0_deg ++ w_c0_mono ++ w_c0_prog ++ w_c0_sd ++ w_c0_amo
 private theorem w_c0_deg_eq : w_c0_deg = PathDecompBridge.encodeDegClauses 6 0 [(0, 1), (0, 2), (1, 2), (3, 4), (3, 5), (4, 5)] [0, 1, 2, 3, 4, 5] := rfl
 private theorem w_c0_mono_eq : w_c0_mono = PathDecompBridge.encodeMonoClauses 6 3 6 6 0 := rfl
 private theorem w_c0_prog_eq : w_c0_prog = PathDecompBridge.encodeProgClauses 6 3 6 6 0 [(0, 1), (0, 2), (1, 2), (3, 4), (3, 5), (4, 5)] [0, 1, 2, 3, 4, 5] := rfl
@@ -1236,12 +1230,12 @@ private theorem w_c0_eq : w_c0 = PathDecompBridge.encodeColorClauses 6 3 6 6 [(0
         w_c0_prog_eq)
       w_c0_sd_eq)
     w_c0_amo_eq
-private def w_c1_deg : List (Std.Sat.CNF.Clause Nat) := [[(13, false), (15, false)], [(12, false), (14, false)], [(12, false), (17, false)], [(13, false), (16, false)], [(14, false), (16, false)], [(15, false), (17, false)], [(19, false), (21, false)], [(18, false), (20, false)], [(18, false), (23, false)], [(19, false), (22, false)], [(20, false), (22, false)], [(21, false), (23, false)]]
-private def w_c1_mono : List (Std.Sat.CNF.Clause Nat) := [[(67, false), (66, true)], [(68, false), (67, true)], [(69, false), (68, true)], [(70, false), (69, true)], [(72, false), (71, true)], [(73, false), (72, true)], [(74, false), (73, true)], [(75, false), (74, true)], [(77, false), (76, true)], [(78, false), (77, true)], [(79, false), (78, true)], [(80, false), (79, true)], [(82, false), (81, true)], [(83, false), (82, true)], [(84, false), (83, true)], [(85, false), (84, true)], [(87, false), (86, true)], [(88, false), (87, true)], [(89, false), (88, true)], [(90, false), (89, true)], [(92, false), (91, true)], [(93, false), (92, true)], [(94, false), (93, true)], [(95, false), (94, true)]]
-private def w_c1_prog : List (Std.Sat.CNF.Clause Nat) := [[(12, false), (71, true)], [(12, false), (70, false)], [(12, false), (66, false), (72, true)], [(12, false), (67, false), (73, true)], [(12, false), (68, false), (74, true)], [(12, false), (69, false), (75, true)], [(13, false), (66, true)], [(13, false), (75, false)], [(13, false), (71, false), (67, true)], [(13, false), (72, false), (68, true)], [(13, false), (73, false), (69, true)], [(13, false), (74, false), (70, true)], [(14, false), (76, true)], [(14, false), (70, false)], [(14, false), (66, false), (77, true)], [(14, false), (67, false), (78, true)], [(14, false), (68, false), (79, true)], [(14, false), (69, false), (80, true)], [(15, false), (66, true)], [(15, false), (80, false)], [(15, false), (76, false), (67, true)], [(15, false), (77, false), (68, true)], [(15, false), (78, false), (69, true)], [(15, false), (79, false), (70, true)], [(16, false), (76, true)], [(16, false), (75, false)], [(16, false), (71, false), (77, true)], [(16, false), (72, false), (78, true)], [(16, false), (73, false), (79, true)], [(16, false), (74, false), (80, true)], [(17, false), (71, true)], [(17, false), (80, false)], [(17, false), (76, false), (72, true)], [(17, false), (77, false), (73, true)], [(17, false), (78, false), (74, true)], [(17, false), (79, false), (75, true)], [(18, false), (86, true)], [(18, false), (85, false)], [(18, false), (81, false), (87, true)], [(18, false), (82, false), (88, true)], [(18, false), (83, false), (89, true)], [(18, false), (84, false), (90, true)], [(19, false), (81, true)], [(19, false), (90, false)], [(19, false), (86, false), (82, true)], [(19, false), (87, false), (83, true)], [(19, false), (88, false), (84, true)], [(19, false), (89, false), (85, true)], [(20, false), (91, true)], [(20, false), (85, false)], [(20, false), (81, false), (92, true)], [(20, false), (82, false), (93, true)], [(20, false), (83, false), (94, true)], [(20, false), (84, false), (95, true)], [(21, false), (81, true)], [(21, false), (95, false)], [(21, false), (91, false), (82, true)], [(21, false), (92, false), (83, true)], [(21, false), (93, false), (84, true)], [(21, false), (94, false), (85, true)], [(22, false), (91, true)], [(22, false), (90, false)], [(22, false), (86, false), (92, true)], [(22, false), (87, false), (93, true)], [(22, false), (88, false), (94, true)], [(22, false), (89, false), (95, true)], [(23, false), (86, true)], [(23, false), (95, false)], [(23, false), (91, false), (87, true)], [(23, false), (92, false), (88, true)], [(23, false), (93, false), (89, true)], [(23, false), (94, false), (90, true)]]
-private def w_c1_sd : List (Std.Sat.CNF.Clause Nat) := [[(12, false), (144, true)], [(14, false), (144, true)], [(144, false), (12, true), (14, true)], [(13, false), (145, true)], [(15, false), (145, true)], [(145, false), (13, true), (15, true)], [(144, false), (145, true), (146, true)], [(13, false), (147, true)], [(16, false), (147, true)], [(147, false), (13, true), (16, true)], [(12, false), (148, true)], [(17, false), (148, true)], [(148, false), (12, true), (17, true)], [(147, false), (148, true), (149, true)], [(15, false), (150, true)], [(17, false), (150, true)], [(150, false), (15, true), (17, true)], [(14, false), (151, true)], [(16, false), (151, true)], [(151, false), (14, true), (16, true)], [(150, false), (151, true), (152, true)], [(18, false), (153, true)], [(20, false), (153, true)], [(153, false), (18, true), (20, true)], [(19, false), (154, true)], [(21, false), (154, true)], [(154, false), (19, true), (21, true)], [(153, false), (154, true), (155, true)], [(19, false), (156, true)], [(22, false), (156, true)], [(156, false), (19, true), (22, true)], [(18, false), (157, true)], [(23, false), (157, true)], [(157, false), (18, true), (23, true)], [(156, false), (157, true), (158, true)], [(21, false), (159, true)], [(23, false), (159, true)], [(159, false), (21, true), (23, true)], [(20, false), (160, true)], [(22, false), (160, true)], [(160, false), (20, true), (22, true)], [(159, false), (160, true), (161, true)]]
-private def w_c1_amo : List (Std.Sat.CNF.Clause Nat) := [[(146, false), (149, false)], [(146, false), (152, false)], [(146, false), (155, false)], [(146, false), (158, false)], [(146, false), (161, false)], [(149, false), (152, false)], [(149, false), (155, false)], [(149, false), (158, false)], [(149, false), (161, false)], [(152, false), (155, false)], [(152, false), (158, false)], [(152, false), (161, false)], [(155, false), (158, false)], [(155, false), (161, false)], [(158, false), (161, false)]]
-private def w_c1 : List (Std.Sat.CNF.Clause Nat) := w_c1_deg ++ w_c1_mono ++ w_c1_prog ++ w_c1_sd ++ w_c1_amo
+private def w_c1_deg : List PathClause := [[(13, false), (15, false)], [(12, false), (14, false)], [(12, false), (17, false)], [(13, false), (16, false)], [(14, false), (16, false)], [(15, false), (17, false)], [(19, false), (21, false)], [(18, false), (20, false)], [(18, false), (23, false)], [(19, false), (22, false)], [(20, false), (22, false)], [(21, false), (23, false)]]
+private def w_c1_mono : List PathClause := [[(67, false), (66, true)], [(68, false), (67, true)], [(69, false), (68, true)], [(70, false), (69, true)], [(72, false), (71, true)], [(73, false), (72, true)], [(74, false), (73, true)], [(75, false), (74, true)], [(77, false), (76, true)], [(78, false), (77, true)], [(79, false), (78, true)], [(80, false), (79, true)], [(82, false), (81, true)], [(83, false), (82, true)], [(84, false), (83, true)], [(85, false), (84, true)], [(87, false), (86, true)], [(88, false), (87, true)], [(89, false), (88, true)], [(90, false), (89, true)], [(92, false), (91, true)], [(93, false), (92, true)], [(94, false), (93, true)], [(95, false), (94, true)]]
+private def w_c1_prog : List PathClause := [[(12, false), (71, true)], [(12, false), (70, false)], [(12, false), (66, false), (72, true)], [(12, false), (67, false), (73, true)], [(12, false), (68, false), (74, true)], [(12, false), (69, false), (75, true)], [(13, false), (66, true)], [(13, false), (75, false)], [(13, false), (71, false), (67, true)], [(13, false), (72, false), (68, true)], [(13, false), (73, false), (69, true)], [(13, false), (74, false), (70, true)], [(14, false), (76, true)], [(14, false), (70, false)], [(14, false), (66, false), (77, true)], [(14, false), (67, false), (78, true)], [(14, false), (68, false), (79, true)], [(14, false), (69, false), (80, true)], [(15, false), (66, true)], [(15, false), (80, false)], [(15, false), (76, false), (67, true)], [(15, false), (77, false), (68, true)], [(15, false), (78, false), (69, true)], [(15, false), (79, false), (70, true)], [(16, false), (76, true)], [(16, false), (75, false)], [(16, false), (71, false), (77, true)], [(16, false), (72, false), (78, true)], [(16, false), (73, false), (79, true)], [(16, false), (74, false), (80, true)], [(17, false), (71, true)], [(17, false), (80, false)], [(17, false), (76, false), (72, true)], [(17, false), (77, false), (73, true)], [(17, false), (78, false), (74, true)], [(17, false), (79, false), (75, true)], [(18, false), (86, true)], [(18, false), (85, false)], [(18, false), (81, false), (87, true)], [(18, false), (82, false), (88, true)], [(18, false), (83, false), (89, true)], [(18, false), (84, false), (90, true)], [(19, false), (81, true)], [(19, false), (90, false)], [(19, false), (86, false), (82, true)], [(19, false), (87, false), (83, true)], [(19, false), (88, false), (84, true)], [(19, false), (89, false), (85, true)], [(20, false), (91, true)], [(20, false), (85, false)], [(20, false), (81, false), (92, true)], [(20, false), (82, false), (93, true)], [(20, false), (83, false), (94, true)], [(20, false), (84, false), (95, true)], [(21, false), (81, true)], [(21, false), (95, false)], [(21, false), (91, false), (82, true)], [(21, false), (92, false), (83, true)], [(21, false), (93, false), (84, true)], [(21, false), (94, false), (85, true)], [(22, false), (91, true)], [(22, false), (90, false)], [(22, false), (86, false), (92, true)], [(22, false), (87, false), (93, true)], [(22, false), (88, false), (94, true)], [(22, false), (89, false), (95, true)], [(23, false), (86, true)], [(23, false), (95, false)], [(23, false), (91, false), (87, true)], [(23, false), (92, false), (88, true)], [(23, false), (93, false), (89, true)], [(23, false), (94, false), (90, true)]]
+private def w_c1_sd : List PathClause := [[(12, false), (144, true)], [(14, false), (144, true)], [(144, false), (12, true), (14, true)], [(13, false), (145, true)], [(15, false), (145, true)], [(145, false), (13, true), (15, true)], [(144, false), (145, true), (146, true)], [(13, false), (147, true)], [(16, false), (147, true)], [(147, false), (13, true), (16, true)], [(12, false), (148, true)], [(17, false), (148, true)], [(148, false), (12, true), (17, true)], [(147, false), (148, true), (149, true)], [(15, false), (150, true)], [(17, false), (150, true)], [(150, false), (15, true), (17, true)], [(14, false), (151, true)], [(16, false), (151, true)], [(151, false), (14, true), (16, true)], [(150, false), (151, true), (152, true)], [(18, false), (153, true)], [(20, false), (153, true)], [(153, false), (18, true), (20, true)], [(19, false), (154, true)], [(21, false), (154, true)], [(154, false), (19, true), (21, true)], [(153, false), (154, true), (155, true)], [(19, false), (156, true)], [(22, false), (156, true)], [(156, false), (19, true), (22, true)], [(18, false), (157, true)], [(23, false), (157, true)], [(157, false), (18, true), (23, true)], [(156, false), (157, true), (158, true)], [(21, false), (159, true)], [(23, false), (159, true)], [(159, false), (21, true), (23, true)], [(20, false), (160, true)], [(22, false), (160, true)], [(160, false), (20, true), (22, true)], [(159, false), (160, true), (161, true)]]
+private def w_c1_amo : List PathClause := [[(146, false), (149, false)], [(146, false), (152, false)], [(146, false), (155, false)], [(146, false), (158, false)], [(146, false), (161, false)], [(149, false), (152, false)], [(149, false), (155, false)], [(149, false), (158, false)], [(149, false), (161, false)], [(152, false), (155, false)], [(152, false), (158, false)], [(152, false), (161, false)], [(155, false), (158, false)], [(155, false), (161, false)], [(158, false), (161, false)]]
+private def w_c1 : List PathClause := w_c1_deg ++ w_c1_mono ++ w_c1_prog ++ w_c1_sd ++ w_c1_amo
 private theorem w_c1_deg_eq : w_c1_deg = PathDecompBridge.encodeDegClauses 6 1 [(0, 1), (0, 2), (1, 2), (3, 4), (3, 5), (4, 5)] [0, 1, 2, 3, 4, 5] := rfl
 private theorem w_c1_mono_eq : w_c1_mono = PathDecompBridge.encodeMonoClauses 6 3 6 6 1 := rfl
 private theorem w_c1_prog_eq : w_c1_prog = PathDecompBridge.encodeProgClauses 6 3 6 6 1 [(0, 1), (0, 2), (1, 2), (3, 4), (3, 5), (4, 5)] [0, 1, 2, 3, 4, 5] := rfl
@@ -1255,12 +1249,12 @@ private theorem w_c1_eq : w_c1 = PathDecompBridge.encodeColorClauses 6 3 6 6 [(0
         w_c1_prog_eq)
       w_c1_sd_eq)
     w_c1_amo_eq
-private def w_c2_deg : List (Std.Sat.CNF.Clause Nat) := [[(25, false), (27, false)], [(24, false), (26, false)], [(24, false), (29, false)], [(25, false), (28, false)], [(26, false), (28, false)], [(27, false), (29, false)], [(31, false), (33, false)], [(30, false), (32, false)], [(30, false), (35, false)], [(31, false), (34, false)], [(32, false), (34, false)], [(33, false), (35, false)]]
-private def w_c2_mono : List (Std.Sat.CNF.Clause Nat) := [[(97, false), (96, true)], [(98, false), (97, true)], [(99, false), (98, true)], [(100, false), (99, true)], [(102, false), (101, true)], [(103, false), (102, true)], [(104, false), (103, true)], [(105, false), (104, true)], [(107, false), (106, true)], [(108, false), (107, true)], [(109, false), (108, true)], [(110, false), (109, true)], [(112, false), (111, true)], [(113, false), (112, true)], [(114, false), (113, true)], [(115, false), (114, true)], [(117, false), (116, true)], [(118, false), (117, true)], [(119, false), (118, true)], [(120, false), (119, true)], [(122, false), (121, true)], [(123, false), (122, true)], [(124, false), (123, true)], [(125, false), (124, true)]]
-private def w_c2_prog : List (Std.Sat.CNF.Clause Nat) := [[(24, false), (101, true)], [(24, false), (100, false)], [(24, false), (96, false), (102, true)], [(24, false), (97, false), (103, true)], [(24, false), (98, false), (104, true)], [(24, false), (99, false), (105, true)], [(25, false), (96, true)], [(25, false), (105, false)], [(25, false), (101, false), (97, true)], [(25, false), (102, false), (98, true)], [(25, false), (103, false), (99, true)], [(25, false), (104, false), (100, true)], [(26, false), (106, true)], [(26, false), (100, false)], [(26, false), (96, false), (107, true)], [(26, false), (97, false), (108, true)], [(26, false), (98, false), (109, true)], [(26, false), (99, false), (110, true)], [(27, false), (96, true)], [(27, false), (110, false)], [(27, false), (106, false), (97, true)], [(27, false), (107, false), (98, true)], [(27, false), (108, false), (99, true)], [(27, false), (109, false), (100, true)], [(28, false), (106, true)], [(28, false), (105, false)], [(28, false), (101, false), (107, true)], [(28, false), (102, false), (108, true)], [(28, false), (103, false), (109, true)], [(28, false), (104, false), (110, true)], [(29, false), (101, true)], [(29, false), (110, false)], [(29, false), (106, false), (102, true)], [(29, false), (107, false), (103, true)], [(29, false), (108, false), (104, true)], [(29, false), (109, false), (105, true)], [(30, false), (116, true)], [(30, false), (115, false)], [(30, false), (111, false), (117, true)], [(30, false), (112, false), (118, true)], [(30, false), (113, false), (119, true)], [(30, false), (114, false), (120, true)], [(31, false), (111, true)], [(31, false), (120, false)], [(31, false), (116, false), (112, true)], [(31, false), (117, false), (113, true)], [(31, false), (118, false), (114, true)], [(31, false), (119, false), (115, true)], [(32, false), (121, true)], [(32, false), (115, false)], [(32, false), (111, false), (122, true)], [(32, false), (112, false), (123, true)], [(32, false), (113, false), (124, true)], [(32, false), (114, false), (125, true)], [(33, false), (111, true)], [(33, false), (125, false)], [(33, false), (121, false), (112, true)], [(33, false), (122, false), (113, true)], [(33, false), (123, false), (114, true)], [(33, false), (124, false), (115, true)], [(34, false), (121, true)], [(34, false), (120, false)], [(34, false), (116, false), (122, true)], [(34, false), (117, false), (123, true)], [(34, false), (118, false), (124, true)], [(34, false), (119, false), (125, true)], [(35, false), (116, true)], [(35, false), (125, false)], [(35, false), (121, false), (117, true)], [(35, false), (122, false), (118, true)], [(35, false), (123, false), (119, true)], [(35, false), (124, false), (120, true)]]
-private def w_c2_sd : List (Std.Sat.CNF.Clause Nat) := [[(24, false), (162, true)], [(26, false), (162, true)], [(162, false), (24, true), (26, true)], [(25, false), (163, true)], [(27, false), (163, true)], [(163, false), (25, true), (27, true)], [(162, false), (163, true), (164, true)], [(25, false), (165, true)], [(28, false), (165, true)], [(165, false), (25, true), (28, true)], [(24, false), (166, true)], [(29, false), (166, true)], [(166, false), (24, true), (29, true)], [(165, false), (166, true), (167, true)], [(27, false), (168, true)], [(29, false), (168, true)], [(168, false), (27, true), (29, true)], [(26, false), (169, true)], [(28, false), (169, true)], [(169, false), (26, true), (28, true)], [(168, false), (169, true), (170, true)], [(30, false), (171, true)], [(32, false), (171, true)], [(171, false), (30, true), (32, true)], [(31, false), (172, true)], [(33, false), (172, true)], [(172, false), (31, true), (33, true)], [(171, false), (172, true), (173, true)], [(31, false), (174, true)], [(34, false), (174, true)], [(174, false), (31, true), (34, true)], [(30, false), (175, true)], [(35, false), (175, true)], [(175, false), (30, true), (35, true)], [(174, false), (175, true), (176, true)], [(33, false), (177, true)], [(35, false), (177, true)], [(177, false), (33, true), (35, true)], [(32, false), (178, true)], [(34, false), (178, true)], [(178, false), (32, true), (34, true)], [(177, false), (178, true), (179, true)]]
-private def w_c2_amo : List (Std.Sat.CNF.Clause Nat) := [[(164, false), (167, false)], [(164, false), (170, false)], [(164, false), (173, false)], [(164, false), (176, false)], [(164, false), (179, false)], [(167, false), (170, false)], [(167, false), (173, false)], [(167, false), (176, false)], [(167, false), (179, false)], [(170, false), (173, false)], [(170, false), (176, false)], [(170, false), (179, false)], [(173, false), (176, false)], [(173, false), (179, false)], [(176, false), (179, false)]]
-private def w_c2 : List (Std.Sat.CNF.Clause Nat) := w_c2_deg ++ w_c2_mono ++ w_c2_prog ++ w_c2_sd ++ w_c2_amo
+private def w_c2_deg : List PathClause := [[(25, false), (27, false)], [(24, false), (26, false)], [(24, false), (29, false)], [(25, false), (28, false)], [(26, false), (28, false)], [(27, false), (29, false)], [(31, false), (33, false)], [(30, false), (32, false)], [(30, false), (35, false)], [(31, false), (34, false)], [(32, false), (34, false)], [(33, false), (35, false)]]
+private def w_c2_mono : List PathClause := [[(97, false), (96, true)], [(98, false), (97, true)], [(99, false), (98, true)], [(100, false), (99, true)], [(102, false), (101, true)], [(103, false), (102, true)], [(104, false), (103, true)], [(105, false), (104, true)], [(107, false), (106, true)], [(108, false), (107, true)], [(109, false), (108, true)], [(110, false), (109, true)], [(112, false), (111, true)], [(113, false), (112, true)], [(114, false), (113, true)], [(115, false), (114, true)], [(117, false), (116, true)], [(118, false), (117, true)], [(119, false), (118, true)], [(120, false), (119, true)], [(122, false), (121, true)], [(123, false), (122, true)], [(124, false), (123, true)], [(125, false), (124, true)]]
+private def w_c2_prog : List PathClause := [[(24, false), (101, true)], [(24, false), (100, false)], [(24, false), (96, false), (102, true)], [(24, false), (97, false), (103, true)], [(24, false), (98, false), (104, true)], [(24, false), (99, false), (105, true)], [(25, false), (96, true)], [(25, false), (105, false)], [(25, false), (101, false), (97, true)], [(25, false), (102, false), (98, true)], [(25, false), (103, false), (99, true)], [(25, false), (104, false), (100, true)], [(26, false), (106, true)], [(26, false), (100, false)], [(26, false), (96, false), (107, true)], [(26, false), (97, false), (108, true)], [(26, false), (98, false), (109, true)], [(26, false), (99, false), (110, true)], [(27, false), (96, true)], [(27, false), (110, false)], [(27, false), (106, false), (97, true)], [(27, false), (107, false), (98, true)], [(27, false), (108, false), (99, true)], [(27, false), (109, false), (100, true)], [(28, false), (106, true)], [(28, false), (105, false)], [(28, false), (101, false), (107, true)], [(28, false), (102, false), (108, true)], [(28, false), (103, false), (109, true)], [(28, false), (104, false), (110, true)], [(29, false), (101, true)], [(29, false), (110, false)], [(29, false), (106, false), (102, true)], [(29, false), (107, false), (103, true)], [(29, false), (108, false), (104, true)], [(29, false), (109, false), (105, true)], [(30, false), (116, true)], [(30, false), (115, false)], [(30, false), (111, false), (117, true)], [(30, false), (112, false), (118, true)], [(30, false), (113, false), (119, true)], [(30, false), (114, false), (120, true)], [(31, false), (111, true)], [(31, false), (120, false)], [(31, false), (116, false), (112, true)], [(31, false), (117, false), (113, true)], [(31, false), (118, false), (114, true)], [(31, false), (119, false), (115, true)], [(32, false), (121, true)], [(32, false), (115, false)], [(32, false), (111, false), (122, true)], [(32, false), (112, false), (123, true)], [(32, false), (113, false), (124, true)], [(32, false), (114, false), (125, true)], [(33, false), (111, true)], [(33, false), (125, false)], [(33, false), (121, false), (112, true)], [(33, false), (122, false), (113, true)], [(33, false), (123, false), (114, true)], [(33, false), (124, false), (115, true)], [(34, false), (121, true)], [(34, false), (120, false)], [(34, false), (116, false), (122, true)], [(34, false), (117, false), (123, true)], [(34, false), (118, false), (124, true)], [(34, false), (119, false), (125, true)], [(35, false), (116, true)], [(35, false), (125, false)], [(35, false), (121, false), (117, true)], [(35, false), (122, false), (118, true)], [(35, false), (123, false), (119, true)], [(35, false), (124, false), (120, true)]]
+private def w_c2_sd : List PathClause := [[(24, false), (162, true)], [(26, false), (162, true)], [(162, false), (24, true), (26, true)], [(25, false), (163, true)], [(27, false), (163, true)], [(163, false), (25, true), (27, true)], [(162, false), (163, true), (164, true)], [(25, false), (165, true)], [(28, false), (165, true)], [(165, false), (25, true), (28, true)], [(24, false), (166, true)], [(29, false), (166, true)], [(166, false), (24, true), (29, true)], [(165, false), (166, true), (167, true)], [(27, false), (168, true)], [(29, false), (168, true)], [(168, false), (27, true), (29, true)], [(26, false), (169, true)], [(28, false), (169, true)], [(169, false), (26, true), (28, true)], [(168, false), (169, true), (170, true)], [(30, false), (171, true)], [(32, false), (171, true)], [(171, false), (30, true), (32, true)], [(31, false), (172, true)], [(33, false), (172, true)], [(172, false), (31, true), (33, true)], [(171, false), (172, true), (173, true)], [(31, false), (174, true)], [(34, false), (174, true)], [(174, false), (31, true), (34, true)], [(30, false), (175, true)], [(35, false), (175, true)], [(175, false), (30, true), (35, true)], [(174, false), (175, true), (176, true)], [(33, false), (177, true)], [(35, false), (177, true)], [(177, false), (33, true), (35, true)], [(32, false), (178, true)], [(34, false), (178, true)], [(178, false), (32, true), (34, true)], [(177, false), (178, true), (179, true)]]
+private def w_c2_amo : List PathClause := [[(164, false), (167, false)], [(164, false), (170, false)], [(164, false), (173, false)], [(164, false), (176, false)], [(164, false), (179, false)], [(167, false), (170, false)], [(167, false), (173, false)], [(167, false), (176, false)], [(167, false), (179, false)], [(170, false), (173, false)], [(170, false), (176, false)], [(170, false), (179, false)], [(173, false), (176, false)], [(173, false), (179, false)], [(176, false), (179, false)]]
+private def w_c2 : List PathClause := w_c2_deg ++ w_c2_mono ++ w_c2_prog ++ w_c2_sd ++ w_c2_amo
 private theorem w_c2_deg_eq : w_c2_deg = PathDecompBridge.encodeDegClauses 6 2 [(0, 1), (0, 2), (1, 2), (3, 4), (3, 5), (4, 5)] [0, 1, 2, 3, 4, 5] := rfl
 private theorem w_c2_mono_eq : w_c2_mono = PathDecompBridge.encodeMonoClauses 6 3 6 6 2 := rfl
 private theorem w_c2_prog_eq : w_c2_prog = PathDecompBridge.encodeProgClauses 6 3 6 6 2 [(0, 1), (0, 2), (1, 2), (3, 4), (3, 5), (4, 5)] [0, 1, 2, 3, 4, 5] := rfl
@@ -1274,26 +1268,21 @@ private theorem w_c2_eq : w_c2 = PathDecompBridge.encodeColorClauses 6 3 6 6 [(0
         w_c2_prog_eq)
       w_c2_sd_eq)
     w_c2_amo_eq
-private def w_py : List (Std.Sat.CNF.Clause Nat) := w_ec ++ (w_c0 ++ (w_c1 ++ (w_c2 ++ [])))
-private theorem w_eq_list : w_py = PathDecompBridge.encodePathDecompClauses 6 [(0, 1), (0, 2), (1, 2), (3, 4), (3, 5), (4, 5)] 3 :=
+private def witnessCnf : PathFormula := w_ec ++ (w_c0 ++ (w_c1 ++ (w_c2 ++ [])))
+private theorem cnf_matches_encoder : witnessCnf = PathDecompBridge.encodePathDecompClauses 6 [(0, 1), (0, 2), (1, 2), (3, 4), (3, 5), (4, 5)] 3 :=
   PathDecompBridge.append_eq_of_eq w_ec_eq (PathDecompBridge.append_eq_of_eq w_c0_eq (PathDecompBridge.append_eq_of_eq w_c1_eq (PathDecompBridge.append_eq_of_eq w_c2_eq rfl)))
-private theorem w_cnf_eq : Std.Sat.CNF.mk (Array.mk w_py) = PathDecompBridge.encodePathDecompCnf 6 [(0, 1), (0, 2), (1, 2), (3, 4), (3, 5), (4, 5)] 3 :=
-  PathDecompBridge.cnf_mk_eq_of_clauses_eq w_eq_list
-private def witnessCnf : Std.Sat.CNF Nat := Std.Sat.CNF.mk (Array.mk w_py)
-private theorem cnf_matches_encoder : witnessCnf = PathDecompBridge.encodePathDecompCnf 6 [(0, 1), (0, 2), (1, 2), (3, 4), (3, 5), (4, 5)] 3 := w_cnf_eq
-
 
 namespace RupTerm
 def litsSat (a : Nat -> Bool) : List (Prod Nat Bool) -> Prop
   | [] => False
   | (v, b) :: rest => Or (a v = b) (litsSat a rest)
 
-theorem litsSat_of_eval {a : Nat -> Bool} {cl : Std.Sat.CNF.Clause Nat}
+theorem litsSat_of_eval {a : Nat -> Bool} {cl : PathClause}
     (h : cl.eval a = true) : litsSat a cl := by
   induction cl with
-  | nil => simp [Std.Sat.CNF.Clause.eval] at h
+  | nil => simp [PathClause.eval] at h
   | cons hd tl ih =>
-    simp only [Std.Sat.CNF.Clause.eval, List.any_cons, Bool.or_eq_true, beq_iff_eq] at h
+    simp only [PathClause.eval, List.any_cons, Bool.or_eq_true, beq_iff_eq] at h
     exact h.imp id ih
 
 theorem contra {a : Nat -> Bool} {v : Nat} {b : Bool}
@@ -1320,95 +1309,91 @@ theorem rupCons {a : Nat -> Bool} {v : Nat} {b : Bool} {r : List (Prod Nat Bool)
     (h : a v = !b -> litsSat a r) : litsSat a ((v, b) :: r) := by
   cases hv : a v <;> cases b <;> simp_all [litsSat]
 
-theorem cnf_list_all {a : Nat -> Bool} {cs : Array (Std.Sat.CNF.Clause Nat)}
-    (h : (Std.Sat.CNF.mk cs).eval a = true) : cs.toList.all (fun c => c.eval a) = true := by
-  simpa [Std.Sat.CNF.eval, Array.all_eq_true, List.all_eq_true] using h
-
-theorem dropAll {a : Nat -> Bool} {l : List (Std.Sat.CNF.Clause Nat)} (k : Nat)
+theorem dropAll {a : Nat -> Bool} {l : List PathClause} (k : Nat)
     (h : l.all (fun c => c.eval a) = true) : (l.drop k).all (fun c => c.eval a) = true := by
   rw [List.all_eq_true] at h ⊢
   intro x hx; exact h x (List.mem_of_mem_drop hx)
 
-theorem getOpt {a : Nat -> Bool} {l : List (Std.Sat.CNF.Clause Nat)}
-    (h : l.all (fun c => c.eval a) = true) (i : Nat) {c : Std.Sat.CNF.Clause Nat}
+theorem getOpt {a : Nat -> Bool} {l : List PathClause}
+    (h : l.all (fun c => c.eval a) = true) (i : Nat) {c : PathClause}
     (hi : l[i]? = some c) : litsSat a c := by
   rw [List.all_eq_true] at h
   exact litsSat_of_eval (h c (List.mem_of_getElem? hi))
 end RupTerm
 
-private def blkList_0 : List (Std.Sat.CNF.Clause Nat) := witnessCnf.clauses.toList
-private theorem blk_0 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_0.all (fun c => c.eval a) = true := RupTerm.cnf_list_all h
-private def blkList_1 : List (Std.Sat.CNF.Clause Nat) := blkList_0.drop 16
+private def blkList_0 : List PathClause := witnessCnf
+private theorem blk_0 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_0.all (fun c => c.eval a) = true := h
+private def blkList_1 : List PathClause := blkList_0.drop 16
 private theorem blk_1 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_1.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_0 a h)
-private def blkList_2 : List (Std.Sat.CNF.Clause Nat) := blkList_1.drop 16
+private def blkList_2 : List PathClause := blkList_1.drop 16
 private theorem blk_2 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_2.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_1 a h)
-private def blkList_3 : List (Std.Sat.CNF.Clause Nat) := blkList_2.drop 16
+private def blkList_3 : List PathClause := blkList_2.drop 16
 private theorem blk_3 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_3.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_2 a h)
-private def blkList_4 : List (Std.Sat.CNF.Clause Nat) := blkList_3.drop 16
+private def blkList_4 : List PathClause := blkList_3.drop 16
 private theorem blk_4 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_4.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_3 a h)
-private def blkList_5 : List (Std.Sat.CNF.Clause Nat) := blkList_4.drop 16
+private def blkList_5 : List PathClause := blkList_4.drop 16
 private theorem blk_5 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_5.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_4 a h)
-private def blkList_6 : List (Std.Sat.CNF.Clause Nat) := blkList_5.drop 16
+private def blkList_6 : List PathClause := blkList_5.drop 16
 private theorem blk_6 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_6.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_5 a h)
-private def blkList_7 : List (Std.Sat.CNF.Clause Nat) := blkList_6.drop 16
+private def blkList_7 : List PathClause := blkList_6.drop 16
 private theorem blk_7 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_7.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_6 a h)
-private def blkList_8 : List (Std.Sat.CNF.Clause Nat) := blkList_7.drop 16
+private def blkList_8 : List PathClause := blkList_7.drop 16
 private theorem blk_8 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_8.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_7 a h)
-private def blkList_9 : List (Std.Sat.CNF.Clause Nat) := blkList_8.drop 16
+private def blkList_9 : List PathClause := blkList_8.drop 16
 private theorem blk_9 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_9.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_8 a h)
-private def blkList_10 : List (Std.Sat.CNF.Clause Nat) := blkList_9.drop 16
+private def blkList_10 : List PathClause := blkList_9.drop 16
 private theorem blk_10 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_10.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_9 a h)
-private def blkList_11 : List (Std.Sat.CNF.Clause Nat) := blkList_10.drop 16
+private def blkList_11 : List PathClause := blkList_10.drop 16
 private theorem blk_11 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_11.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_10 a h)
-private def blkList_12 : List (Std.Sat.CNF.Clause Nat) := blkList_11.drop 16
+private def blkList_12 : List PathClause := blkList_11.drop 16
 private theorem blk_12 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_12.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_11 a h)
-private def blkList_13 : List (Std.Sat.CNF.Clause Nat) := blkList_12.drop 16
+private def blkList_13 : List PathClause := blkList_12.drop 16
 private theorem blk_13 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_13.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_12 a h)
-private def blkList_14 : List (Std.Sat.CNF.Clause Nat) := blkList_13.drop 16
+private def blkList_14 : List PathClause := blkList_13.drop 16
 private theorem blk_14 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_14.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_13 a h)
-private def blkList_15 : List (Std.Sat.CNF.Clause Nat) := blkList_14.drop 16
+private def blkList_15 : List PathClause := blkList_14.drop 16
 private theorem blk_15 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_15.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_14 a h)
-private def blkList_16 : List (Std.Sat.CNF.Clause Nat) := blkList_15.drop 16
+private def blkList_16 : List PathClause := blkList_15.drop 16
 private theorem blk_16 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_16.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_15 a h)
-private def blkList_17 : List (Std.Sat.CNF.Clause Nat) := blkList_16.drop 16
+private def blkList_17 : List PathClause := blkList_16.drop 16
 private theorem blk_17 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_17.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_16 a h)
-private def blkList_18 : List (Std.Sat.CNF.Clause Nat) := blkList_17.drop 16
+private def blkList_18 : List PathClause := blkList_17.drop 16
 private theorem blk_18 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_18.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_17 a h)
-private def blkList_19 : List (Std.Sat.CNF.Clause Nat) := blkList_18.drop 16
+private def blkList_19 : List PathClause := blkList_18.drop 16
 private theorem blk_19 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_19.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_18 a h)
-private def blkList_20 : List (Std.Sat.CNF.Clause Nat) := blkList_19.drop 16
+private def blkList_20 : List PathClause := blkList_19.drop 16
 private theorem blk_20 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_20.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_19 a h)
-private def blkList_21 : List (Std.Sat.CNF.Clause Nat) := blkList_20.drop 16
+private def blkList_21 : List PathClause := blkList_20.drop 16
 private theorem blk_21 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_21.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_20 a h)
-private def blkList_22 : List (Std.Sat.CNF.Clause Nat) := blkList_21.drop 16
+private def blkList_22 : List PathClause := blkList_21.drop 16
 private theorem blk_22 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_22.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_21 a h)
-private def blkList_23 : List (Std.Sat.CNF.Clause Nat) := blkList_22.drop 16
+private def blkList_23 : List PathClause := blkList_22.drop 16
 private theorem blk_23 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_23.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_22 a h)
-private def blkList_24 : List (Std.Sat.CNF.Clause Nat) := blkList_23.drop 16
+private def blkList_24 : List PathClause := blkList_23.drop 16
 private theorem blk_24 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_24.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_23 a h)
-private def blkList_25 : List (Std.Sat.CNF.Clause Nat) := blkList_24.drop 16
+private def blkList_25 : List PathClause := blkList_24.drop 16
 private theorem blk_25 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_25.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_24 a h)
-private def blkList_26 : List (Std.Sat.CNF.Clause Nat) := blkList_25.drop 16
+private def blkList_26 : List PathClause := blkList_25.drop 16
 private theorem blk_26 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_26.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_25 a h)
-private def blkList_27 : List (Std.Sat.CNF.Clause Nat) := blkList_26.drop 16
+private def blkList_27 : List PathClause := blkList_26.drop 16
 private theorem blk_27 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_27.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_26 a h)
-private def blkList_28 : List (Std.Sat.CNF.Clause Nat) := blkList_27.drop 16
+private def blkList_28 : List PathClause := blkList_27.drop 16
 private theorem blk_28 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_28.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_27 a h)
-private def blkList_29 : List (Std.Sat.CNF.Clause Nat) := blkList_28.drop 16
+private def blkList_29 : List PathClause := blkList_28.drop 16
 private theorem blk_29 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_29.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_28 a h)
-private def blkList_30 : List (Std.Sat.CNF.Clause Nat) := blkList_29.drop 16
+private def blkList_30 : List PathClause := blkList_29.drop 16
 private theorem blk_30 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_30.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_29 a h)
-private def blkList_31 : List (Std.Sat.CNF.Clause Nat) := blkList_30.drop 16
+private def blkList_31 : List PathClause := blkList_30.drop 16
 private theorem blk_31 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_31.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_30 a h)
-private def blkList_32 : List (Std.Sat.CNF.Clause Nat) := blkList_31.drop 16
+private def blkList_32 : List PathClause := blkList_31.drop 16
 private theorem blk_32 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_32.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_31 a h)
-private def blkList_33 : List (Std.Sat.CNF.Clause Nat) := blkList_32.drop 16
+private def blkList_33 : List PathClause := blkList_32.drop 16
 private theorem blk_33 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_33.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_32 a h)
-private def blkList_34 : List (Std.Sat.CNF.Clause Nat) := blkList_33.drop 16
+private def blkList_34 : List PathClause := blkList_33.drop 16
 private theorem blk_34 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_34.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_33 a h)
-private def blkList_35 : List (Std.Sat.CNF.Clause Nat) := blkList_34.drop 16
+private def blkList_35 : List PathClause := blkList_34.drop 16
 private theorem blk_35 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_35.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_34 a h)
-private def blkList_36 : List (Std.Sat.CNF.Clause Nat) := blkList_35.drop 16
+private def blkList_36 : List PathClause := blkList_35.drop 16
 private theorem blk_36 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : blkList_36.all (fun c => c.eval a) = true := RupTerm.dropAll 16 (blk_35 a h)
 private theorem orig_1 (a : Nat -> Bool) (h : witnessCnf.eval a = true) : RupTerm.litsSat a [(0, true), (1, true), (12, true), (13, true), (24, true), (25, true)] :=
   RupTerm.getOpt (blk_0 a h) 0 rfl

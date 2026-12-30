@@ -59,7 +59,9 @@ jobs:
       - name: Fetch the Mathlib cache for the challenge and build it
         run: |
           echo "$(lean --print-prefix)/bin" >> "$GITHUB_PATH"
-          mapfile -t modules < <(awk '/^import Mathlib\./ {print $2}' Statement.lean Challenge.lean)
+          lean --deps-json Statement.lean Challenge.lean |
+            jq -r '.imports[].result.imports[].module | select(startswith("Mathlib."))' > "$RUNNER_TEMP/modules"
+          mapfile -t modules < "$RUNNER_TEMP/modules"
           if (( ${#modules[@]} )); then
             lake exe cache get "${modules[@]}"
           fi
