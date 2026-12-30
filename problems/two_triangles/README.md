@@ -10,6 +10,15 @@ and the historical variant to direct Mathlib imports. The solution embeds
 the clauses and the proof of unsatisfiability. A clause holds when any listed literal
 matches the assignment. A formula holds when all its clauses hold. This
 keeps the original lists independent of the SAT library’s storage format.
-`w_ec_eq` and the other equality checks tie them to the encoder. The workflow flips a literal in
-`w_ec` to check that this link fails. The [original evidence](../../receipts/path_decomp_e5/)
-also records the distinction between the two statements.
+`w_ec_eq` ties the edge clauses to the encoder. Flipping a literal breaks
+that equality.
+
+The [source statement](https://github.com/google-deepmind/formal-conjectures/blob/c89247afe68cdf3755a9692eb633ebe893216408/FormalConjectures/ErdosProblems/583.lean)
+requires `G.Connected`. The archived variant dropped that hypothesis while
+retaining the source comment. The solver recorded the two triangles on
+2026-12-27 UTC. The [review of the port](https://github.com/wagner-austin/corvis-math/pull/16)
+confirmed the omission and the two kernel verdicts.
+
+The [archived SAT files](../../receipts/path_decomp_e5/) independently
+establish unsatisfiability of a concrete CNF. The Lean proof additionally
+connects the encoding to the graph statement.
