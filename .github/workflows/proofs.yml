@@ -54,6 +54,7 @@ jobs:
           - hn_129420890
           - hn_67953691
           - wow3_gt8
+          - wow3_gt9
           - wow3_gt11
     defaults:
       run:
