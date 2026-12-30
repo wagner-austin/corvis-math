@@ -1,0 +1,19 @@
+name = "problem"
+defaultTargets = ["LowerChallenge"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "Statement"
+
+[[lean_lib]]
+name = "LowerChallenge"
+
+[[lean_lib]]
+name = "LowerSolution"
+
+[[lean_lib]]
+name = "LowerStatement"
