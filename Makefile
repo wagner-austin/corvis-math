@@ -1,5 +1,6 @@
 # Where workloads run and with what; make check uses local Docker with bounded resources.
 HOST ?= local
+REMOTE_BUILD_DIR ?= /var/tmp/corvis-math-build
 CPUS ?= 4
 MEMORY ?= 8g
 CHECK_CPUS ?= 6
@@ -37,7 +38,7 @@ build-image:
 	@if [ "$(HOST)" = "local" ]; then \
 		docker build --progress=plain --target "$(TARGET)" --build-context python-lock=. -t "$(BUILD_TAG)" docker; \
 	else \
-		tar -C . -cf - docker pyproject.toml uv.lock | ssh "$(HOST)" "rm -rf /var/tmp/corvis-scratch/erdos-pilot-build/docker /var/tmp/corvis-scratch/erdos-pilot-build/pyproject.toml /var/tmp/corvis-scratch/erdos-pilot-build/uv.lock && mkdir -p /var/tmp/corvis-scratch/erdos-pilot-build && tar -C /var/tmp/corvis-scratch/erdos-pilot-build -xf - && cd /var/tmp/corvis-scratch/erdos-pilot-build && docker build --progress=plain --target '$(TARGET)' --build-context python-lock=. -t '$(BUILD_TAG)' docker"; \
+		tar -C . -cf - docker pyproject.toml uv.lock | ssh "$(HOST)" "rm -rf '$(REMOTE_BUILD_DIR)/docker' '$(REMOTE_BUILD_DIR)/pyproject.toml' '$(REMOTE_BUILD_DIR)/uv.lock' && mkdir -p '$(REMOTE_BUILD_DIR)' && tar -C '$(REMOTE_BUILD_DIR)' -xf - && cd '$(REMOTE_BUILD_DIR)' && docker build --progress=plain --target '$(TARGET)' --build-context python-lock=. -t '$(BUILD_TAG)' docker"; \
 	fi
 
 check-hygiene:
