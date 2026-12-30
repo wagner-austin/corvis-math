@@ -1,7 +1,5 @@
 # Native proof and search trials
 
-Read the problem's literature and statement prescreen before starting a proof run.
-
 | Trial | Result | Interpretation |
 | --- | --- | --- |
 | English lemma search, frozen 30 questions | 6/30 top-eight hits; earlier searches scored 5/30 and 8/30 | Below the required 21/30. No tuning or repeat. |
@@ -19,13 +17,12 @@ additive factorization identity.
 
 Direct LeanExplore access did not implement a filter excluding names absent
 from the pinned Mathlib before they reached the prompt. Three distinct absent
-names occurred among the frozen search responses. Final proof checking remains
+names occurred among the frozen search responses. Final proof checking was
 independent of search output.
 
 An independent reviewer checked all twenty accepted proof bodies and all
-twenty-eight retained attempt records. Export hashes and dependency-check
-results were retained, while raw dependency exports are regenerated on demand
-through offline verification.
+twenty-eight retained attempt records. The archive recorded export hashes
+and dependency checks. It omitted raw dependency exports.
 
 The completed-trial archive has SHA-256
 `6e34e721b11b2b30c0a2e1e9e603263d968d01920967971ad48db80fbe16197b`. Detailed
