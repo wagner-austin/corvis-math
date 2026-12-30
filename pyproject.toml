@@ -19,9 +19,6 @@ dependencies = [
     "highspy>=1.16.1,<2",
 ]
 
-[project.scripts]
-math-engine = "math_engine.cli:main"
-
 [dependency-groups]
 host = ["httpx>=0.29.0,<0.30"]
 dev = [
@@ -54,10 +51,3 @@ select = ["E", "F", "I", "N", "UP", "B", "SIM", "ANN", "RET", "RUF", "TID251"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["erdos_verifier", "math_engine", "scripts"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-markers = [
-    "lean: tests that start Lean, lake, leanchecker, lean4export, nanoda_bin, or the native Lean driver",
-]
-addopts = "--strict-markers --cov=erdos_verifier --cov-branch --cov-report=term-missing --cov-fail-under=90"

@@ -37,8 +37,8 @@ jobs:
         run: |
           gcc -O2 -std=gnu99 "$GITHUB_WORKSPACE/drat-trim/drat-trim.c" -o drat-trim
           gcc -O2 -std=gnu99 -DLONGTYPE "$GITHUB_WORKSPACE/drat-trim/lrat-check.c" -o lrat-check
-          ./drat-trim witness_refutation.cnf witness_refutation.drat | grep -x 's VERIFIED'
-          ./lrat-check witness_refutation.cnf witness_refutation.lrat | grep -x 's VERIFIED'
+          ./drat-trim witness_refutation.cnf witness_refutation.drat | tr '\r' '\n' | grep -x 's VERIFIED'
+          ./lrat-check witness_refutation.cnf witness_refutation.lrat | grep -x 'c VERIFIED'
 
   replay:
     runs-on: ubuntu-latest
