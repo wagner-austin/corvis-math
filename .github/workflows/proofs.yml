@@ -55,6 +55,7 @@ jobs:
           - erdos_128
           - erdos_167
           - erdos_64
+          - erdos_64/lower
           - two_triangles
           - baldouski_prob415
           - brualdi_schroeder_rem410
@@ -63,6 +64,8 @@ jobs:
           - wow3_gt8
           - wow3_gt9
           - wow3_gt11
+    env:
+      MODULE_PREFIX: ${{ matrix.problem == 'erdos_64/lower' && 'Lower' || '' }}
     defaults:
       run:
         working-directory: problems/${{ matrix.problem }}
@@ -93,7 +96,12 @@ jobs:
       - name: Fetch the Mathlib cache for the challenge and build it
         run: |
           echo "$(lean --print-prefix)/bin" >> "$GITHUB_PATH"
-          lean --deps-json Statement.lean Challenge.lean |
+          sources=(Statement.lean "${MODULE_PREFIX}Challenge.lean")
+          if [[ "$MODULE_PREFIX" == Lower ]]; then
+            cmp ../Statement.lean Statement.lean
+            sources+=(LowerStatement.lean)
+          fi
+          lean --deps-json "${sources[@]}" |
             jq -r '.imports[].result.imports[].module | select(startswith("Mathlib."))' > "$RUNNER_TEMP/modules"
           mapfile -t modules < "$RUNNER_TEMP/modules"
           if (( ${#modules[@]} )); then
@@ -102,8 +110,8 @@ jobs:
           lake build
       - name: Require the same direct imports as the challenge
         run: |
-          lake env lean --deps Challenge.lean > "$RUNNER_TEMP/allowed"
-          lake env lean --deps Solution.lean > "$RUNNER_TEMP/imports"
+          lake env lean --deps "${MODULE_PREFIX}Challenge.lean" > "$RUNNER_TEMP/allowed"
+          lake env lean --deps "${MODULE_PREFIX}Solution.lean" > "$RUNNER_TEMP/imports"
           diff -u "$RUNNER_TEMP/allowed" "$RUNNER_TEMP/imports"
       - name: Compare the target and check both kernels
         run: |

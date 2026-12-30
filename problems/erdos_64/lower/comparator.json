@@ -1,0 +1,17 @@
+{
+  "challenge_module": "LowerChallenge",
+  "solution_module": "LowerSolution",
+  "theorem_names": [
+    "Erdos64.lower64"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "external_kernels": {
+    "nanoda": [
+      "nanoda_bin"
+    ]
+  }
+}
