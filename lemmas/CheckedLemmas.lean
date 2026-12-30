@@ -1,12 +1,10 @@
 import Mathlib.Data.Real.Basic
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 namespace CheckedLemmas
 
--- Source: campaigns/wow3_gt8/Proof.lean
--- Dual-kernel receipt: proof_blob_sha256=5eabe6fcaa354972af4ffa28c20a769b5de765b108cdb0b4302114d6c02d31e6
--- export_ndjson_sha256=e4b61af6219531fdafdaf0773ff4e3dabdd636f65f32c4d013e8f5868236ae67
--- Axioms: Classical.choice, Quot.sound, propext
+-- Source: problems/wow3_gt8/Solution.lean
 
 theorem rounded_implies_halfSlack_bound (B E : ℝ) (q : Int)
     (hround : |(q : ℝ) - E| ≤ (1 / 2 : ℝ)) (hB : B ≤ (q : ℝ)) :
@@ -18,10 +16,7 @@ theorem unrounded_implies_halfSlack_bound (B E : ℝ) (hB : B ≤ E) :
     B ≤ E + (1 / 2 : ℝ) := by
   linarith
 
--- Source: campaigns/hn_129420890/Proof.lean
--- Dual-kernel receipt: proof_blob_sha256=ebeb59e316f5ac41b8990d3a73af349931a51615311ba982040db42cfbd3e69c
--- export_ndjson_sha256=732af4099568aafaddc68c781a03b100056eb0b6bbc16d30e8b122a6da1db673
--- Axioms: Classical.choice, Quot.sound, propext
+-- Source: problems/hn_129420890/Solution.lean
 
 def enumPair (k : Nat) : Nat × Nat :=
   let m := Nat.sqrt k
@@ -127,10 +122,7 @@ theorem max_le_of_pairIdx_le {a b a0 b0 : Nat}
   rw [h1, h2]
   exact sqrt_mono h
 
--- Source: campaigns/brualdi_schroeder_rem410/Proof.lean
--- Dual-kernel receipt: proof_blob_sha256=67582da5cbc344276bcec1d73da19cb46c2f018a275c1ef5f29ebda06a403f4f
--- export_ndjson_sha256=39a2cc260134a765a310243d0a99d802a4f2aa003b50167e43d1acfb1067975e
--- Axioms: Classical.choice, Quot.sound, propext
+-- Source: problems/brualdi_schroeder_rem410/Solution.lean
 
 def setFin {n : Nat} {α : Type} (f : Fin n → α) (k : Fin n) (v : α) : Fin n → α :=
   fun i => if i = k then v else f i
@@ -223,10 +215,7 @@ theorem surj_of_inj {n : Nat} {f : Fin n → Fin n} (hinj : ∀ i j, f i = f j �
       rw [List.length_erase_of_mem hmem]; exact Nat.sub_add_cancel (List.length_pos_of_mem hmem)
     omega
 
--- Source: campaigns/wow3_gt11/Proof.lean
--- Dual-kernel receipt: proof_blob_sha256=24979b1d500b7c7d8cb3d8e87aeae999b693289486381dea3637a075aa3b11fb
--- export_ndjson_sha256=dd13e5527e52345100c13c85f0d1fd8945bdcf0fe40d91191787da9dccc47209
--- Axioms: Classical.choice, Quot.sound, propext
+-- Source: problems/wow3_gt11/Solution.lean
 
 theorem countP_add_not {α : Type} (L : List α) (p : α → Bool) :
     L.countP p + L.countP (fun x => !p x) = L.length := by
@@ -306,3 +295,20 @@ theorem countP_pos_iff {α : Type} (L : List α) (p : α → Bool) :
       omega
 
 end CheckedLemmas
+
+namespace Conjectures.Shared
+
+/-- Reusable parity helper lemma shared across problem modules. -/
+theorem even_mul_succ (n : Nat) : 2 ∣ n * (n + 1) := by
+  rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
+  · refine ⟨k * (2 * k + 1), ?_⟩
+    ring
+  · refine ⟨(2 * k + 1) * (k + 1), ?_⟩
+    ring
+
+/-- Reusable odd-square congruence lemma shared across number-theory targets. -/
+theorem odd_sq_mod_four (k : Nat) : ((2 * k + 1) ^ 2) % 4 = 1 := by
+  have h : (2 * k + 1) ^ 2 = 4 * (k * (k + 1)) + 1 := by ring
+  omega
+
+end Conjectures.Shared

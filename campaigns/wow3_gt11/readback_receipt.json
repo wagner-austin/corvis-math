@@ -1,8 +1,0 @@
-{
-  "statement_sha256": "7ff283f68d41299e23d934c435a7ffda0167bef156cc57af81b44302113f714e",
-  "readback_sha256": "7ff283f68d41299e23d934c435a7ffda0167bef156cc57af81b44302113f714e",
-  "lock_closure_sha256": "33bd1b6362a243596d647808b8661fbee42bd8138579ce5cce6a3e1c46ad7537",
-  "reviewer_id": "independent-reviewer",
-  "verdict": "GO",
-  "summary": "Independent semantic readback of WoW3 GT.11 at 801a2f4b72152742574cfb86a4d0ced878fc2a99, checked against GraphCalc ce66ac7390d945885e33f372e29c896fa32e9bc4 and Amos-Asplund-Brimkov-Davila definitions. FinGraph is finite simple undirected; IsConnected requires nonempty path connectivity. Boolean indicators express all vertex subsets and ordinary closed-neighborhood domination. Degree counts cover Fin n exactly once; insertion sort preserves the degree multiset in descending order; take t sums the largest t degrees. For positive k the exact Nat threshold n*k <= t*k + topDegreeSum is equivalent to the source rational threshold. Achievement plus minimality defines each Slater and domination number exactly, with witnesses available because t=n satisfies the degree threshold and the whole vertex set dominates. Nonempty graphs have positive ordinary Slater number. Universal g,k,s are tied to gamma(G), sl(G), and sl_k(G); TargetProp negates precisely the source upper bound. Independent Lean 4.33.1 elaboration and live statement/toolchain/manifest closure checks pass. GO covers statement semantics only; sealed proof and dual-kernel audit remain pending. Minimum-order and infinite-family companion theorems are outside this canonical TargetProp and need separate certification coverage. Prior-art screen 53b5d5f remains bounded, not an exhaustive novelty certificate."
-}

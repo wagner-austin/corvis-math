@@ -1,6 +1,0 @@
-{
-  "mathlib_root": "/opt/erdos-lean/.lake/packages/mathlib/Mathlib",
-  "checks": [],
-  "all_present": true,
-  "any_todo_gaps": false
-}

@@ -15,7 +15,6 @@ import pytest
 
 from scripts import (
     container_transport,
-    host_verify_campaign,
     run_in_container,
 )
 
@@ -92,14 +91,6 @@ def test_run_in_container_policies_mounts_and_errors(
         mp.setattr(subprocess, "Popen", _forbid_subproc)
         with pytest.raises(ValueError, match="allowed execution host"):
             run_in_container.run_in_container(host="disallowed-host", inner_cmd="true")
-        with pytest.raises(ValueError, match="allowed execution host"):
-            host_verify_campaign.verify_campaign_on_host(
-                host="disallowed-host",
-                campaign_rel="campaigns/c1",
-                target_id="campaign:c1",
-                image_digest=PRESENT_IMAGE,
-                repo_root=tmp_path,
-            )
     assert run_in_container.validate_local_runtime_host("worker-a.local") == "worker-a"
     for bad_rt in ("host-x", "unknown-host", "host-y", ""):
         with pytest.raises(ValueError):

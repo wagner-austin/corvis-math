@@ -1,14 +1,14 @@
-# Path decomposition without connectivity
+# Two disjoint triangles
 
-The [original statement](../../campaigns/source-preparation/c8a3037e-prepare-583/result/statements/erdos-583/Statement.lean)
-asks whether every connected graph on n vertices admits a partition of its
-edges into at most ⌈n/2⌉ paths. The [variant](../../campaigns/source-preparation/e5-erdos-583-connectivity-free/result/statements/erdos-583-connectivity-free/Statement.lean)
-drops the hypothesis `hG : G.Connected`. Its historical comment still says
-“connected”. The declaration of `canonicalProp` quantifies over all finite
-simple graphs.
+The [statement and proof](../../problems/two_triangles/) omit connectivity.
+Each triangle needs two paths. Their disjoint union needs four, whereas the
+claimed bound on six vertices is three. This says nothing about connected graphs.
 
-The [proof](erdos_583_connectivity_free_k3k3/PathDecompDisproof.lean) uses
-two disjoint triangles on six vertices. A simple path stays in one component
-and covers at most two edges of a triangle. Each triangle therefore needs at
-least two paths, giving at least four paths where the proposed bound is three.
-This counterexample has no bearing on the connected problem.
+In [the archived run](erdos_583_connectivity_free_k3k3/), `witness_refutation.cnf`
+encodes the search for a partition into at most three paths. The DRAT and
+LRAT files refute that CNF. The Proofs workflow checks them with
+[drat-trim and lrat-check](https://github.com/marijnheule/drat-trim/tree/2e3b2dc0ecf938addbd779d42877b6ed69d9a985).
+The separate Lean proof establishes the link to paths.
+
+The remaining search inputs and receipts describe the original run.
+Their hashes refer to the files at revision `2d58a4b`.

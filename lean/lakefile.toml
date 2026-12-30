@@ -1,9 +1,0 @@
-name = "conjectures"
-version = "0.1.0"
-defaultTargets = ["Conjectures", "ProofAudit"]
-
-[[lean_lib]]
-name = "Conjectures"
-
-[[lean_lib]]
-name = "ProofAudit"
