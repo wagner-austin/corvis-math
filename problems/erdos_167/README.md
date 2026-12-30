@@ -30,3 +30,37 @@ sets meeting every triangle. [Triangle-overlap cores](https://arxiv.org/abs/2611
 gives density and local restrictions. These reports were not independently
 replayed. The broad bibliographic searches were incomplete and Semantic
 Scholar returned 429 on retry. No novelty claim.
+
+## Proof guide
+
+Write xay for a packed triangle with private replacement xaw on xa.
+Two private replacements on different edges would either form a
+four-clique with the packed triangle or replace it by two edge-disjoint
+triangles. Hence only xa can have a private replacement.
+
+Now suppose xy is needed. A second packed triangle is involved, sharing
+one endpoint of xy. Say it is xzb with yz free. Its private replacement
+uses xb or zb. Unless the two replacements share an edge, they and xyz
+would replace two packed triangles by three. In a graph without
+four-cliques, that shared edge can only be xw. In particular the
+second packed triangle must meet xay at x, and bw is free.
+
+If ay is also needed, the same argument gives a packed triangle avc with
+yv and cw free. A four-clique would result from z = v or b = c.
+The four triangles xyz, ayv, xbw and acw now replace xay, xzb and avc,
+contradicting maximal size. This proves `local_choice`.
+
+Choose xa and one other edge so as to include all needed edges of each
+packed triangle. Under the extra hypotheses of `cover_bound`, a triangle
+outside the packing has one or two packed edges by maximality. A sole
+packed edge is private. If there are two and neither is private, each
+is needed by the private replacement on another edge of the other's
+packed triangle. The union of the chosen pairs therefore meets every
+triangle.
+
+The [independent reader](https://github.com/wagner-austin/corvis-math/pull/33#pullrequestreview-6557733573)
+confirmed the full question and both partial targets at
+`c1e0ab2520e0e536a1a7a511b8ed784a38c77456`. Both partial targets passed
+sandboxed `lake comparator --json` with Lean 4.37.1 and nanoda on
+30 December 2026 UTC. The [finite screen](../../attempts/167.md)
+is separate from the proofs.
