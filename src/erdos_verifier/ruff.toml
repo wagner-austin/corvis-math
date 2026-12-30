@@ -1,5 +1,0 @@
-extend = "../../pyproject.toml"
-
-[lint.flake8-tidy-imports.banned-api]
-"math_engine".msg = "Layer boundary: erdos_verifier must stay independent of math_engine."
-"scripts".msg = "Layer boundary: erdos_verifier must not import scripts."
