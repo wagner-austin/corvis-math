@@ -49,6 +49,7 @@ jobs:
         problem:
           - calibration_euclid
           - erdos_600
+          - erdos_677
           - two_triangles
           - baldouski_prob415
           - brualdi_schroeder_rem410
