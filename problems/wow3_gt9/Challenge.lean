@@ -1,0 +1,7 @@
+import Statement
+
+namespace WoW3GT9
+
+theorem target_proof : TargetProp := by sorry
+
+end WoW3GT9
