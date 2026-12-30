@@ -1,8 +1,12 @@
-# Problem ranking
+# Screening and past attempts
 
-Start with the first unresolved row. Read the individual notes before choosing.
-The [catalog ranking](../receipts/screening/erdos.tsv) gives the order within each row.
-Of the first 42, 41 have matching Lean files. A catalog label alone cannot certify priority or openness.
+Treat the [ranking](../receipts/screening/erdos.tsv) as suggestions. Verify current status.
+
+## Screened out
+
+One line per problem with the reason to skip or revisit.
+
+## Initial ranking
 
 | Erdős problem numbers in order | Why reachable | State at screening |
 |---|---|---|
