@@ -29,3 +29,33 @@ already uses factors of s+1. [Henriksson, Theorem 1.1](https://zenodo.org/record
 reports a computation through 10²¹. These reports were not replayed here.
 The 1996 reference was unavailable and Semantic Scholar still returned 429
 on retry. No novelty claim.
+
+## Proof
+
+Write y/x in lowest terms. Its numerator exceeds one, so choose a prime p
+dividing it. Then p divides y, hence also x by inclusion. This puts p in
+both the cancelled gcd and the numerator, giving p² dividing y.
+Apply the same argument to (y+2)/(x+2) to obtain q² dividing y+2.
+Equality of p and q would force their square to divide two.
+
+Rearranging the gap formula gives
+
+$$ t y = x (t+s(x+1)(x+2)), \qquad t(y+2)=(x+2)(t+sx(x+1)). $$
+
+The two reduced numerators divide the respective parenthesized factors.
+Reduce the first factor modulo p using x ≡ 0 and the second modulo q
+using x ≡ −2. Both primes therefore divide t+2s. For example, x=4 and
+y=16 allow t=10 and s=1. The numerators are 4 and 3, and 12 has exactly
+the two required primes. The middle terms have different prime supports.
+
+When t=2 and s is even, halve both coefficients first. When s is odd,
+every prime dividing 2(s+1) already divides s+1. In particular s+1 cannot
+be a prime power.
+
+The [independent reader](https://github.com/wagner-austin/corvis-math/pull/30#pullrequestreview-6557392151)
+confirmed the statement and both partial targets at
+`2fcd25a1fd2c9fadcafde6f594ba561363b10b27`.
+On 30 December 2026 UTC the unchanged targets passed sandboxed
+`lake comparator --json` with Lean 4.37.1 and nanoda. The challenge and
+solution have the same direct imports. The [finite checks](../../attempts/850.md)
+are separate.
