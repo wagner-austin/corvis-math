@@ -38,3 +38,37 @@ studies Petersen covers. The [tracker claims](https://www.erdosproblems.com/foru
 include a proposed general proof. These reports were not independently
 verified. The bibliography search was incomplete, including rate limits
 at Semantic Scholar. No novelty claim.
+
+## Proof guide
+
+Write H for the quotient by the second derived subgroup. The words
+`bcacababcacaba` and `bcacabcbcacabc` close in H. Up to cyclic shifts
+and relabelling, each is a commutator of two commutators with a pair
+of equal consecutive letters cancelled. If both words close in the
+original group, remove their common six-letter beginning and follow
+one remaining path and the reverse of the other. This gives the
+16-cycle `abcacabacbacacbc`.
+
+Otherwise relabel to make the first word U have nonidentity product.
+The paths A = cUc and B = bVb use V = `cababcacababca`, a cyclic shift
+of U. In H these trace two 14-cycles with a two-edge path between them,
+starting at its midpoint. The check `checkedChart` separates all 29
+vertices. For each pair, cancel adjacent equal letters in the word
+between them and remove matching ends. If the result is still too
+long, rotate and replace seven letters by their reverse using a
+14-letter square relation. This gives a nonempty reduced word of length
+at most twelve, which cannot close in H.
+
+Back in the original group, A and B have commuting nonidentity products
+u and v. If u = v or uv = 1, follow A and the appropriate orientation
+of B for 32 steps. Otherwise follow A, B and their inverses in that
+order for 64 steps. Each visited vertex is specified by one of the
+29 quotient positions and a shift among 1, u, v, uv. The proof checks
+that no pair of coordinates repeats and that different coordinates
+give different group elements.
+
+The [independent reader](https://github.com/wagner-austin/corvis-math/pull/35#pullrequestreview-6557968338)
+confirmed the statements at `fc613a53d6d9e3ed64c60b9af9ab5f61dbfe1c10`.
+Only `LargeGirth` is proved here. On 30 December 2026 UTC, sandboxed
+`lake comparator --json` accepted it with Lean 4.37.1 and nanoda.
+The [finite checks](../../attempts/64.md) are separate.
