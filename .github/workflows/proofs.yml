@@ -48,6 +48,7 @@ jobs:
       matrix:
         problem:
           - calibration_euclid
+          - erdos_600
           - two_triangles
           - baldouski_prob415
           - brualdi_schroeder_rem410
