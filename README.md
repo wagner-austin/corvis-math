@@ -25,9 +25,6 @@ make check
 
 - [OPERATING_GUIDE.md](OPERATING_GUIDE.md): verification, solver, exploration,
   and replay commands.
-- [docs/prover-container.md](docs/prover-container.md): one plain container
-  start recipe for Gemini, Codex, Opus, and Fable with warm search over HTTP
-  MCP and independent final checking via `scripts/check_proof.py`.
 - [docs/warm-search.md](docs/warm-search.md): local read-only LeanExplore and
   Loogle MCP services on an internal Docker network.
 - [docs/native-proof-trials.md](docs/native-proof-trials.md): measured proof
@@ -41,6 +38,10 @@ make check
 verification receipts for `calibration_euclid`, `baldouski_prob415`,
 `brualdi_schroeder_rem410`, `hn_129420890`, `hn_67953691`, `wow3_gt8`, and
 `wow3_gt11`.
+
+The [two disjoint triangles](receipts/path_decomp_e5/) refute a separate
+path decomposition variant that omits connectivity. This example says
+nothing about the connected problem.
 
 ## Authorship and verification disclosure
 
