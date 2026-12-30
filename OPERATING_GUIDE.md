@@ -15,11 +15,8 @@ problem is open.
 
 ## Proof production and checking
 
-See [docs/prover-container.md](docs/prover-container.md) for the single
-plain-container start recipe across Gemini (`agy`), Codex (`codex`), Opus
-(`claude`), and Fable (`claude`) using local read-only LeanExplore and Loogle
-over HTTP MCP (`docs/warm-search.md`) and reusable verified lemmas from
-[lemmas/CheckedLemmas.lean](lemmas/CheckedLemmas.lean).
+For reusable results, see [CheckedLemmas.lean](lemmas/CheckedLemmas.lean).
+Copy a declaration into the proof only after checking its hypotheses.
 
 Statement locking is owned by `erdos_verifier.lock.create_statement_lock` and
 `StatementLock`; the existing source-preparation path produces catalog locks.

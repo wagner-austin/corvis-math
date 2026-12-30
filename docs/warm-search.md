@@ -37,7 +37,7 @@ docker compose --env-file docker/warm-search/images.env -f docker/warm-search/co
 ```
 
 Containers attached to `corvis-math-search` connect directly over Streamable
-HTTP MCP (see [docs/prover-container.md](prover-container.md)):
+HTTP MCP:
 
 - `http://corvis-math-search-explore:8000/mcp`
 - `http://corvis-math-search-loogle:8000/mcp`
