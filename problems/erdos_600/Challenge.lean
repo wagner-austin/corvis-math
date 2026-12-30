@@ -1,12 +1,12 @@
 module
 
-import Statement
+public import Statement
 import Mathlib.Tactic.Linarith
 
 namespace Erdos600
 
-theorem adjacent_orders : AdjacentOrders := by sorry
+public theorem adjacent_orders : AdjacentOrders := by sorry
 
-theorem unbounded_given_growth : UnboundedGivenGrowth := by sorry
+public theorem unbounded_given_growth : UnboundedGivenGrowth := by sorry
 
 end Erdos600
