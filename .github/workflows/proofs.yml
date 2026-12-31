@@ -21,6 +21,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Paths named in the start page exist
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8
+        with:
+          args: --offline --no-progress README.md AGENTS.md
+          fail: true
       - name: Check tracked file sizes and exclude generated exports
         run: |
           git ls-tree -rl HEAD | awk '$4 > 2097152 || /_TargetExport\.ndjson$/ { print; bad = 1 } END { exit bad }'

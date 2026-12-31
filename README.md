@@ -1,5 +1,8 @@
 # corvis-math
 
+Open problems, attempts on them, and Lean proofs that two independent kernels accept.
+`gh issue list -l plan` shows the open Issue with the plan and the next step.
+
 ## Choose and explore
 
 Choose a problem where a test could improve a bound or distinguish competing ideas.
@@ -50,6 +53,7 @@ lake comparator --json
 On NixOS use a toolchain independent of `nix-ld` and finish with
 `nix shell nixpkgs#bubblewrap nixpkgs#git nixpkgs#coreutils -c lake comparator --json`.
 
+Never claim novelty, contact anyone outside or put machine names, paths or accounts here.
 AI proofs and reviews imply neither novelty nor human peer review. The
 [two triangles](problems/two_triangles/) refute only the connectivity-free claim.
 [MIT](LICENSE) applies except where indicated. The [path definitions](problems/two_triangles/Statement.lean)
