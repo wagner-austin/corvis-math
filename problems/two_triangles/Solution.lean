@@ -18,7 +18,6 @@ namespace PathDecompBridge
 
 open SimpleGraph
 
-/- ## 1. Pure Computable Per-Graph Path-Decomposition CNF Encoder -/
 
 def insertSortedDedup (x : Nat) : List Nat → List Nat
   | [] => [x]
@@ -145,7 +144,6 @@ def encodePathDecompClauses (n : Nat) (edges : List (Nat × Nat)) (k : Nat) :
     encodeEdgeCoverClauses k m edges ++
       (List.range k).flatMap (encodeColorClauses n k m a edges av)
 
-/- ## 2. Concrete Graph & Well-Formed Edge List Predicate -/
 
 abbrev ValidEdges (n : Nat) (edges : List (Nat × Nat)) : Prop :=
   edges.Nodup ∧ ∀ e ∈ edges, e.1 < e.2 ∧ e.2 < n
@@ -155,7 +153,6 @@ def edgeGraph (n : Nat) (edges : List (Nat × Nat)) : SimpleGraph (Fin n) where
   symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.symm⟩⟩
   loopless := ⟨fun _ h => h.1 rfl⟩
 
-/- ## 3. Pure List-Combinatorics Lemmas for Encoder Indices & Path Supports -/
 
 private theorem mem_insertSortedDedup {x y : Nat} {l : List Nat} :
     y ∈ insertSortedDedup x l ↔ y = x ∨ y ∈ l := by
@@ -425,7 +422,6 @@ private theorem getElem?_edgeIdxOf {n : Nat} {edges : List (Nat × Nat)}
         · injection heq with h1 h2; subst h1 h2; simp at hc
         · simpa using ih hrest (Or.inr hr)
 
-/- ## 4. Directed Adjacent Pairs of a Simple-Path Support List -/
 
 def adjPairs : List Nat → List (Nat × Nat)
   | x :: y :: rest => (x, y) :: adjPairs (y :: rest)
@@ -545,14 +541,12 @@ private theorem mem_edgeSet_walk_iff_adjPairs {n : Nat} {G : SimpleGraph (Fin n)
       simp only [List.mem_cons, Prod.mk.injEq, Sym2.eq_iff, Fin.ext_iff]
       tauto
 
-/- ## 5. Satisfying Assignment Construction from Any `≤ k` Path Decomposition -/
 
 private theorem eval_clause_of_mem {a : Nat → Bool} {cl : PathClause}
     {lit : Nat × Bool} (hmem : lit ∈ cl) (heval : a lit.1 = lit.2) : cl.eval a = true := by
   rw [PathClause.eval, List.any_eq_true]
   exact ⟨lit, hmem, beq_iff_eq.mpr heval⟩
 
-/-- Once-for-all-inputs soundness of the E3 per-graph path-decomposition CNF on `Fin n`. -/
 theorem no_path_decomp_of_cnf_unsat
     (n k : Nat)
     (edges : List (Nat × Nat))
@@ -593,7 +587,6 @@ theorem no_path_decomp_of_cnf_unsat
       | cons e _ =>
           have hmem : e.1 ∈ av := (mem_activeVerts _ _).mpr ⟨e, List.mem_cons_self .., Or.inl rfl⟩
           exact List.length_pos_of_mem hmem
-    -- Extract one concrete path support list per color `c : Nat` (empty for unused colors `c ≥ D.card`).
     let colorSubgraph (c : Nat) : Option { H // H ∈ D } :=
       if hc : c < D.card then some (D.equivFin.symm ⟨c, hc⟩) else none
     let pathList (c : Nat) : List Nat :=
@@ -668,7 +661,6 @@ theorem no_path_decomp_of_cnf_unsat
       dsimp only [pathList, colorSubgraph]
       rw [dif_neg hc]
       rfl
-    -- Construct the satisfying assignment by decoding the 3 disjoint variable blocks.
     let hasDirEdge (c src dst : Nat) : Bool := decide ((src, dst) ∈ adjPairs (pathList c))
     let hasOutB (c v : Nat) : Bool := decide (∃ w, (v, w) ∈ adjPairs (pathList c))
     let hasInB (c v : Nat) : Bool := decide (∃ u, (u, v) ∈ adjPairs (pathList c))
@@ -704,7 +696,6 @@ theorem no_path_decomp_of_cnf_unsat
             else if kind == 1 then hasInB c v
             else hasOutB c v && !hasInB c v
         | none => false
-    -- Exact arithmetic inversion lemmas for the 5 variable constructors.
     have hAssignArc : ∀ {c src dst : Nat}, c < k →
         ((src, dst) ∈ edges ∨ (dst, src) ∈ edges) →
         assign (arcVar m c edges src dst) = hasDirEdge c src dst := by
@@ -807,7 +798,6 @@ theorem no_path_decomp_of_cnf_unsat
       have hmod_a : (c * a + vIdx) % a = vIdx := by
         rw [Nat.add_comm, Nat.mul_comm, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hvIdx]
       rw [hdiv3, hmod3, hdiv_a, hmod_a, hget]
-    -- Show every clause of `encodePathDecompClauses n edges k` evaluates to `true` under `assign`.
     have hAllSat : ∀ cl ∈ encodePathDecompClauses n edges k, cl.eval assign = true := by
       intro cl hcl
       simp only [encodePathDecompClauses, hempty, Bool.false_eq_true, ↓reduceIte] at hcl
@@ -815,11 +805,11 @@ theorem no_path_decomp_of_cnf_unsat
         (List.range k).flatMap (encodeColorClauses n k m a edges av) at hcl
       simp only [List.mem_append, List.mem_flatMap, List.mem_range] at hcl
       rcases hcl with hCover | ⟨c, hc_lt, hColor⟩
-      · -- 1. Edge cover and at-most-one clauses
+      ·
         simp only [encodeEdgeCoverClauses, List.mem_flatMap, List.mem_append, List.mem_cons,
           List.not_mem_nil, or_false, List.mem_map] at hCover
         rcases hCover with ⟨⟨u, v⟩, huv_mem, rfl | ⟨⟨la, lb⟩, hpair, rfl⟩⟩
-        · -- At-least-one: concrete edge `(u, v)` belongs to some `H ∈ D`
+        ·
           have huv_lt := hEdges.2 (u, v) huv_mem
           have hfu : u < n := Nat.lt_trans huv_lt.1 huv_lt.2
           have hfv : v < n := huv_lt.2
@@ -844,7 +834,7 @@ theorem no_path_decomp_of_cnf_unsat
                 List.mem_flatMap.mpr ⟨ci.val, List.mem_range.mpr hc_lt, by simp [m]⟩, rfl⟩
             · simp only [hAssignArc hc_lt (Or.inr huv_mem), hasDirEdge, decide_eq_true_eq]
               exact hdir
-        · -- At-most-one: two distinct `(c, dir)` entries for edge `(u, v)` cannot both be true
+        ·
           have hLitsNodup : ((List.range k).flatMap fun c =>
               [arcVar m c edges u v, arcVar m c edges v u]).Nodup := by
             have huv_lt := (hEdges.2 (u, v) huv_mem).1
@@ -933,11 +923,11 @@ theorem no_path_decomp_of_cnf_unsat
               have hdisj := hDecomp.1 (D.equivFin.symm ⟨c1, hc1_d⟩).2
                 (D.equivFin.symm ⟨c2, hc2_d⟩).2 hH_ne
               exact Set.disjoint_left.mp hdisj hin1 hin2
-      · -- 2. Per-color path constraints
+      ·
         dsimp only [encodeColorClauses] at hColor
         simp only [List.mem_append] at hColor
         rcases hColor with (((hDeg | hMono) | hProg) | hStartDef) | hStartAmo
-        · -- 2a. In-degree <= 1 and out-degree <= 1
+        ·
           simp only [List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false] at hDeg
           rcases hDeg with ⟨v, _hv, ⟨u1, u2⟩, hpair, rfl | rfl⟩
           · rcases mem_pairs hpair with ⟨hu1, hu2, hne_fn⟩
@@ -966,7 +956,7 @@ theorem no_path_decomp_of_cnf_unsat
             · refine eval_clause_of_mem (lit := negLit (arcVar m c edges v u1)) (by simp) ?_
               rw [hAssignArc hc_lt he1]
               simp [hasDirEdge, h1]
-        · -- 2b. Rank monotonicity: rank >= t+1 -> rank >= t
+        ·
           simp only [List.mem_flatMap, List.mem_range, List.mem_map] at hMono
           rcases hMono with ⟨vIdx, hvIdx, t, ht, rfl⟩
           rw [mem_rangeFrom] at ht
@@ -978,11 +968,10 @@ theorem no_path_decomp_of_cnf_unsat
           · refine eval_clause_of_mem (lit := negLit (rankVar n k m a c vIdx (t + 1))) (by simp) ?_
             rw [hAssignRank hc_lt hvIdx hget (by omega) (by omega)]
             simp [hge]
-        · -- 2c. Strict rank progression along every directed arc
+        ·
           simp only [List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false,
             List.mem_append, List.mem_map] at hProg
           rcases hProg with ⟨⟨u, v⟩, huv_mem, ⟨src, dst⟩, hdir_pair, hcl_p⟩
-          -- Derive `src ∈ av` and `dst ∈ av` cleanly
           have hsrc_av : src ∈ av := by
             rcases hdir_pair with h | h
             · injection h with h1 h2; rw [h1]
@@ -1033,7 +1022,7 @@ theorem no_path_decomp_of_cnf_unsat
             · exact eval_clause_of_mem (lit := negLit (arcVar m c edges src dst)) (by simp) harc_false
             · exact eval_clause_of_mem (lit := negLit (arcVar m c edges src dst)) (by simp) harc_false
             · exact eval_clause_of_mem (lit := negLit (arcVar m c edges src dst)) (by simp) harc_false
-        · -- 2d. Start-vertex definition clauses (`has_out`, `has_in`, `is_start`)
+        ·
           simp only [List.mem_flatMap, List.mem_append, List.mem_map, List.mem_cons,
             List.not_mem_nil, or_false] at hStartDef
           rcases hStartDef with ⟨v, hv_av, hcl_s⟩
@@ -1099,7 +1088,7 @@ theorem no_path_decomp_of_cnf_unsat
               · refine eval_clause_of_mem (lit := posLit (hasInVar n k m a c (idxOfNat v av)))
                   (by simp) ?_
                 rw [hhi, hi_val]
-        · -- 2e. At most one start vertex per path color `c`
+        ·
           simp only [List.mem_map] at hStartAmo
           rcases hStartAmo with ⟨⟨v1, v2⟩, hpair, rfl⟩
           rcases mem_pairs hpair with ⟨hv1, hv2, hne_fn⟩
@@ -1136,16 +1125,12 @@ theorem no_path_decomp_of_cnf_unsat
     rw [hEvalTrue] at hEvalFalse
     cases hEvalFalse
 
-/- ## 6. Universe-Polymorphic `ULift.{u}` Bridge -/
 
-/-- Graph isomorphism `G.comap ULift.down ≃g G` transporting decompositions across universes. -/
 def uliftGraphIso.{u} {n : Nat} (G : SimpleGraph (Fin n)) :
     G.comap ULift.down.{u} ≃g G where
   toEquiv := Equiv.ulift
   map_rel_iff' := Iff.rfl
 
-/-- Universe-polymorphic bridge: CNF UNSAT implies `G.comap ULift.down.{u}` has no `≤ k`
-edge-disjoint simple-path decomposition in `FCExtracted.Erdos583` vocabulary. -/
 theorem no_path_decomp_ulift_of_cnf_unsat.{u}
     (n k : Nat)
     (edges : List (Nat × Nat))
@@ -1202,7 +1187,6 @@ theorem no_path_decomp_ulift_of_cnf_unsat.{u}
   have hCard' : D'.card ≤ k := (Finset.card_image_le).trans hCard
   exact no_path_decomp_of_cnf_unsat n k edges hEdges hUnsat ⟨D', hPaths', ⟨hDisj', hUnion'⟩, hCard'⟩
 
-/-- Congruence for list append, keeping kernel clause-equality proofs shallow per encoder block. -/
 theorem append_eq_of_eq {α : Type} {a a' b b' : List α} (h1 : a = a') (h2 : b = b') :
     a ++ b = a' ++ b' := by
   rw [h1, h2]

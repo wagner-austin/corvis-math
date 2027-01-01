@@ -6,14 +6,11 @@ open Classical
 
 section ShellOrder
 
-/-- Shell-order enumeration of `Nat × Nat` in non-decreasing order of `max a b`.
-Shell `m` occupies indices `[m^2, (m+1)^2)`. -/
 def enumPair (k : Nat) : Nat × Nat :=
   let m := Nat.sqrt k
   let r := k - m * m
   if r ≤ m then (r, m) else (m, r - m - 1)
 
-/-- Inverse of `enumPair`. -/
 def pairIdx (p : Nat × Nat) : Nat :=
   let m := max p.1 p.2
   if p.2 = m then m * m + p.1 else m * m + m + 1 + p.2
@@ -117,28 +114,22 @@ end ShellOrder
 
 section PartialMagma
 
-/-- Partial magma state separating non-forced edges `N` and forced edges `F`. -/
 structure St where
   N : Nat → Nat → Nat → Prop
   F : Nat → Nat → Nat → Prop
   bound : Nat
 
-/-- Combined partial operation graph. -/
 def R (s : St) (a b c : Nat) : Prop := s.N a b c ∨ s.F a b c
 
-/-- The 5 left-spine edges of law #129420890 leading to `a = ((sy ◇ (cy ◇ x)) ◇ z)`. -/
 def Spine (G : Nat → Nat → Nat → Prop) (a x y z sy cy u t : Nat) : Prop :=
   G y y sy ∧ G sy y cy ∧ G cy x u ∧ G sy u t ∧ G t z a
 
-/-- Full 6-edge forcing witness for `(a, b) ↦ x` in law #129420890. -/
 def ForcedWit (G : Nat → Nat → Nat → Prop) (a b x y z sy cy u t : Nat) : Prop :=
   Spine G a x y z sy cy u t ∧ G y z b
 
-/-- Pair `(a, b)` is forced to output `x` under partial graph `G`. -/
 def Forced (G : Nat → Nat → Nat → Prop) (a b x : Nat) : Prop :=
   ∃ y z sy cy u t, ForcedWit G a b x y z sy cy u t
 
-/-- Inductive invariant at step `k`. -/
 structure Good (k : Nat) (s : St) : Prop where
   N_lt : ∀ a b c, s.N a b c → a < c ∧ b < c
   func_N : ∀ a b c1 c2, s.N a b c1 → s.N a b c2 → c1 = c2
@@ -160,8 +151,6 @@ private theorem spine_N_lt {N : Nat → Nat → Nat → Prop}
   ⟨(hN_lt _ _ _ h1).1, (hN_lt _ _ _ h2).1, (hN_lt _ _ _ h3).1, (hN_lt _ _ _ h3).2,
    (hN_lt _ _ _ h4).2, (hN_lt _ _ _ h5).1, (hN_lt _ _ _ h5).2⟩
 
-/-- Core spine-in-`N` theorem parameterized only by `N_lt`, `inj_N`, and `F_shape`,
-so it applies uniformly to both `s` and `s'` in the forced step. -/
 private theorem spine_in_N_of {s : St}
     (hN_lt : ∀ a b c, s.N a b c → a < c ∧ b < c)
     (hinj : ∀ a1 b1 a2 b2 c, s.N a1 b1 c → s.N a2 b2 c → a1 = a2 ∧ b1 = b2)
@@ -246,7 +235,6 @@ private theorem spine_unique_x {N : Nat → Nat → Nat → Prop}
   have e3 := hinj _ _ _ _ _ hs1.2.2.1 h3'
   exact e3.2
 
-/-- Adding a forced edge at `enumPair k` preserves `Good (k + 1)`. -/
 private theorem step_forced {k : Nat} {s : St} (h : Good k s)
     {x0 y0 z0 sy0 cy0 u0 t0 : Nat}
     (hw : ForcedWit (R s) (enumPair k).1 (enumPair k).2 x0 y0 z0 sy0 cy0 u0 t0) :
@@ -344,7 +332,6 @@ private theorem step_forced {k : Nat} {s : St} (h : Good k s)
       · have ⟨c, hc⟩ := (h.dom_exact a b).mpr (by omega)
         exact ⟨c, (hR' a b c).mpr (Or.inl hc)⟩
 
-/-- Adding a fresh edge at `enumPair k` when unforced preserves `Good (k + 1)`. -/
 private theorem step_fresh {k : Nat} {s : St} (h : Good k s)
     (hunf : ¬ ∃ x, Forced (R s) (enumPair k).1 (enumPair k).2 x) :
     let a0 := (enumPair k).1
@@ -455,7 +442,6 @@ private theorem step_fresh {k : Nat} {s : St} (h : Good k s)
       · have ⟨c, hc⟩ := (h.dom_exact a b).mpr (by omega)
         exact ⟨c, (hR' a b c).mpr (Or.inl hc)⟩
 
-/-- Initial empty partial magma at step 0. -/
 private def initSt : St :=
   { N := fun _ _ _ => False, F := fun _ _ _ => False, bound := 0 }
 
@@ -474,7 +460,6 @@ private theorem initGood : Good 0 initSt where
     ⟨fun ⟨_, h⟩ => False.elim (by cases h with | inl h => exact h | inr h => exact h),
      fun h => False.elim (Nat.not_lt_zero _ h)⟩
 
-/-- One greedy extension step from stage `k` to `k + 1`. -/
 private noncomputable def nextSt (k : Nat) (s : St) : St :=
   let a0 := (enumPair k).1
   let b0 := (enumPair k).2
@@ -485,7 +470,6 @@ private noncomputable def nextSt (k : Nat) (s : St) : St :=
     let w0 := max s.bound (max a0 b0 + 1)
     { N := fun a b c => s.N a b c ∨ (a = a0 ∧ b = b0 ∧ c = w0), F := s.F, bound := w0 + 1 }
 
-/-- Sequence of partial magmas along the shell-order completion. -/
 private noncomputable def stage : Nat → St
   | 0 => initSt
   | k + 1 => nextSt k (stage k)
@@ -522,7 +506,6 @@ private theorem stage_mono {k1 k2 a b c : Nat} (hle : k1 ≤ k2) :
   | refl => exact id
   | step _ ih => intro hr; exact stage_mono_step _ _ _ _ (ih hr)
 
-/-- Total limit magma operation on `Nat`. -/
 private noncomputable def limOp (a b : Nat) : Nat :=
   Classical.choose (((stage_good (pairIdx (a, b) + 1)).dom_exact a b).mpr (Nat.lt_succ_self _))
 
@@ -533,7 +516,6 @@ private theorem limOp_in_stage {k a b : Nat} (hk : pairIdx (a, b) < k) :
     R (stage k) a b (limOp a b) :=
   stage_mono (Nat.succ_le_of_lt hk) (limOp_graph a b)
 
-/-- `limOp` satisfies Equation #129420890 everywhere on `Nat`. -/
 private theorem limOp_eq129420890 : Eq129420890 limOp := by
   intro x y z
   let sy := limOp y y
@@ -559,7 +541,6 @@ private theorem limOp_eq129420890 : Eq129420890 limOp := by
   have h7 : R (stage K) a b w := limOp_in_stage (by omega)
   exact ((stage_good K).sound a b x y z sy cy u t w ⟨⟨h1, h2, h3, h4, h5⟩, h6⟩ h7).symm
 
-/-- `limOp` fails `EqHN` at `(0, 0, 0)` because `0 < limOp 0 v` for every `v`. -/
 private theorem limOp_not_eqHN : ¬ EqHN limOp := by
   intro hHN
   let v := limOp (limOp (limOp (limOp 0 0) 0) 0) (limOp (limOp (limOp 0 0) 0) 0)
@@ -577,7 +558,6 @@ private theorem limOp_not_eqHN : ¬ EqHN limOp := by
 
 end PartialMagma
 
-/-- Complete unconditional refutation of `Eq129420890 → EqHN` over all magmas. -/
 theorem target_proof : TargetProp := by
   intro hall
   exact limOp_not_eqHN (hall Nat limOp limOp_eq129420890)

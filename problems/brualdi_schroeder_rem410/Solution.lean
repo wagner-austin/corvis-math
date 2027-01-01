@@ -2,7 +2,6 @@ import problems.brualdi_schroeder_rem410.Statement
 
 namespace BrualdiSchroederRemark4_10
 
--- 1. Finite arithmetic and list helpers
 
 private def setFin {n : Nat} {α : Type} (f : Fin n → α) (k : Fin n) (v : α) : Fin n → α :=
   fun i => if i = k then v else f i
@@ -98,7 +97,6 @@ private theorem hasCoeff_unique {n : Nat} {e : Fin n → Nat} {c₁ c₂ : Nat}
   have h21 := nodup_length_le L₂ L₁ hnd₂ (fun π hπ => (hiff₁ π).mp ((hiff₂ π).mpr hπ))
   omega
 
--- 2. Counting and double-counting
 
 private def countUpTo (n : Nat) : (k : Nat) → k ≤ n → (Fin n → Bool) → Nat
   | 0, _, _ => 0
@@ -210,7 +208,6 @@ private theorem sumFin_eq_n_of_matches {n : Nat} {e : Fin n → Nat} {π : Fin n
     funext r; rw [countUpTo_full]; exact (hm.2 r).symm
   rw [heq]; exact sumFin_countUpTo_circSub n π n (Nat.le_refl n)
 
--- 3. Verified 3-support enumerator
 
 private def f0 : Fin 3 := ⟨0, by decide⟩
 private def f1 : Fin 3 := ⟨1, by decide⟩
@@ -489,7 +486,6 @@ private theorem hasCoeff_runTrin (n : Nat) (rs : Fin 3 → Fin n) (hinj : ∀ a 
       π hm (fun i hi => False.elim (Nat.not_le_of_lt i.isLt hi)),
       enumTrin_sound n rs hinj es n (Nat.le_refl n) es (fun i => i) (fun _ => false) hinv0 π⟩⟩
 
--- 4. Refutation of Remark 4.10 at n = 8
 
 private def mk3 {α : Type} (a b c : α) : Fin 3 → α | ⟨0, _⟩ => a | ⟨1, _⟩ => b | ⟨2, _⟩ => c
 
@@ -508,7 +504,6 @@ private theorem hasCoeff_e242_20 : HasCoeff 8 e242 20 := by
   have hv : runTrin 8 (mk3 ⟨0, by decide⟩ ⟨1, by decide⟩ ⟨2, by decide⟩) (mk3 2 4 2) = 20 := rfl
   rw [hv] at h; exact h
 
-/-- Direct kernel check of all 56 sorted triples `0 ≤ r₀ < r₁ < r₂ < 8` and balanced exponents `(3,3,2), (3,2,3), (2,3,3)`. -/
 private def checkAllBalanced8 : Bool :=
   (List.range 8).all fun r0 => (List.range 8).all fun r1 => (List.range 8).all fun r2 =>
     if h : r0 < r1 ∧ r1 < r2 ∧ r2 < 8 then
@@ -588,7 +583,6 @@ private theorem balanced_trinomial_8_le_16 (e_bal : Fin 8 → Nat) (c_bal : Nat)
   have := hbal r₂ r₀ hp2 hp0; have := hbal r₁ r₂ hp1 hp2; have := hbal r₂ r₁ hp2 hp1
   exact runTrin8_balanced_le_16 r₀ r₁ r₂ h01lt h12lt _ _ _ (by omega)
 
-/-- Complete refutation of Brualdi & Schroeder (ADAM 2018, #P2.01, Remark 4.10, p. 15). -/
 theorem target_proof : TargetProp := by
   intro hconj; rcases hconj 8 (by decide) with ⟨e_bal, c_bal, htri, hbal, hcoeff, hpos, hmax⟩
   have hle16 := balanced_trinomial_8_le_16 e_bal c_bal htri hbal hcoeff hpos

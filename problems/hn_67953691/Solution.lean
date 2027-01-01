@@ -2,17 +2,6 @@ import Mathlib.Data.Nat.Pairing
 import Mathlib.Tactic.Linarith
 import problems.hn_67953691.Statement
 
-/-!
-# Infinite Non-Ward Countermodel for Higman–Neumann Law #67953691
-
-Proves `HN67953691.TargetProp`: there exists an infinite magma `(ℕ, ◇)` satisfying
-Equation 67953691 (`x = (y ◇ y) ◇ (y ◇ ((x ◇ z) ◇ (((y ◇ y) ◇ y) ◇ z)))`) that violates
-`Equation42323216` (`E_HN`), unipotence `Equation40`, and group-division representability.
-
-Construction: 1-step greedy partial-magma extension on `ℕ` starting from the closed-world 2-edge
-seed `{0 ◇ 0 = 2, 1 ◇ 1 = 3}` with disjoint `free` and `forced` triples bounded by `bound : ℕ`
-and mutually inductive invariants, totalized via `Nat.unpair`.
--/
 
 namespace HN67953691
 
@@ -74,7 +63,6 @@ private structure Valid (S : PartialMagma) : Prop where
     S.rel a0 a0 s1 → S.rel s1 s1 s2 → S.rel s2 s1 c2 →
     S.isD x1 a0 b0 → S.rel x2 z2 a0 → ¬ S.rel c2 z2 b0
 
-/-! ### Elementary helper lemmas on `Valid S` -/
 
 private lemma Valid.rel_bound {S : PartialMagma} (hV : Valid S) {u v w : ℕ}
     (h : S.rel u v w) : u < S.bound ∧ v < S.bound ∧ w < S.bound :=
@@ -131,7 +119,6 @@ private lemma Valid.d_is_free {S : PartialMagma} (hV : Valid S) {a0 s c w z xz c
     (hcz : S.rel c z cz) (hb0 : S.rel xz cz b0) : S.free xz cz b0 :=
   hb0.elim id fun hf => absurd hf (hV.d_never_forced a0 s c w z xz cz b0 hs hc hxz hcz)
 
-/-! ### 1-Step Greedy Extension -/
 
 private abbrev fr (S : PartialMagma) (a b : ℕ) : ℕ := max S.bound (max a b + 1)
 
@@ -249,7 +236,6 @@ private lemma stepAux_cube_free {S : PartialMagma} {a b y s c : ℕ} (hV : Valid
     omega
   · have := (rel_lt_fr a b hV (Or.inl hsf_old)).1; omega
 
-/-- Core classification of `isD` after 1 greedy step: every new `isD` tuple has `b0 = fr S a b`. -/
 private lemma stepAux_isD_iff {S : PartialMagma} {a b w a0 b0 : ℕ}
     (hV : Valid S) (hundef : ∀ w, ¬ S.rel a b w) :
     (stepAux S a b).isD w a0 b0 ↔
@@ -725,7 +711,6 @@ private lemma step_defined (S : PartialMagma) (a b : ℕ) :
 
 end StepProof
 
-/-! ### Closed-World Two-Edge Non-Unipotent Seed -/
 
 private def seed : PartialMagma where
   bound  := 4
@@ -783,7 +768,6 @@ private lemma seed_valid : Valid seed where
   no_t5 := fun _ _ _ _ _ _ _ _ h => h
   no_t6 := fun _ _ _ _ _ _ _ _ _ _ _ hd => (seed_no_d hd).elim
 
-/-! ### Direct Limit Totalization on `ℕ` -/
 
 private noncomputable def seq : ℕ → PartialMagma
   | 0     => seed
