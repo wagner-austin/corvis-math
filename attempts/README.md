@@ -6,13 +6,15 @@ Treat the [ranking](../receipts/screening/erdos.tsv) as suggestions. Verify curr
 
 One line per problem with the reason to skip or revisit.
 
+- [551](https://www.erdosproblems.com/551), R(C_k, K_n) for k ≥ n: skip. A [preprint](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Cycle-clique-Ramsey-numbers-September-25-2026/Cycle-clique-Ramsey-numbers-September-25-2026.pdf) claims the full range and has a [Lean proof](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/OAI/Combinatorics/Ramsey/CycleClique/MainTheorem.lean) of it. Its statement matches and a text search found no `sorry` or added axiom, but nothing was built or replayed here. Revisit only if a replay fails.
+
 ## Initial ranking
 
 | Erdős problem numbers in order | Why reachable | State at screening |
 |---|---|---|
 | [647](https://www.erdosproblems.com/647), 677, 850 | Check a divisor bound, equal interval LCMs or three equal prime supports. Each needs one pair or integer. | Check published search bounds first |
 | 23, 128, 167, 64, 151, 583, 149 | Finite graphs give cut, packing, path or colouring certificates. | Keep connectivity for 583 |
-| 19, 475, 551, 556, 580 | Isolate the remaining finite ranges in colouring, sequencing, Ramsey and embedding problems. | Check effective cutoffs |
+| 19, 475, 556, 580 | Isolate the remaining finite ranges in colouring, sequencing, Ramsey and embedding problems. | Check effective cutoffs |
 | 628, 743, 835, 723 | Encode disjoint subgraphs, tree packings, Johnson colourings or incidence systems. | Large search spaces |
 | 107, 1082 | Test point configurations with exact orientations and distances. | Need general position |
 | 137, 672, 307, 7 | A single product, pair of prime sets or covering system suffices. | Check arithmetic exclusions |
