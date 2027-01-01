@@ -1,4 +1,8 @@
-problems/two_triangles/Statement.lean
+SPDX-FileCopyrightText: 2026 The Formal Conjectures Authors.
+SPDX-License-Identifier: Apache-2.0
+
+The path definitions in Statement.lean are adapted from Formal Conjectures.
+Corvis moved the original notice here when removing comments.
 
 Copyright 2026 The Formal Conjectures Authors.
 
