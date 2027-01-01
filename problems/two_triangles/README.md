@@ -16,9 +16,10 @@ that equality.
 The [source statement](https://github.com/google-deepmind/formal-conjectures/blob/c89247afe68cdf3755a9692eb633ebe893216408/FormalConjectures/ErdosProblems/583.lean)
 requires `G.Connected`. The archived variant dropped that hypothesis while
 retaining the source comment. The solver recorded the two triangles on
-2026-12-27 UTC. The [review of the port](https://github.com/wagner-austin/corvis-math/pull/16)
+[2026-12-27 UTC](https://github.com/wagner-austin/corvis-math/tree/f2cf3eebe2e1415c7d7be0c06398ff86aa753838/receipts/path_decomp_e5).
+The [review of the port](https://github.com/wagner-austin/corvis-math/pull/16)
 confirmed the omission and the two kernel verdicts.
 
-The [archived SAT files](../../receipts/path_decomp_e5/) independently
-establish unsatisfiability of a concrete CNF. The Lean proof additionally
-connects the encoding to the graph statement.
+The archived SAT files remain in Git history at
+[`f2cf3eebe2e1415c7d7be0c06398ff86aa753838`](https://github.com/wagner-austin/corvis-math/tree/f2cf3eebe2e1415c7d7be0c06398ff86aa753838/receipts/path_decomp_e5).
+The Lean proof embeds the clauses, refutes that CNF, and connects the encoding to the graph statement.

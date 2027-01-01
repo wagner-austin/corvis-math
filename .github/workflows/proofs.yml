@@ -30,20 +30,6 @@ jobs:
         run: |
           git ls-tree -rl HEAD | awk '$4 > 2097152 || /_TargetExport\.ndjson$/ { print; bad = 1 } END { exit bad }'
           echo HYGIENE_CHECK_OK
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: marijnheule/drat-trim
-          ref: 2e3b2dc0ecf938addbd779d42877b6ed69d9a985
-          path: drat-trim
-          persist-credentials: false
-      - name: Check both archived refutations of the three-path CNF
-        working-directory: receipts/path_decomp_e5/erdos_583_connectivity_free_k3k3
-        shell: bash
-        run: |
-          gcc -O2 -std=gnu99 "$GITHUB_WORKSPACE/drat-trim/drat-trim.c" -o drat-trim
-          gcc -O2 -std=gnu99 -DLONGTYPE "$GITHUB_WORKSPACE/drat-trim/lrat-check.c" -o lrat-check
-          ./drat-trim witness_refutation.cnf witness_refutation.drat | tr '\r' '\n' | grep -x 's VERIFIED'
-          ./lrat-check witness_refutation.cnf witness_refutation.lrat | grep -x 'c VERIFIED'
 
   replay:
     runs-on: ubuntu-latest
