@@ -1,4 +1,4 @@
-import Statement
+import problems.wow3_gt8.Statement
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith

@@ -1,6 +1,6 @@
 module
 
-public import LowerStatement
+public import problems.erdos_64.lower.LowerStatement
 
 namespace Erdos64
 

@@ -49,30 +49,19 @@ This finite check is supporting evidence. The proof covers arbitrary orders and 
 
 ## How to replay
 
-Use Linux with Git, bubblewrap, unprivileged user namespaces and the pinned Lean 4.37.1 toolchain, including Lake and `nanoda_bin`. Run the following from `problems/erdos_64/`. The [upper statement](Statement.lean) and [proof](Solution.lean) are in this directory. The [lower statement](lower/LowerStatement.lean) and [proof](lower/LowerSolution.lean) use a separate Lake project with an identical [base statement](lower/Statement.lean). The dependency downloads need network access. The two projects build separately. To rebuild the guide, run `typst compile guide.typ` with Typst 0.14.2.
+Use Linux with Git, bubblewrap, unprivileged user namespaces and the pinned Lean 4.37.1 toolchain, including Lake and `nanoda_bin`. Run the following from the repository root. The [upper statement](Statement.lean) and [proof](Solution.lean) live in `problems/erdos_64/`. The [lower statement](lower/LowerStatement.lean) and [proof](lower/LowerSolution.lean) import the same base statement from `problems/erdos_64/Statement.lean`. The dependency downloads need network access. To rebuild the guide, run `typst compile guide.typ` inside `problems/erdos_64/` with Typst 0.14.2.
 
 ```bash
 set -e
-(
-  cmp Statement.lean lower/Statement.lean
-  export PATH="$(lean --print-prefix)/bin:$PATH"
-  lake exe cache get Mathlib.GroupTheory.Solvable Mathlib.GroupTheory.QuotientGroup.Basic Mathlib.Tactic.Group
-  lake build
-  lake build Solution
-  lake env lean -DwarningAsError=true Statement.lean
-  lake env lean -DwarningAsError=true Solution.lean
-  lake comparator --json
-)
-(
-  cd lower
-  export PATH="$(lean --print-prefix)/bin:$PATH"
-  lake exe cache get Mathlib.GroupTheory.Solvable Mathlib.GroupTheory.QuotientGroup.Basic Mathlib.Tactic.Group Mathlib.GroupTheory.SemidirectProduct Mathlib.Data.ZMod.Basic Mathlib.Data.Fintype.Pi
-  lake build
-  lake build LowerSolution
-  lake env lean -DwarningAsError=true LowerStatement.lean
-  lake env lean -DwarningAsError=true LowerSolution.lean
-  lake comparator --json
-)
+export PATH="$(lean --print-prefix)/bin:$PATH"
+lake exe cache get Mathlib.GroupTheory.Solvable Mathlib.GroupTheory.QuotientGroup.Basic Mathlib.Tactic.Group Mathlib.GroupTheory.SemidirectProduct Mathlib.Data.ZMod.Basic Mathlib.Data.Fintype.Pi
+lake build problems.erdos_64.Challenge problems.erdos_64.Solution problems.erdos_64.lower.LowerChallenge problems.erdos_64.lower.LowerSolution
+lake env lean -DwarningAsError=true problems/erdos_64/Statement.lean
+lake env lean -DwarningAsError=true problems/erdos_64/Solution.lean
+lake env lean -DwarningAsError=true problems/erdos_64/lower/LowerStatement.lean
+lake env lean -DwarningAsError=true problems/erdos_64/lower/LowerSolution.lean
+lake comparator --config=problems/erdos_64/comparator.json --json
+lake comparator --config=problems/erdos_64/lower/comparator.json --json
 ```
 
 Look for `judgement` equal to `accepted` in **both** reports, with successful statement comparison, axiom checks and kernel reports for `Lean default` and `nanoda`. The challenge files declare the goals and intentionally contain placeholders. The solution files supply the proofs. The relevant theorems are `Erdos64.upper64` and `Erdos64.lower64`. The upper project also checks `Erdos64.large_girth`, an earlier result assuming no nonempty reduced word of length at most twelve returns in the quotient. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.

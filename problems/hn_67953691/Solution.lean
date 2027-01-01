@@ -1,6 +1,6 @@
 import Mathlib.Data.Nat.Pairing
 import Mathlib.Tactic.Linarith
-import Statement
+import problems.hn_67953691.Statement
 
 /-!
 # Infinite Non-Ward Countermodel for Higman–Neumann Law #67953691

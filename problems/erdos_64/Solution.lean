@@ -1,6 +1,6 @@
 module
 
-public import Statement
+public import problems.erdos_64.Statement
 
 namespace Erdos64
 

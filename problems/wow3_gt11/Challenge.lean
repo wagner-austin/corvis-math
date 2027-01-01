@@ -1,4 +1,4 @@
-import Statement
+import problems.wow3_gt11.Statement
 
 namespace WoW3GT11
 

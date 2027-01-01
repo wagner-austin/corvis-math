@@ -1,6 +1,6 @@
 module
 
-public import Statement
+public import problems.erdos_167.Statement
 
 namespace Erdos167
 namespace Graph

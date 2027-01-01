@@ -1,7 +1,18 @@
 {
-  "challenge_module": "Challenge",
-  "solution_module": "Solution",
-  "theorem_names": ["Erdos677.difference_bound", "Erdos677.binomial_bound"],
-  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
-  "external_kernels": {"nanoda": ["nanoda_bin"]}
+  "challenge_module": "problems.erdos_677.Challenge",
+  "solution_module": "problems.erdos_677.Solution",
+  "theorem_names": [
+    "Erdos677.difference_bound",
+    "Erdos677.binomial_bound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "external_kernels": {
+    "nanoda": [
+      "nanoda_bin"
+    ]
+  }
 }

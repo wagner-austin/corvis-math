@@ -1,6 +1,6 @@
 {
-  "challenge_module": "LowerChallenge",
-  "solution_module": "LowerSolution",
+  "challenge_module": "problems.erdos_64.lower.LowerChallenge",
+  "solution_module": "problems.erdos_64.lower.LowerSolution",
   "theorem_names": [
     "Erdos64.lower64"
   ],

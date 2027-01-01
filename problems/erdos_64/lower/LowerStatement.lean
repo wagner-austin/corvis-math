@@ -1,6 +1,6 @@
 module
 
-public import Statement
+public import problems.erdos_64.Statement
 public import Mathlib.GroupTheory.SemidirectProduct
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Data.Fintype.Pi

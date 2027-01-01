@@ -1,5 +1,5 @@
 import Mathlib.Data.Nat.Prime.Infinite
-import Statement
+import problems.calibration_euclid.Statement
 
 namespace CalibrationEuclid
 
