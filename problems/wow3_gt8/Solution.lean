@@ -7,38 +7,18 @@ import Mathlib.Tactic.Ring
 
 namespace WoW3GT8
 
-/-!
-# Complete Formal Disproof of Written on the Wall III (WoW3) Conjecture GT.8
 
-We prove `target_proof : TargetProp`, simultaneously refuting:
-1. `ConjectureGT8HalfSlack` (`2 * (n - i(L(G))) ≤ E(G) + 1/2`),
-2. `ConjectureGT8Unrounded` (`2 * (n - i(L(G))) ≤ E(G)`), and
-3. `ConjectureGT8Rounded` (`|q - E(G)| ≤ 1/2 → 2 * (n - i(L(G))) ≤ q`),
 
-via the connected 2-regular 12-cycle `C₁₂`:
-- `i(L(C₁₂)) = 4` (proved via a 4-block disjoint closed-neighborhood partition of `edgeList cycle12`),
-- Complete orthogonal real eigenbasis of `A(C₁₂)` in `ℤ[√3]` (including explicit resolution of the
-  identity `x u = ∑_i (⟨x, v_i⟩ / ⟨v_i, v_i⟩) * v_i u`) giving exact spectrum
-  `{2, -2, 0, 0, 1, 1, -1, -1, √3, √3, -√3, -√3}`,
-- Exact graph energy `E(C₁₂) = 8 + 4√3` with nearest integer `q = 15` (`|15 - E(C₁₂)| ≤ 1/2`) and
-  `E(C₁₂) + 1/2 < 16 = 2 * (12 - 4)`.
--/
-
-/-! ## Section 1: Checked Rounding & Unrounded Bridge Lemmas -/
-
-/-- Any integer `q` with `|q - E| ≤ 1/2` and `B ≤ q` satisfies the half-slack bound `B ≤ E + 1/2`. -/
 theorem rounded_implies_halfSlack_bound (B E : ℝ) (q : Int)
     (hround : |(q : ℝ) - E| ≤ (1 / 2 : ℝ)) (hB : B ≤ (q : ℝ)) :
     B ≤ E + (1 / 2 : ℝ) := by
   have h1 : (q : ℝ) - E ≤ (1 / 2 : ℝ) := (abs_le.mp hround).2
   linarith
 
-/-- Any unrounded bound `B ≤ E` implies the half-slack bound `B ≤ E + 1/2`. -/
 theorem unrounded_implies_halfSlack_bound (B E : ℝ) (hB : B ≤ E) :
     B ≤ E + (1 / 2 : ℝ) := by
   linarith
 
-/-! ## Section 2: The 12-Cycle `C₁₂` -/
 
 def cycle12Adj (u v : Fin 12) : Bool :=
   decide ((u.val + 1) % 12 = v.val ∨ (v.val + 1) % 12 = u.val)
@@ -95,7 +75,6 @@ private theorem cycle12_regular : IsRegular cycle12 2 := by
   refine ⟨by omega, ?_⟩
   decide
 
-/-! ## Section 3: Exact Line-Graph Independent Domination Number `i(L(C₁₂)) = 4` -/
 
 private def c12Edges : List (Fin 12 × Fin 12) :=
   [(0, 1), (0, 11), (1, 2), (2, 3), (3, 4), (4, 5),
@@ -173,9 +152,7 @@ private theorem cycle12_lineIndepDom : IsLineIndepDomNumber cycle12 4 := by
     rcases hb3 with h | h | h <;> simp [h] <;> omega
   omega
 
-/-! ## Section 4: Exact `ℤ[√3]` Arithmetic & Complete Orthogonal Eigenbasis of `A(C₁₂)` -/
 
-/-- Element `a + b * √3 ∈ ℤ[√3] ⊂ ℝ`. -/
 private abbrev Z3 := Int × Int
 
 private def addZ3 (x y : Z3) : Z3 := (x.1 + y.1, x.2 + y.2)
@@ -296,8 +273,6 @@ private theorem listSumReal_kronecker (x : Fin 12 → ℝ) (u : Fin 12) :
   | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _
   | 6, _ | 7, _ | 8, _ | 9, _ | 10, _ | 11, _ => simp [listSumReal]
 
-/-- The 12 eigenvalues of `A(C₁₂)` encoded in `ℤ[√3]`:
-`2, -2, 0, 0, 1, 1, -1, -1, √3, √3, -√3, -√3`. -/
 private def valsZ3 : Fin 12 → Z3
   | ⟨0, _⟩ => (2, 0)
   | ⟨1, _⟩ => (-2, 0)
@@ -312,7 +287,6 @@ private def valsZ3 : Fin 12 → Z3
   | ⟨10, _⟩ => (0, -1)
   | ⟨11, _⟩ => (0, -1)
 
-/-- Explicit pairwise orthogonal nonzero eigenvectors of `A(C₁₂)` in `ℤ[√3]¹²`. -/
 private def vecsZ3 (i k : Fin 12) : Z3 :=
   match i.val with
   | 0 => (1, 0)
@@ -336,7 +310,6 @@ private def vecsZ3 (i k : Fin 12) : Z3 :=
          | 0 => (0, 0) | 1 => (-1, 0) | 2 => (0, 1) | 3 => (-2, 0) | 4 => (0, 1) | 5 => (-1, 0)
          | 6 => (0, 0) | 7 => (1, 0) | 8 => (0, -1) | 9 => (2, 0) | 10 => (0, -1) | _ => (1, 0)
 
-/-- Exact integer weights `24 / ‖v_i‖²` (every `‖v_i‖² ∈ {6, 8, 12, 24}` divides 24). -/
 private def weightZ3 (i : Fin 12) : Int :=
   match i.val with
   | 0 => 2 | 1 => 2 | 2 => 4 | 3 => 4
@@ -404,7 +377,6 @@ private theorem cycle12_eigenbasis : IsRealEigenbasis cycle12 c12Vecs c12Vals :=
       evalZ3 (valsZ3 i) * evalZ3 (vecsZ3 i u)
     rw [adjMul_evalZ3, vecsZ3_eig i u, evalZ3_mul]
   · intro x u
-    -- Expand `dotReal x (c12Vecs i)` and swap the two finite sums over `Fin 12`.
     have hstep1 :
         listSumReal ((List.finRange 12).map (fun i =>
           (dotReal x (c12Vecs i) / dotReal (c12Vecs i) (c12Vecs i)) * c12Vecs i u)) =
@@ -459,7 +431,6 @@ private theorem cycle12_eigenbasis : IsRealEigenbasis cycle12 c12Vecs c12Vals :=
       exact hinner w
     rw [hmap, listSumReal_kronecker]
 
-/-! ## Section 5: Exact Energy Bounds & Main Target Theorem -/
 
 private theorem cycle12_energy_eq :
     graphEnergy c12Vals = 8 + 4 * Real.sqrt 3 := by
@@ -516,9 +487,6 @@ private theorem cycle12_energy_halfSlack_lt :
   rcases four_sqrt3_bounds with ⟨_, hhi⟩
   linarith
 
-/-- Complete formal disproof of Written on the Wall III (WoW3) Conjecture GT.8 via the 12-cycle
-`C₁₂`: simultaneously refutes `ConjectureGT8HalfSlack`, `ConjectureGT8Unrounded`, and
-`ConjectureGT8Rounded` (`E(C₁₂) = 8 + 4√3`, nearest integer `15`, `E(C₁₂) + 1/2 < 16 = 2*(12-4)`). -/
 theorem target_proof : TargetProp := by
   have hnotHalf : ¬ ConjectureGT8HalfSlack := by
     intro hconj

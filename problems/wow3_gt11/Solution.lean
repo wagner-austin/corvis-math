@@ -2,22 +2,7 @@ import problems.wow3_gt11.Statement
 
 namespace WoW3GT11
 
-/-!
-# Complete Formal Disproof of Written on the Wall III (WoW3) Conjecture GT.11
 
-We prove three results with zero imports beyond Lean 4 core (`Init`), zero `sorry`,
-and zero `native_decide`:
-1. `target_proof : TargetProp` — direct refutation of `ConjectureGT11` via the
-   8-vertex connected corona graph `K₄ ∘ K₁` (`γ = 4 > 3 = sl₂ = sl_{sl}`).
-2. `gt11_holds_for_order_lt_8` — exact order minimality: every connected graph on
-   `n < 8` vertices satisfies `γ(G) ≤ sl_{sl(G)}(G)` (proved via Ore's Theorem).
-3. `gt11_unbounded_corona_family` — for every `m ≥ 4`, the connected corona
-   `K_m ∘ K₁` on `2m` vertices satisfies `γ = m`, `sl = 2`, and
-   `sl₂ = 3` (for `4 ≤ m ≤ 6`) or `sl₂ = 4` (for `m ≥ 7`), giving unbounded
-   additive gap `m - 4 → ∞` and unbounded multiplicative ratio `m / 4 → ∞`.
--/
-
-/-! ## Section 1: List, Counting, and Sorting Helpers -/
 
 private theorem countP_finRange_eq_sum {n : Nat} (p : Fin n → Bool) :
     (List.finRange n).countP p =
@@ -187,7 +172,6 @@ private theorem deg_pos_of_connected {n : Nat} (G : FinGraph n) (hc : IsConnecte
       exact hv0 this
   exact adj_of_reachable_ne G (hc.2 v w) hvw
 
-/-! ## Section 2: Sorting Properties of `insertDesc` and `sortDesc` -/
 
 private theorem insertDesc_length (x : Nat) (L : List Nat) :
     (insertDesc x L).length = L.length + 1 := by
@@ -344,10 +328,7 @@ private theorem exists_vertex_of_mem_degreeSeq {n : Nat} (G : FinGraph n) (d : N
   rcases h with ⟨v, _, hv⟩
   exact ⟨v, hv⟩
 
-/-! ## Section 3: The Corona Graph Family `K_m ∘ K₁` -/
 
-/-- Adjacency predicate for the corona `K_m ∘ K₁` on `Fin (2 * m)`:
-vertices `0, ..., m - 1` form a clique `K_m`, and each `i < m` has a unique pendant leaf `m + i`. -/
 def coronaAdj (m : Nat) (u v : Fin (2 * m)) : Bool :=
   if u.val < m then
     if v.val < m then u.val != v.val else v.val == u.val + m
@@ -659,7 +640,6 @@ private theorem coronaKm_dominationNumber (m : Nat) :
   · intro D hD
     unfold cardSet
     rw [countP_finRange_split]
-    -- Every leaf `m + i` is dominated only by `i` or `m + i`, so at least one of them is in `D`.
     have hpair : ∀ i : Fin m,
         D ⟨i.val, by omega⟩ = true ∨ D ⟨m + i.val, by omega⟩ = true := by
       intro i
@@ -673,7 +653,6 @@ private theorem coronaKm_dominationNumber (m : Nat) :
           rw [← hEq]
           exact Or.inl huD
         · simp [coronaKm, coronaAdj, hu, hge] at hadj
-    -- Sum of two counts >= length (List.finRange m) = m.
     suffices ∀ (L : List (Fin m)),
         L.length ≤ L.countP (fun i => D ⟨i.val, by omega⟩) +
                    L.countP (fun i => D ⟨m + i.val, by omega⟩) by
@@ -691,10 +670,7 @@ private theorem coronaKm_dominationNumber (m : Nat) :
       · rw [h2]
         cases D ⟨a.val, by omega⟩ <;> simp only [Bool.false_eq_true, ↓reduceIte] <;> omega
 
-/-! ## Section 4: Main Target Theorem (Disproof of WoW3 Conjecture GT.11) -/
 
-/-- Disproof of WoW3 Conjecture GT.11 via the 8-vertex connected corona `K₄ ∘ K₁`:
-`γ(K₄ ∘ K₁) = 4 > 3 = sl₂(K₄ ∘ K₁) = sl_{sl(K₄ ∘ K₁)}(K₄ ∘ K₁)`. -/
 theorem target_proof : TargetProp := by
   intro hconj
   have hle := hconj 8 (coronaKm 4) 4 2 3
@@ -704,7 +680,6 @@ theorem target_proof : TargetProp := by
     (coronaKm_kSlater_small 4 (by omega) (by omega))
   omega
 
-/-! ## Section 5: Companion Theorem 1 — Exact Order Minimality (`n < 8`) -/
 
 private def setRemove {n : Nat} (D : Fin n → Bool) (x : Fin n) : Fin n → Bool :=
   fun v => if v = x then false else D v
@@ -722,7 +697,6 @@ private theorem cardSet_setRemove_lt {n : Nat} (D : Fin n → Bool) (x : Fin n)
   · simp [setRemove]
   · exact hx
 
-/-- Finite descent: every graph has a minimal dominating set. -/
 private theorem exists_minimal_dominating_set {n : Nat} (G : FinGraph n) :
     ∃ D : Fin n → Bool, IsDominatingSet G D ∧
       ∀ x : Fin n, D x = true → ¬ IsDominatingSet G (setRemove D x) := by
@@ -751,7 +725,6 @@ private theorem exists_minimal_dominating_set {n : Nat} (G : FinGraph n) :
       intro x hx hrem
       exact hred ⟨x, hx, hrem⟩
 
-/-- Ore's Theorem (1962): every connected graph on `n ≥ 2` vertices has `2 * γ(G) ≤ n`. -/
 private theorem ore_theorem {n : Nat} (G : FinGraph n) (hc : IsConnected G) (hn : 2 ≤ n)
     {g : Nat} (hg : IsDominationNumber G g) : 2 * g ≤ n := by
   rcases exists_minimal_dominating_set G with ⟨D, hD, hmin⟩
@@ -763,7 +736,6 @@ private theorem ore_theorem {n : Nat} (G : FinGraph n) (hc : IsConnected G) (hn 
     · have hnot := hmin v hDv
       have hex : ∃ w : Fin n, ¬ (setRemove D v w = true ∨
           ∃ u : Fin n, setRemove D v u = true ∧ G.adj u w = true) := by
-        -- Classical negation of finite universal quantification
         by_cases h : ∀ w : Fin n, setRemove D v w = true ∨
             ∃ u : Fin n, setRemove D v u = true ∧ G.adj u w = true
         · exact False.elim (hnot h)
@@ -808,7 +780,6 @@ private theorem ore_theorem {n : Nat} (G : FinGraph n) (hc : IsConnected G) (hn 
   have hsum : cardSet D + cardSet D' = n := cardSet_compl D
   omega
 
-/-- If a vertex `u` has degree `n - 1`, then `{u}` is a dominating set (`γ(G) ≤ 1`). -/
 private theorem dom_le_one_of_deg_pred {n : Nat} (G : FinGraph n) (u : Fin n)
     (hu : deg G u = n - 1) {g : Nat} (hg : IsDominationNumber G g) : g ≤ 1 := by
   let D : Fin n → Bool := fun v => decide (v = u)
@@ -819,7 +790,6 @@ private theorem dom_le_one_of_deg_pred {n : Nat} (G : FinGraph n) (u : Fin n)
     · refine Or.inr ⟨u, by simp [D], ?_⟩
       cases hadj : G.adj u v
       · exfalso
-        -- Both u and v fail `G.adj u ·`, so deg G u ≤ n - 2, contradicting hu.
         have hlt1 : (List.finRange n).countP (fun w => G.adj u w) <
             (List.finRange n).countP (fun w => decide (w ≠ u)) :=
           countP_lt_of_witness (List.finRange n) (fun w => G.adj u w) (fun w => decide (w ≠ u))
@@ -844,11 +814,8 @@ private theorem dom_le_one_of_deg_pred {n : Nat} (G : FinGraph n) (u : Fin n)
   have hcard : cardSet D = 1 := countP_singleton_fin u
   omega
 
-/-- If a vertex `u` has degree `n - 2`, then there exists `w` such that `{u, w}` is a dominating
-set (`γ(G) ≤ 2`). -/
 private theorem dom_le_two_of_deg_sub_two {n : Nat} (G : FinGraph n) (hn : 2 ≤ n) (u : Fin n)
     (hu : deg G u = n - 2) {g : Nat} (hg : IsDominationNumber G g) : g ≤ 2 := by
-  -- Find a vertex w ≠ u with G.adj u w = false (exists since deg G u = n - 2 < n - 1).
   have hex : ∃ w : Fin n, w ≠ u ∧ G.adj u w = false := by
     by_cases h : ∀ w : Fin n, w ≠ u → G.adj u w = true
     · exfalso
@@ -871,7 +838,6 @@ private theorem dom_le_two_of_deg_sub_two {n : Nat} (G : FinGraph n) (hn : 2 ≤
       have h1 : w ≠ u ∧ G.adj u w ≠ true := Classical.not_imp.mp hw
       exact ⟨w, h1.1, Bool.eq_false_iff.mpr h1.2⟩
   rcases hex with ⟨w, hwu, hnotuw⟩
-  -- Every vertex x ∉ {u, w} MUST be adjacent to u (else deg G u ≤ n - 3).
   let D : Fin n → Bool := fun v => decide (v = u || v = w)
   have hD : IsDominatingSet G D := by
     intro x
@@ -946,7 +912,6 @@ private theorem dom_le_two_of_deg_sub_two {n : Nat} (G : FinGraph n) (hn : 2 ≤
     exact hs
   omega
 
-/-- Exact order minimality: WoW3 Conjecture GT.11 holds for every connected graph of order `n < 8`. -/
 theorem gt11_holds_for_order_lt_8 (n : Nat) (G : FinGraph n) (g k s : Nat)
     (hn8 : n < 8)
     (hc : IsConnected G)
@@ -955,7 +920,6 @@ theorem gt11_holds_for_order_lt_8 (n : Nat) (G : FinGraph n) (g k s : Nat)
     (hs : IsKSlaterNumber G k s) : g ≤ s := by
   have hn_pos : 0 < n := hc.1
   have hk_pos : 0 < k := hs.1.1
-  -- Case n = 1: s ≥ 1 and g ≤ 1.
   by_cases hn1 : n = 1
   · subst hn1
     have hg1 : g ≤ 1 := by
@@ -971,14 +935,11 @@ theorem gt11_holds_for_order_lt_8 (n : Nat) (G : FinGraph n) (g k s : Nat)
         omega
       · omega
     omega
-  -- Now 2 ≤ n ≤ 7, so by Ore's Theorem g ≤ 3.
   have hn2 : 2 ≤ n := by omega
   have hore : 2 * g ≤ n := ore_theorem G hc hn2 hg
   have hg3 : g ≤ 3 := by omega
-  -- If s ≥ 3 we are immediately done.
   by_cases hs3 : 3 ≤ s
   · omega
-  -- Otherwise s ≤ 2. Check s = 0, 1, 2.
   have hlen : (degreeSeqDesc G).length = n := by
     unfold degreeSeqDesc
     rw [sortDesc_length, List.length_map, length_finRange_eq]
@@ -995,19 +956,16 @@ theorem gt11_holds_for_order_lt_8 (n : Nat) (G : FinGraph n) (g k s : Nat)
     simp [listSum]
   have ⟨u1, hu1⟩ := exists_vertex_of_mem_degreeSeq G d1 (by rw [hdegSeq]; exact List.mem_cons_self)
   have hd1_le : d1 ≤ n - 1 := by rw [← hu1]; exact deg_le_pred G u1
-  -- Case s = 0: impossible since n * k > 0.
   by_cases hs0 : s = 0
   · rcases hs.1 with ⟨_, _, hsum⟩
     subst hs0
     simp [topDegreeSum, listSum] at hsum
     have : 0 < n * k := Nat.mul_pos hn_pos hk_pos
     omega
-  -- Case s = 1: forces k = 1 and d1 = n - 1, hence g ≤ 1.
   by_cases hs1 : s = 1
   · rcases hs.1 with ⟨_, _, hsum⟩
     subst hs1
     rw [htop1] at hsum
-    -- If k ≥ 2 then n * k ≥ k + n > k + (n - 1) ≥ k + d1, impossible.
     have hk1 : k = 1 := by
       by_cases hk2 : 2 ≤ k
       · have : n * k = (n - 1) * k + k := by
@@ -1024,14 +982,11 @@ theorem gt11_holds_for_order_lt_8 (n : Nat) (G : FinGraph n) (g k s : Nat)
     have hd1_eq : d1 = n - 1 := by omega
     rw [← hu1] at hd1_eq
     exact dom_le_one_of_deg_pred G u1 hd1_eq hg
-  -- Remaining case: s = 2.
   have hs2 : s = 2 := by omega
   subst hs2
-  -- If n = 2, Ore gives 2 * g ≤ 2 => g ≤ 1 ≤ 2.
   by_cases hn2eq : n = 2
   · omega
   have hn3 : 3 ≤ n := by omega
-  -- If k = 1: IsSlaterNumber G 1 gives 1 + d1 ≥ n, so d1 = n - 1, so g ≤ 1 ≤ 2.
   by_cases hk1 : k = 1
   · subst hk1
     rcases hk.1 with ⟨_, _, hksum⟩
@@ -1040,7 +995,6 @@ theorem gt11_holds_for_order_lt_8 (n : Nat) (G : FinGraph n) (g k s : Nat)
     rw [← hu1] at hd1_eq
     have := dom_le_one_of_deg_pred G u1 hd1_eq hg
     omega
-  -- Otherwise k ≥ 2, so t = 1 fails KSlaterCond G 1 1, hence 1 + d1 < n, i.e., d1 ≤ n - 2.
   have hk2 : 2 ≤ k := by omega
   have hd1_le2 : d1 ≤ n - 2 := by
     by_cases h : d1 = n - 1
@@ -1052,10 +1006,8 @@ theorem gt11_holds_for_order_lt_8 (n : Nat) (G : FinGraph n) (g k s : Nat)
       have hk_le1 := hk.2 1 hcond1
       omega
     · omega
-  -- Now hs.1 gives n * k ≤ 2 * k + d1 + d2 ≤ 2 * k + 2 * (n - 2).
   rcases hs.1 with ⟨_, _, hsum⟩
   rw [htop2] at hsum
-  -- Since n ≥ 3 and k ≥ 2, (n - 2) * k ≤ 2 * (n - 2) forces k = 2 and d1 = n - 2!
   have hmul : (n - 2) * k + 2 * k = n * k := by
     have : (n - 2) + 2 = n := by omega
     rw [← Nat.add_mul, this]
@@ -1064,11 +1016,7 @@ theorem gt11_holds_for_order_lt_8 (n : Nat) (G : FinGraph n) (g k s : Nat)
   rw [← hu1] at hd1_eq2
   exact dom_le_two_of_deg_sub_two G hn2 u1 hd1_eq2 hg
 
-/-! ## Section 6: Companion Theorem 2 — Unbounded Infinite Counterexample Family -/
 
-/-- Unbounded infinite counterexample family for WoW3 Conjecture GT.11:
-for every `m ≥ 4`, the connected corona `K_m ∘ K₁` on `2m` vertices has `γ = m`, `sl = 2`,
-and `sl₂ = 3` (for `4 ≤ m ≤ 6`) or `sl₂ = 4` (for `m ≥ 7`), so `γ - sl_{sl} ≥ m - 4 → ∞`. -/
 theorem gt11_unbounded_corona_family (m : Nat) (hm : 4 ≤ m) :
     ∃ (G : FinGraph (2 * m)) (s : Nat),
       IsConnected G ∧

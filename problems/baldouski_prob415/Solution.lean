@@ -122,7 +122,6 @@ private theorem familyGraph_cliqueCoverNumberEq {n : Nat} (hn : 3 ≤ n) :
     have := (c x0).isLt; have := (c x1).isLt; have := (c x2).isLt; have := (c x3).isLt
     omega
 
--- Product-degree evaluation helper via recursive `prodUpTo`.
 private def prodUpTo : Nat → (Nat → Nat) → Nat
   | 0, _ => 1
   | k + 1, f => prodUpTo k f * f k
@@ -291,7 +290,6 @@ private theorem no_labeling_le3 {n : Nat} (hn : 3 ≤ n) (s' : Nat) (hs' : s' < 
   · exact hcollide b2 a2 (by dsimp [b2, a1]; omega) (by dsimp [b2, a2]; omega) (by dsimp [b2, a3]; omega) hpb2 hr_b2.1 hr_b2.2 h2
   · exact hcollide b3 a3 (by dsimp [b3, a1]; omega) (by dsimp [b3, a2]; omega) (by dsimp [b3, a3]; omega) hpb3 hr_b3.1 hr_b3.2 h3
 
--- Explicit 4-labeling proving ps(familyGraph n) = 4 for all n >= 3.
 private def labelNat (n u v : Nat) : Nat :=
   if adjBool n u v then
     if u < n ∧ v < n then
