@@ -1,7 +1,18 @@
 {
-  "challenge_module": "Challenge",
-  "solution_module": "Solution",
-  "theorem_names": ["Erdos167.local_choice", "Erdos167.cover_bound"],
-  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
-  "external_kernels": {"nanoda": ["nanoda_bin"]}
+  "challenge_module": "problems.erdos_167.Challenge",
+  "solution_module": "problems.erdos_167.Solution",
+  "theorem_names": [
+    "Erdos167.local_choice",
+    "Erdos167.cover_bound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "external_kernels": {
+    "nanoda": [
+      "nanoda_bin"
+    ]
+  }
 }

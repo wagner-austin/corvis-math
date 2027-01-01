@@ -1,7 +1,18 @@
 {
-  "challenge_module": "Challenge",
-  "solution_module": "Solution",
-  "theorem_names": ["Erdos64.large_girth", "Erdos64.upper64"],
-  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
-  "external_kernels": {"nanoda": ["nanoda_bin"]}
+  "challenge_module": "problems.erdos_64.Challenge",
+  "solution_module": "problems.erdos_64.Solution",
+  "theorem_names": [
+    "Erdos64.large_girth",
+    "Erdos64.upper64"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "external_kernels": {
+    "nanoda": [
+      "nanoda_bin"
+    ]
+  }
 }

@@ -1,4 +1,4 @@
-import Statement
+import problems.brualdi_schroeder_rem410.Statement
 
 namespace BrualdiSchroederRemark4_10
 

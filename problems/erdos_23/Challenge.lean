@@ -1,6 +1,6 @@
 module
 
-public import Statement
+public import problems.erdos_23.Statement
 
 namespace Erdos23
 

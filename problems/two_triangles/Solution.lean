@@ -1,7 +1,7 @@
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Tauto
-import Statement
+import problems.two_triangles.Statement
 
 abbrev PathClause := List (Nat × Bool)
 abbrev PathFormula := List PathClause

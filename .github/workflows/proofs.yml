@@ -26,9 +26,14 @@ jobs:
         with:
           args: --offline --no-progress README.md AGENTS.md
           fail: true
-      - name: Check tracked file sizes and exclude generated exports
+      - name: Check tracked file sizes, single workspace and complete problem list
+        shell: bash
         run: |
-          git ls-tree -rl HEAD | awk '$4 > 2097152 || /_TargetExport\.ndjson$/ { print; bad = 1 } END { exit bad }'
+          git ls-tree -rl HEAD | awk '$4 > 2097152 || /\/(lakefile\.(toml|lean)|lake-manifest\.json|lean-toolchain)$/ { print; bad = 1 } END { exit bad }'
+          comm -3 \
+            <(git ls-files 'problems/*.lean' 'problems/**/*.lean' | sed 's|^problems/||;s|/[^/]*\.lean$||' | sort -u) \
+            <(awk '/^        problem:/{f=1;next} f && /^          - /{sub(/^          - /,""); print; next} f{exit}' .github/workflows/proofs.yml | sort -u) |
+            awk '{ print; bad = 1 } END { exit bad }'
           echo HYGIENE_CHECK_OK
 
   replay:
@@ -55,11 +60,8 @@ jobs:
           - wow3_gt8
           - wow3_gt9
           - wow3_gt11
-    env:
-      MODULE_PREFIX: ${{ matrix.problem == 'erdos_64/lower' && 'Lower' || '' }}
     defaults:
       run:
-        working-directory: problems/${{ matrix.problem }}
         shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -80,17 +82,30 @@ jobs:
           fi
       - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
         with:
-          lake-package-directory: problems/${{ matrix.problem }}
           auto-config: "false"
           use-github-cache: "false"
           use-mathlib-cache: "false"
       - name: Fetch the Mathlib cache for the challenge and build it
         run: |
           echo "$(lean --print-prefix)/bin" >> "$GITHUB_PATH"
-          sources=(Statement.lean "${MODULE_PREFIX}Challenge.lean")
-          if [[ "$MODULE_PREFIX" == Lower ]]; then
-            cmp ../Statement.lean Statement.lean
-            sources+=(LowerStatement.lean)
+          cfg="problems/${{ matrix.problem }}/comparator.json"
+          challenge_mod=$(jq -r .challenge_module "$cfg")
+          solution_mod=$(jq -r .solution_module "$cfg")
+          p="${{ matrix.problem }}"
+          for m in "$challenge_mod" "$solution_mod"; do
+            test "${m%.*}" = "problems.${p//\//.}"
+          done
+          challenge_file="${challenge_mod//.//}.lean"
+          solution_file="${solution_mod//.//}.lean"
+          {
+            echo "CFG=$cfg"
+            echo "CHALLENGE_MOD=$challenge_mod"
+            echo "CHALLENGE_FILE=$challenge_file"
+            echo "SOLUTION_FILE=$solution_file"
+          } >> "$GITHUB_ENV"
+          sources=(problems/${{ matrix.problem }}/*Statement.lean "$challenge_file")
+          if [[ -f "problems/${{ matrix.problem }}/../Statement.lean" ]]; then
+            sources+=("problems/${{ matrix.problem }}/../Statement.lean")
           fi
           lean --deps-json "${sources[@]}" |
             jq -r '.imports[].result.imports[].module | select(startswith("Mathlib."))' > "$RUNNER_TEMP/modules"
@@ -98,15 +113,15 @@ jobs:
           if (( ${#modules[@]} )); then
             lake exe cache get "${modules[@]}"
           fi
-          lake build
+          lake build "$challenge_mod"
       - name: Require the same direct imports as the challenge
         run: |
-          lake env lean --deps "${MODULE_PREFIX}Challenge.lean" > "$RUNNER_TEMP/allowed"
-          lake env lean --deps "${MODULE_PREFIX}Solution.lean" > "$RUNNER_TEMP/imports"
+          lake env lean --deps "$CHALLENGE_FILE" > "$RUNNER_TEMP/allowed"
+          lake env lean --deps "$SOLUTION_FILE" > "$RUNNER_TEMP/imports"
           diff -u "$RUNNER_TEMP/allowed" "$RUNNER_TEMP/imports"
       - name: Compare the target and check both kernels
         run: |
-          lake comparator --json | tee "$RUNNER_TEMP/result.json"
+          lake comparator --config="$CFG" --json | tee "$RUNNER_TEMP/result.json"
           jq -e '
             .sandboxed and .judgement == "accepted" and
             .report.config.external_kernels == {"nanoda":["nanoda_bin"]} and
@@ -114,25 +129,31 @@ jobs:
             .report.kernel_reports["Lean default"].judgement == "success" and
             .report.kernel_reports.nanoda.judgement == "success"
           ' "$RUNNER_TEMP/result.json"
-      - name: Reject an extra import, a changed target and prohibited axioms
+      - name: Reject extra or cross-problem imports, a wrong-problem config, a changed target and prohibited axioms
         if: matrix.problem == 'calibration_euclid'
         run: |
-          cp Solution.lean "$RUNNER_TEMP/original"
-          sed -i '1i import Lean' Solution.lean
-          lake env lean --deps Solution.lean > "$RUNNER_TEMP/imports"
-          if diff -u "$RUNNER_TEMP/allowed" "$RUNNER_TEMP/imports"; then exit 1; fi
+          wrong_mod=$(jq -r .challenge_module problems/erdos_600/comparator.json)
+          if test "${wrong_mod%.*}" = "problems.calibration_euclid"; then exit 1; fi
+
+          cp "$SOLUTION_FILE" "$RUNNER_TEMP/original"
+          for bad_import in "import Lean" "import problems.erdos_600.Solution"; do
+            cp "$RUNNER_TEMP/original" "$SOLUTION_FILE"
+            sed -i "1i $bad_import" "$SOLUTION_FILE"
+            lake env lean --deps "$SOLUTION_FILE" > "$RUNNER_TEMP/imports"
+            if diff -u "$RUNNER_TEMP/allowed" "$RUNNER_TEMP/imports"; then exit 1; fi
+          done
 
           sed '/^theorem target_proof/,$d' "$RUNNER_TEMP/original" > "$RUNNER_TEMP/header"
           for case in target sorry compiler; do
-            cp "$RUNNER_TEMP/header" Solution.lean
+            cp "$RUNNER_TEMP/header" "$SOLUTION_FILE"
             case "$case" in
-              target) echo 'theorem target_proof : True := True.intro' >> Solution.lean ;;
-              sorry) echo 'theorem target_proof : TargetProp := by sorry' >> Solution.lean ;;
-              compiler) echo 'theorem target_proof : TargetProp := And.right (show True ∧ TargetProp from ⟨by native_decide, fun n => Nat.exists_infinite_primes n⟩)' >> Solution.lean ;;
+              target) echo 'theorem target_proof : True := True.intro' >> "$SOLUTION_FILE" ;;
+              sorry) echo 'theorem target_proof : TargetProp := by sorry' >> "$SOLUTION_FILE" ;;
+              compiler) echo 'theorem target_proof : TargetProp := And.right (show True ∧ TargetProp from ⟨by native_decide, fun n => Nat.exists_infinite_primes n⟩)' >> "$SOLUTION_FILE" ;;
             esac
-            echo 'end CalibrationEuclid' >> Solution.lean
+            echo 'end CalibrationEuclid' >> "$SOLUTION_FILE"
             rc=0
-            lake comparator --json > "$RUNNER_TEMP/$case.json" || rc=$?
+            lake comparator --config="$CFG" --json > "$RUNNER_TEMP/$case.json" || rc=$?
             cat "$RUNNER_TEMP/$case.json"
             test "$rc" = 1
             case "$case" in
@@ -141,11 +162,11 @@ jobs:
               compiler) jq -e '.report.check_axioms.output.str.string | test("ofReduce|native_decide")' "$RUNNER_TEMP/$case.json" ;;
             esac
           done
-          mv "$RUNNER_TEMP/original" Solution.lean
+          mv "$RUNNER_TEMP/original" "$SOLUTION_FILE"
       - name: Refuse to proceed without the second kernel
         if: matrix.problem == 'calibration_euclid'
         run: |
-          jq '.external_kernels.nanoda = ["missing_nanoda_bin"]' comparator.json > "$RUNNER_TEMP/missing.json"
+          jq '.external_kernels.nanoda = ["missing_nanoda_bin"]' "$CFG" > "$RUNNER_TEMP/missing.json"
           rc=0
           lake comparator --config="$RUNNER_TEMP/missing.json" > "$RUNNER_TEMP/missing.log" 2>&1 || rc=$?
           cat "$RUNNER_TEMP/missing.log"
@@ -154,9 +175,9 @@ jobs:
       - name: Reject a flipped bit in the path decomposition certificate
         if: matrix.problem == 'two_triangles'
         run: |
-          sed -i '/^private def w_ec :/s/(0, true)/(0, false)/' Solution.lean
+          sed -i '/^private def w_ec :/s/(0, true)/(0, false)/' "$SOLUTION_FILE"
           rc=0
-          lake comparator --json > "$RUNNER_TEMP/damaged.json" || rc=$?
+          lake comparator --config="$CFG" --json > "$RUNNER_TEMP/damaged.json" || rc=$?
           cat "$RUNNER_TEMP/damaged.json"
           test "$rc" = 1
           jq -e '.report.build_solution.judgement == "failure" and

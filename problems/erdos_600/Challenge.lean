@@ -1,6 +1,6 @@
 module
 
-public import Statement
+public import problems.erdos_600.Statement
 import Mathlib.Tactic.Linarith
 
 namespace Erdos600

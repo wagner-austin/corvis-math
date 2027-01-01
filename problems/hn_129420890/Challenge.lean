@@ -1,4 +1,4 @@
-import Statement
+import problems.hn_129420890.Statement
 
 namespace EquationalTheoriesHN129420890
 
