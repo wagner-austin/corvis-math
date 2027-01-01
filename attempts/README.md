@@ -53,3 +53,5 @@ A flag can miss a construction or mark an infeasible bound.
   forum proof claim and two for a recent developments section. The open declaration count is informational.
 - In the second table subtract twelve for Graffiti conjectures. These
   computer-generated statements are outside the target selection.
+
+Retired parity helper lemmas (`even_mul_succ`, `odd_sq_mod_four`) remain in Git history at [`f2cf3ee`](https://github.com/wagner-austin/corvis-math/blob/f2cf3ee/lemmas/CheckedLemmas.lean).

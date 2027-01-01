@@ -175,9 +175,6 @@ jobs:
           test "$rc" = 1
           jq -e '.report.build_solution.judgement == "failure" and
             (.report.build_solution.output.proc.stdout | contains("w_ec"))' "$RUNNER_TEMP/damaged.json"
-      - name: Compile the shared helper lemmas
-        if: matrix.problem == 'wow3_gt8'
-        run: lake env lean ../../lemmas/CheckedLemmas.lean
 
   check:
     if: always()
