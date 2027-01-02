@@ -6,8 +6,9 @@ Open problems, attempts on them, and Lean proofs that two independent kernels ac
 ## Choose
 
 Take a problem where one test could improve a bound or separate two ideas.
-Read [attempts/](attempts/) first. Test standard families first; what falls there is
-one line in [attempts/README.md](attempts/README.md#screened-out), not a target.
+Read [attempts/README.md](attempts/README.md) first, and the file of a problem only if you take that one.
+Test standard families first. If they settle the question, add one line to
+[Screened out](attempts/README.md#screened-out) and move on.
 Read the source in full; a tracker that says open proves nothing.
 Cite sources, name the gaps, label partial results.
 
@@ -15,8 +16,9 @@ Cite sources, name the gaps, label partial results.
 
 `nix shell nixpkgs#cadical nixpkgs#nauty nixpkgs#highs nixpkgs#pari nixpkgs#gcc`
 SAT: `cadical --lrat f.cnf proof` · graphs: `geng` · integer programs: `highs` · number theory: `gp -q`
-Use a ready tool before writing a loop. Stay with a promising problem; before
-leaving, write what was tried, where it fails and what would unblock it.
+Use a ready tool before writing a loop. Stay with a promising problem. Before leaving,
+use the problem’s public line in [attempts/README.md](attempts/README.md) to say
+what you tried, where it failed and what would unblock it.
 
 ## Count a result
 
