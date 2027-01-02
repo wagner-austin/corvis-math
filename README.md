@@ -17,7 +17,7 @@ Cite sources, name the gaps, label partial results.
 `nix shell nixpkgs#cadical nixpkgs#nauty nixpkgs#highs nixpkgs#pari nixpkgs#gcc`
 SAT: `cadical --lrat f.cnf proof` · graphs: `geng` · integer programs: `highs` · number theory: `gp -q`
 Use a ready tool first; `gp -q` takes single expressions with its built-in functions. A computation of your own
-is a saved file kept with the problem, never typed into an interpreter. Stay with a promising problem. Before leaving,
+is a saved file in the work folder of the problem, not in this repository, and never typed into an interpreter. Stay with a promising problem. Before leaving,
 use the problem’s public line in [attempts/README.md](attempts/README.md) to say
 what you tried, where it failed and what would unblock it.
 
