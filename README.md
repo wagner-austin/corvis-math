@@ -31,7 +31,8 @@ A short attempt is one line in the list, landed by its own pull request.
    never add another `lakefile.toml`, `lakefile.lean`, `lake-manifest.json` or `lean-toolchain`. Freeze it.
 2. An independent reader who has not seen the proof restates the claim against the source
    before the proof is accepted. Explore meanwhile.
-3. Add `Solution.lean` proving the targets with identical imports and list the folder
+3. Add `Solution.lean` proving the targets with identical imports, or from further files of the folder
+   (many cases in `cases/`), and list the folder
    in [proofs.yml](.github/workflows/proofs.yml). Run from the root on Linux (Git, Elan, bubblewrap):
    `export PATH="$(lean --print-prefix)/bin:$PATH" && lake exe cache get && lake build problems.<name>.Challenge && lake comparator --config=problems/<name>/comparator.json --json`.
    Lean and nanoda must accept using only `propext`, `Classical.choice` and `Quot.sound`.
