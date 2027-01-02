@@ -1,0 +1,17 @@
+{
+  "challenge_module": "problems.seven_thirds.Challenge",
+  "solution_module": "problems.seven_thirds.Solution",
+  "theorem_names": [
+    "CyclicNeighborhoods.conjecture_five"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "external_kernels": {
+    "nanoda": [
+      "nanoda_bin"
+    ]
+  }
+}

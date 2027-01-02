@@ -87,6 +87,8 @@ jobs:
               - 'problems/wow3_gt11/**'
             nine_quarters:
               - 'problems/nine_quarters/**'
+            seven_thirds:
+              - 'problems/seven_thirds/**'
       - name: Check tracked file sizes, single workspace and complete problem list
         shell: bash
         run: |
