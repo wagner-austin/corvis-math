@@ -20,8 +20,8 @@ leaving, write what was tried, where it fails and what would unblock it.
 
 ## Count a result
 
-Lean projects and pull requests are for complete candidate solutions and real
-milestones; short attempts are one line in the list.
+Lean projects are for complete candidate solutions and real milestones.
+A short attempt is one line in the list, landed by its own pull request.
 
 1. Add only `problems/<name>/` with `Statement.lean`, `Challenge.lean` (targets `by sorry`)
    and `comparator.json` (see [calibration_euclid](problems/calibration_euclid/));
