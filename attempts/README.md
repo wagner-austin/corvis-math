@@ -7,6 +7,7 @@ Treat the [ranking](../receipts/screening/erdos.tsv) as suggestions. Verify curr
 One line per problem with the reason to skip or revisit.
 
 - [551](https://www.erdosproblems.com/551), R(C_k, K_n) for k ≥ n: skip. A [preprint](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Cycle-clique-Ramsey-numbers-September-25-2026/Cycle-clique-Ramsey-numbers-September-25-2026.pdf) claims the full range and has a [Lean proof](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/OAI/Combinatorics/Ramsey/CycleClique/MainTheorem.lean) of it. Its statement matches and a text search found no `sorry` or added axiom, but nothing was built or replayed here. Revisit only if a replay fails.
+- [743](https://www.erdosproblems.com/743), [tree packing](https://users.renyi.hu/~gyarfas/Cikkek/10_GyarfasLehel_PackingTreesOfDifferentOrderIntoKn.pdf#page=1). The [claimed proof was withdrawn](https://arxiv.org/abs/2410.13840v3). Degrees alone can hide whether any component is large enough for the next tree. [Kapoor’s search](https://github.com/RajveerKapoor/erdos-work/blob/377027d9a3d55a881fecd6618f200d180d4a08ca/743/RESULT.md#method) checks component size and keeps the graph of unused edges up to isomorphism.
 
 ## Initial ranking
 
