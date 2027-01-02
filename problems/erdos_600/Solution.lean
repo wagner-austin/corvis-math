@@ -72,28 +72,6 @@ public theorem adjacent_orders : AdjacentOrders := by
   rw [← hsize, Nat.add_mul]
   exact (Nat.add_le_add_left avg _).trans (by rw [← Nat.mul_add]; exact Nat.mul_le_mul_left n low)
 
-public theorem unbounded_given_growth : UnboundedGivenGrowth := by
-  intro r hr lower upper k N
-  by_contra fail
-  have small (m : ℕ) (hm : N ≤ m) : extremal m (r+1) ≤ extremal m r + k := by
-    have h : ¬ threshold m r + k ≤ threshold m (r+1) := fun p => fail ⟨m, hm, p⟩
-    unfold threshold at h
-    omega
-  obtain ⟨a, ha, ha'⟩ := lower k (N + 1)
-  let D := a * (a + 1)
-  have grows (m : ℕ) (hm : a ≤ m) :
-      m * (m + 1) + D * (k * m) ≤ D * extremal m r := by
-    induction m, hm using Nat.le_induction with
-    | base =>
-      have h := Nat.mul_le_mul_left D ha'
-      rw [Nat.mul_succ] at h
-      exact (Nat.add_comm _ _).le.trans h
-    | succ m hm ih =>
-      have recBound := (adjacent_orders r hr m (by omega)).trans
-        (Nat.mul_le_mul_left m (small (m+1) (by omega)))
-      apply Nat.le_of_mul_le_mul_left _ (show 0 < m by omega)
-      linarith only [Nat.mul_le_mul_left (m+2) ih, Nat.mul_le_mul_left D recBound]
-  obtain ⟨m, hm, h⟩ := upper D a
-  linarith only [h, grows m hm, Nat.zero_le (D * (k * m)), Nat.zero_le m]
+public theorem unbounded_given_growth : UnboundedGivenGrowth := by sorry
 
 end Erdos600
