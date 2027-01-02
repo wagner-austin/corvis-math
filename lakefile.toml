@@ -8,3 +8,7 @@ rev = "v4.37.1"
 [[lean_lib]]
 name = "problems"
 allowNonModules = true
+
+[[lean_exe]]
+name = "priceRun"
+root = "problems.erdos_112.PriceRun"

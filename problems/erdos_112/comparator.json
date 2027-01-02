@@ -1,0 +1,25 @@
+{
+  "challenge_module": "problems.erdos_112.Challenge",
+  "solution_module": "problems.erdos_112.Solution",
+  "theorem_names": [
+    "Ramsey112.complete",
+    "Printing.fields_text",
+    "Printing.dimacs_text",
+    "Printing.same_output",
+    "Printing.leaf_output",
+    "Printing.main_writes",
+    "Printing.closed_of_text",
+    "Printing.small_of_text",
+    "Printing.complete_of_texts"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "external_kernels": {
+    "nanoda": [
+      "nanoda_bin"
+    ]
+  }
+}
