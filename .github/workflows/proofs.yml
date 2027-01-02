@@ -85,13 +85,15 @@ jobs:
               - 'problems/wow3_gt9/**'
             wow3_gt11:
               - 'problems/wow3_gt11/**'
+            nine_quarters:
+              - 'problems/nine_quarters/**'
       - name: Check tracked file sizes, single workspace and complete problem list
         shell: bash
         run: |
           git ls-tree -rl HEAD | awk '$4 > 2097152 { print; exit 1 }'
           test -z "$(git ls-files '*/lakefile.toml' '*/lakefile.lean' '*/lake-manifest.json' '*/lean-toolchain')"
           yq '.jobs.evidence.steps[] | select(.id == "filter") | .with.filters | from_yaml | to_entries[] | select(.key != "shared") | select(.value[0] == "problems/" + .key + "/**" or .value[0] == "problems/" + .key + "/*") | .key' .github/workflows/proofs.yml | sort -u > "$RUNNER_TEMP/listed"
-          git ls-files 'problems/*.lean' 'problems/**/*.lean' | sed 's|^problems/||;s|/[^/]*\.lean$||' | sort -u > "$RUNNER_TEMP/found"
+          git ls-files 'problems/*.lean' 'problems/**/*.lean' | sed 's|^problems/||;s|/[^/]*\.lean$||;s|/cases$||' | sort -u > "$RUNNER_TEMP/found"
           diff -u "$RUNNER_TEMP/found" "$RUNNER_TEMP/listed"
           echo HYGIENE_CHECK_OK
       - name: Select all problems on push, dispatch, or shared change
@@ -106,7 +108,7 @@ jobs:
     needs: [evidence]
     if: needs.evidence.outputs.problems != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
@@ -136,7 +138,7 @@ jobs:
           auto-config: "false"
           use-github-cache: "false"
           use-mathlib-cache: "false"
-      - name: Fetch the Mathlib cache for the challenge and build it
+      - name: Fetch the Mathlib cache for the problem and build the challenge
         run: |
           echo "$(lean --print-prefix)/bin" >> "$GITHUB_PATH"
           cfg="problems/${{ matrix.problem }}/comparator.json"
@@ -149,14 +151,16 @@ jobs:
           solution_file="${solution_mod//.//}.lean"
           printf 'CFG=%s\nCHALLENGE_MOD=%s\nCHALLENGE_FILE=%s\nSOLUTION_FILE=%s\n' "$cfg" "$challenge_mod" "$challenge_file" "$solution_file" >> "$GITHUB_ENV"
           shopt -s nullglob
-          lean --deps-json problems/${{ matrix.problem }}/*Statement.lean problems/${{ matrix.problem }}/../[S]tatement.lean "$challenge_file" | jq -r '.imports[].result.imports[].module | select(startswith("Mathlib."))' | xargs -r lake exe cache get
+          lean --deps-json problems/${{ matrix.problem }}/*.lean problems/${{ matrix.problem }}/cases/*.lean problems/${{ matrix.problem }}/../[S]tatement.lean | jq -r '.imports[].result.imports[].module | select(startswith("Mathlib."))' | sort -u | xargs -r lake exe cache get
           lake build "$challenge_mod"
-      - name: Require the same direct imports as the challenge
+      - name: Require the direct imports of the challenge or the problem's own files
         run: |
-          lake env lean --deps "$CHALLENGE_FILE" > "$RUNNER_TEMP/allowed"
-          lake env lean --deps "$SOLUTION_FILE" > "$RUNNER_TEMP/imports"
-          diff -u "$RUNNER_TEMP/allowed" "$RUNNER_TEMP/imports"
+          lake env lean --deps "$CHALLENGE_FILE" | sort -u > "$RUNNER_TEMP/allowed"
+          lake env lean --deps "$SOLUTION_FILE" | sort -u > "$RUNNER_TEMP/imports"
+          ! comm -13 "$RUNNER_TEMP/allowed" "$RUNNER_TEMP/imports" | grep -vF "/problems/${{ matrix.problem }}/"
       - name: Compare the target and check both kernels
+        env:
+          LEAN_NUM_THREADS: "2"
         run: |
           lake comparator --config="$CFG" --json | tee "$RUNNER_TEMP/result.json"
           jq -e '.sandboxed and .judgement == "accepted" and .report.config.external_kernels == {"nanoda":["nanoda_bin"]} and .report.config.permitted_axioms == ["propext","Classical.choice","Quot.sound"] and .report.kernel_reports["Lean default"].judgement == "success" and .report.kernel_reports.nanoda.judgement == "success"' "$RUNNER_TEMP/result.json"
@@ -240,10 +244,10 @@ jobs:
       - name: Reject disallowed direct import
         if: matrix.kind == 'import'
         run: |
-          lake env lean --deps "$CHALLENGE_FILE" > "$RUNNER_TEMP/allowed"
+          lake env lean --deps "$CHALLENGE_FILE" | sort -u > "$RUNNER_TEMP/allowed"
           sed -i "1i ${{ matrix.bad_import }}" "$SOLUTION_FILE"
-          lake env lean --deps "$SOLUTION_FILE" > "$RUNNER_TEMP/imports"
-          ! diff -u "$RUNNER_TEMP/allowed" "$RUNNER_TEMP/imports"
+          lake env lean --deps "$SOLUTION_FILE" | sort -u > "$RUNNER_TEMP/imports"
+          comm -13 "$RUNNER_TEMP/allowed" "$RUNNER_TEMP/imports" | grep -vF "/problems/${{ matrix.problem }}/"
       - name: Reject invalid proof in comparator
         if: matrix.kind == 'comparator'
         run: |

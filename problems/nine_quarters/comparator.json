@@ -1,0 +1,17 @@
+{
+  "challenge_module": "problems.nine_quarters.Challenge",
+  "solution_module": "problems.nine_quarters.Solution",
+  "theorem_names": [
+    "NineQuarters.three_connected_bound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "external_kernels": {
+    "nanoda": [
+      "nanoda_bin"
+    ]
+  }
+}

@@ -1,0 +1,2 @@
+*.cnf -diff linguist-generated
+*.lrat -diff linguist-generated
