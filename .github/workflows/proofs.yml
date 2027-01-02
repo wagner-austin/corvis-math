@@ -26,6 +26,8 @@ jobs:
         with:
           args: --offline --no-progress README.md AGENTS.md
           fail: true
+      - name: No new helper programs
+        run: pipx run pre-commit run --all-files --color never
       - name: No comments in code
         run: |
           npx --yes --package @ast-grep/cli@latest -c 'ast-grep --version && ast-grep scan --no-ignore hidden --no-ignore vcs --no-ignore dot --no-ignore exclude --no-ignore global --no-ignore parent'
