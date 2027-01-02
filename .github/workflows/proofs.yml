@@ -89,6 +89,8 @@ jobs:
               - 'problems/nine_quarters/**'
             seven_thirds:
               - 'problems/seven_thirds/**'
+            erdos_112:
+              - 'problems/erdos_112/**'
       - name: Check tracked file sizes, single workspace and complete problem list
         shell: bash
         run: |
