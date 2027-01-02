@@ -55,3 +55,4 @@ in this proof. The argument leaves open whether small gaps recur.
 The solving session ran `lake build` and sandboxed `lake comparator --json`
 with Lean 4.37.1 and nanoda on 30 December 2026 UTC. Both kernels accepted
 the two partial targets. See the [attempt note](../../attempts/600.md).
+
