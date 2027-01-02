@@ -29,8 +29,8 @@ A short attempt is one line in the list, landed by its own pull request.
 1. Add only `problems/<name>/` with `Statement.lean`, `Challenge.lean` (targets `by sorry`)
    and `comparator.json` (see [calibration_euclid](problems/calibration_euclid/));
    never add another `lakefile.toml`, `lakefile.lean`, `lake-manifest.json` or `lean-toolchain`. Freeze it.
-2. A reader who has not seen the proof restates the claim against the source.
-   Call one with the [reader](.github/ISSUE_TEMPLATE/reader.md) Issue form. Explore meanwhile.
+2. An independent reader who has not seen the proof restates the claim against the source
+   before the proof is accepted. Explore meanwhile.
 3. Add `Solution.lean` proving the targets with identical imports and list the folder
    in [proofs.yml](.github/workflows/proofs.yml). Run from the root on Linux (Git, Elan, bubblewrap):
    `export PATH="$(lean --print-prefix)/bin:$PATH" && lake exe cache get && lake build problems.<name>.Challenge && lake comparator --config=problems/<name>/comparator.json --json`.
