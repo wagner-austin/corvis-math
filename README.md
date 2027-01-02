@@ -47,3 +47,4 @@ AI proofs and reviews imply neither novelty nor human peer review. The
 [two triangles](problems/two_triangles/) refute only the connectivity-free claim.
 [MIT](LICENSE) applies except where indicated. The [path definitions](problems/two_triangles/Statement.lean)
 adapt Google DeepMind’s Formal Conjectures under [Apache 2.0](LICENSES/Apache-2.0.txt).
+
