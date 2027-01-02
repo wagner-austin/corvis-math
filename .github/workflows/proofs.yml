@@ -26,6 +26,10 @@ jobs:
         with:
           args: --offline --no-progress README.md AGENTS.md
           fail: true
+      - name: No comments in code
+        run: |
+          npx --yes --package @ast-grep/cli@latest -c 'ast-grep --version && ast-grep scan --no-ignore hidden --no-ignore vcs --no-ignore dot --no-ignore exclude --no-ignore global --no-ignore parent'
+          ! git grep -n 'ast-grep-[i]gnore'
       - name: Check tracked file sizes, single workspace and complete problem list
         shell: bash
         run: |
